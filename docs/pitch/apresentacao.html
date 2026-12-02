@@ -499,9 +499,9 @@ const SLIDES = [
       { tela: 'painel', r: 'valorBloco', at: 21000, cap: 'A curva é feita com as datas das propostas', click: false },
     ],
     notes: [
-      "1:10 — O site abre sozinho no slide, sem você tocar em nada. A câmera mostra o painel inteiro e fecha no valor em jogo.",
-      "Este é o PropGen rodando. E aqui eu preciso ser direto: este banco é de demonstração. As 121 propostas são fictícias, criadas para o sistema ter o que processar.",
-      "O que não é fictício é o motor: a regra que decide, a IA que lê e a trilha que registra rodam de verdade sobre esses registros. São R$ 13,79 milhões em valor proposto.",
+      "1:10 — A câmera abre no painel inteiro, depois fecha no valor em jogo.",
+      "Cento e vinte e uma propostas, treze milhões e setecentos e noventa e três mil reais em jogo. Vamos seguir uma delas até o fim.",
+      "Plano Plus, um milhão e quatrocentos e quarenta mil reais, dezoito por cento pedidos, parada desde as quinze horas. Uma proposta dessas decide o trimestre de quem vende.",
     ],
   },
   {
@@ -515,9 +515,10 @@ const SLIDES = [
       { tela: 'painel', r: 'rec1', at: 25000, cap: 'Desconto, status e tempo parado, linha por linha', click: false },
     ],
     notes: [
-      "1:41 — A câmera fecha na rosca e depois desce para os quatro números. Só fale.",
-      "64% das propostas o sistema resolve sozinho, porque estão dentro da regra. Setenta e sete de cento e vinte e uma nunca precisaram de um humano. Vinte propostas estão paradas há mais de 48 horas. São R$ 2,12 milhões esperando alguém dizer sim.",
-      "Olha o que isso significa: não falta vendedor, falta resposta. E tempo morto é margem que não volta.",
+      "1:41 — A câmera percorre a rosca de status e as propostas paradas.",
+      "Sessenta e quatro por cento o sistema resolve sozinho: a regra olha o desconto e responde na hora, sem humano no meio.",
+      "A nossa não é uma delas. Dezoito por cento passa do teto do Plano Plus, que é doze. E um milhão e quatrocentos mil passa da alçada do gestor, que é quinhentos mil.",
+      "Então essa proposta tem dois motivos para subir: o desconto e o valor. Quem decide é o diretor, não o gestor.",
     ],
   },
   {
@@ -530,9 +531,10 @@ const SLIDES = [
       { tela: 'painel', r: 'menu', at: 9000, cap: 'Oito telas: operação, entrada, custos e governança', click: false },
     ],
     notes: [
-      "2:21 — A câmera fecha na legenda de origem, no canto da tela. Não precisa apontar.",
-      "Este é o coração do produto. Toda ação carrega o selo de quem agiu. Azul é a IA, que leu e extraiu o caso. Cinza é a regra, que decidiu dentro do banco. Verde é o humano, que assinou.",
-      "Isso importa porque a empresa não quer saber se tem IA. Quer saber quem decidiu. E aqui a resposta está sempre na tela, proposta por proposta.",
+      "2:21 — A câmera fecha na legenda de origem, no canto da tela.",
+      "Repare nos selos. Azul é a IA, que leu o texto da vendedora e extraiu família, desconto, valor e urgência.",
+      "Cinza é a regra, que rodou no banco e barrou: teto de doze por cento, versão dois, vigente hoje.",
+      "Verde é o humano, que assina. Nesta proposta, o diretor. Nunca se confunde quem fez o quê.",
     ],
   },
   {
@@ -547,8 +549,9 @@ const SLIDES = [
     ],
     notes: [
       "2:51 — A câmera troca sozinha para a fila de propostas.",
-      "A fila inteira, com o tempo parado de cada proposta. Quem está esperando, quanto vale e há quantas horas.",
-      "Repare que não existe campo de desconto livre. O desconto pedido entra, a regra diz se passa e quem assina. E quando o sistema barra, ele não barra calado: diz qual é o teto e para quem escala. O vendedor não negocia com a regra. Ele negocia com o cliente, que é o trabalho dele.",
+      "A fila é onde o gestor entra. Ele vê o que está esperando, quanto vale e há quantas horas.",
+      "E é aqui que aparecem os tipos de caso: cinco por cento nasce aprovado e ninguém toca. Doze, no teto exato, passa, porque o limite é inclusivo. Quinze no Dental para no gestor. Dezoito em um milhão e quatrocentos vai ao diretor.",
+      "Família sem regra vigente não é decidida: o sistema pede o cadastro em vez de chutar.",
     ],
   },
   {
@@ -561,8 +564,9 @@ const SLIDES = [
       { tela: 'auditoria', r: 'audEv', at: 8000, cap: 'Evento por evento, com o <b>hash do anterior</b>' },
     ],
     notes: [
-      "3:25 — A câmera troca sozinha para a auditoria.",
-      "Cada decisão tem trilha, na ordem, com o hash do evento anterior. Se alguém alterar uma linha, a corrente quebra. Aqui está o que o banco já registrou: a IA leu o caso, a regra decidiu. O evento humano aparece quando alguém assinar.",
+      "3:25 — A câmera troca sozinha para a auditoria da proposta.",
+      "Cada uma dessas decisões tem trilha. Desta proposta: a IA leu às quatorze e cinquenta e nove, a regra barrou, o gestor tentou aprovar e não pôde, o diretor aprovou.",
+      "Cada evento tem hora, autor e o hash do evento anterior. Se alguém mexer numa linha no meio, a corrente quebra e o sistema acusa.",
     ],
   },
   {
@@ -575,9 +579,10 @@ const SLIDES = [
       { tela: 'aprovacao', r: 'aprovResp', at: 12000, cap: 'O servidor responde com a alçada aplicada', click: false },
     ],
     notes: [
-      "3:53 — A câmera troca sozinha para a aprovação.",
-      "A alçada não é conferida no formulário, é conferida no banco. Gestor tentando aprovar uma exceção recebe 403. Diretor passa. E o evento entra na trilha com hash. Isso é o que impede o desconto de virar favor pessoal.",
-      "A regra está no banco, versionada, com data de vigência. Ninguém edita a regra por WhatsApp. A política da empresa deixa de ser um documento e passa a ser o sistema.",
+      "3:53 — A câmera troca sozinha para a tela de aprovação.",
+      "O gestor abre a proposta e tenta aprovar. O botão responde não: a alçada dele é quinhentos mil, e exceção acima do teto não é dele.",
+      "A conferência não está no formulário, está no banco. Se ele tentar por fora, a resposta é a mesma.",
+      "O diretor aprova com a cláusula na tela e a justificativa registrada. A proposta sai no mesmo dia, com quem autorizou escrito.",
     ],
   },
   {
@@ -593,7 +598,7 @@ const SLIDES = [
     ],
     notes: [
       "4:29 — A câmera troca sozinha para os custos.",
-      "Cada extração custa R$ 0,0002. Isso não é estimativa: sai da tabela de execuções, onde cada chamada ao modelo grava tokens, custo e latência.",
+      "Essa decisão custou R$ 0,0002. Não é estimativa: sai da tabela de execuções, onde cada chamada ao modelo grava tokens, custo e latência.",
       "Em duzentas mil propostas por mês, a IA custa quarenta e um reais. Menos de um décimo de por cento do que a empresa cobra por proposta. O custo nunca foi o problema. O problema é a decisão, e é isso que a gente cobra.",
     ],
   },
@@ -609,7 +614,7 @@ const SLIDES = [
     ],
     notes: [
       "5:09 — A câmera troca sozinha para o admin e percorre as quatro abas.",
-      "Quem manda no sistema não é o vendedor, é a regra versionada. Quatro regras, com família, teto, alçada e data de vigência. A do ano passado já está expirada, e o sistema sabe disso.",
+      "A regra que barrou essa proposta mora aqui: Plano Plus, teto de doze, versão dois, com fonte e vigência. Quando o teto mudar, muda aqui, com versão nova e histórico.",
       "Aqui está a base de conhecimento: seis documentos, dez trechos, cada um com vigência. Documento vencido não aparece na resposta. E aqui embaixo os guardrails: sete regras duras e oito casos de teste.",
       "O eval roda e reprova o que tem que reprovar. Ontem eu sabotei um caso de propósito, e ele reprovou o caso certo.",
     ],
@@ -666,9 +671,10 @@ const SLIDES = [
     resumo: 'Nenhum dos três é mistério: cada um tem dono, custo e próximo passo.',
     notes: [
       "6:35 — Slide sem tela. Tom firme, sem pedir desculpa.",
-      "Três coisas que qualquer um aqui vai perguntar, e eu prefiro falar antes de vocês perguntarem.",
-      "Primeira: nenhuma decisão humana foi gravada ainda. A tabela de aprovações está vazia, as setenta e sete aprovadas nasceram aprovadas pela regra. O caminho do humano está implementado e testado, mas a trilha ainda não tem evento humano.",
-      "Segunda: a busca hoje é lexical. Os dez trechos estão no banco, mas sem vetor gravado. Funciona e acerta o trecho certo, só não é busca híbrida ainda. Terceira: a API pública não está no ar, falta o token da Cloudflare. O site que vocês viram abre com os dados reais; criar e aprovar precisa da API.",
+      "Três coisas que vocês vão perguntar, e eu falo antes.",
+      "Primeira: nenhuma decisão humana foi gravada ainda. A tabela de aprovações está vazia; as setenta e sete aprovadas nasceram aprovadas pela regra. O caminho do humano existe e está testado, mas a trilha não tem evento humano.",
+      "Segunda: a busca hoje é lexical. Os dez trechos estão no banco sem vetor gravado. Acerta o trecho certo, mas não é híbrida ainda.",
+      "Terceira: a API pública não está no ar, falta o token da Cloudflare. O site abre com os dados reais; criar e aprovar precisa dela.",
     ],
   },
   {
