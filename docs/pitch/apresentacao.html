@@ -151,9 +151,7 @@
     color:#C9D8FF; background:rgba(12,16,24,.72); border:1px solid rgba(143,174,255,.28);
     border-radius:999px; padding:.42em .8em; backdrop-filter:blur(10px)}
   #aovivo.on{display:inline-flex}
-  #aovivo i{width:6px; height:6px; border-radius:50%; background:#43D6A0; box-shadow:0 0 10px #43D6A0;
-    animation:pulsa 1.8s ease-in-out infinite}
-  @keyframes pulsa{0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.45; transform:scale(.8)}}
+  #aovivo i{width:5px; height:5px; border-radius:50%; background:#43D6A0; opacity:.85}
   #hud{position:fixed; left:0; right:0; bottom:0; display:flex; align-items:center; gap:12px;
     padding:9px 14px; font-size:11.5px; color:var(--muted); background:linear-gradient(0deg, rgba(5,7,10,.9), transparent);
     opacity:0; transition:.3s; z-index:40}
@@ -817,7 +815,7 @@ function vai(i, forcar) {
   const s = SLIDES[idx];
   document.querySelectorAll('.slide').forEach((el) => el.classList.toggle('on', Number(el.dataset.i) === idx));
   document.getElementById('scrim').className = 'scrim' + (s.semSite ? ' cheio' : ' site');
-  document.getElementById('aovivo').classList.toggle('on', !s.semSite);
+  document.getElementById('aovivo').classList.toggle('on', QUER_AOVIVO && !s.semSite);
   if (s.semSite) { camera.classList.add('off'); ring.classList.remove('on'); pointer.classList.remove('on'); cap.classList.remove('on'); document.getElementById('luz').classList.remove('on'); }
   rodaShots(s);
   rodaCena(s);
@@ -951,6 +949,7 @@ function abreApresentador() {
 }
 
 const seg = (t) => { const [m, s] = String(t || '0:00').split(':').map(Number); return (m || 0) * 60 + (s || 0); };
+const QUER_AOVIVO = new URLSearchParams(location.search).get('aovivo') === '1';
 const TOTAL_AP = seg(SLIDES[SLIDES.length - 1].t) + (SLIDES[SLIDES.length - 1].dur || 0);
 let apIdx = -1, apFala = -1, apLinhas = [], apInicio = 0;
 
