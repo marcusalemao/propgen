@@ -62,7 +62,8 @@
   /* ---------- topbar ---------- */
   .main{min-width:0}
   .topbar{
-    display:flex; align-items:center; gap:14px; padding:16px 30px; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; border-bottom:1px solid var(--line);
+    padding:16px max(30px, calc((100% - 1560px)/2 + 30px));
     position:sticky; top:0; z-index:20; background:rgba(11,13,17,.82); backdrop-filter:blur(14px);
   }
   .search{flex:1; max-width:420px; display:flex; align-items:center; gap:9px; background:var(--card);
@@ -73,7 +74,7 @@
   .iconbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7}
   .avatar{width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,#2B3550,#1B2233);
     border:1px solid var(--line); display:grid;place-items:center; font-size:12px; font-weight:600; color:var(--ink-2)}
-  .page{padding:26px 30px 70px; max-width:1320px}
+  .page{padding:26px 30px 70px; max-width:1560px; margin:0 auto}
 
   /* ---------- primitives ---------- */
   .card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px}
@@ -1281,7 +1282,7 @@ $('#adm-conhecimento').addEventListener('keydown', (e) => {
 const TOUR_KEY = 'propgen_tour_v1';
 const TOUR = [
   { view: 'painel', center: true, title: 'Bem-vindo ao PropGen',
-    text: 'Ele lê o caso de venda, aplica a regra de desconto que vive no banco e guarda o rastro de cada decisão. Em dezesseis passos eu mostro cada peça do produto: as oito telas, as quatro abas do admin e o painel de custos.' },
+    text: 'Ele lê o caso de venda, aplica a regra de desconto que vive no banco e guarda o rastro de cada decisão. Em dezessete passos eu mostro cada peça do produto: as oito telas, as quatro abas do admin e o painel de custos.' },
   { view: 'painel', sel: 'aside nav', title: 'Os oito lugares',
     text: 'Operação é o dia a dia: painel, fila, aprovação e auditoria. Entrada é onde tudo começa: ler caso e proposta. Embaixo ficam Custos, o dinheiro, e Admin, a governança.' },
   { view: 'painel', sel: '.legend', title: 'O selo de origem',
