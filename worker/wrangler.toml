@@ -1,0 +1,17 @@
+name = "propgen-api"
+main = "src/index.ts"
+compatibility_date = "2026-05-01"
+
+# Workers AI: embeddings na borda (bge-m3, 1024 dimensões)
+[ai]
+binding = "AI"
+
+[vars]
+GEMINI_MODEL = "gemini-3.5-flash"
+DEMO_TENANT_ID = "11111111-1111-1111-1111-111111111111"
+ALLOWED_ORIGIN = "https://propgen.base44.app"
+
+# Segredos (nunca no arquivo):
+#   wrangler secret put SUPABASE_URL
+#   wrangler secret put SUPABASE_SERVICE_KEY
+#   wrangler secret put GEMINI_API_KEY

@@ -1,0 +1,1375 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234F7CFF'/%3E%3Ctext x='16' y='22' font-family='Helvetica' font-size='16' font-weight='700' fill='%230B0D11' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<title>PropGen · decisão comercial com rastro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0D11; --bg-2:#0F1218; --card:#141821; --card-2:#171C26;
+    --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.045);
+    --ink:#F2F4F8; --ink-2:#A7AFBF; --muted:#6E7686;
+    --accent:#4F7CFF; --accent-2:#7DA0FF; --accent-bg:rgba(79,124,255,.13);
+    --ia:#6E9BFF; --ia-bg:rgba(110,155,255,.13);
+    --regra:#B4A98E; --regra-bg:rgba(180,169,142,.12);
+    --humano:#43D6A0; --humano-bg:rgba(67,214,160,.12);
+    --warn:#FF9F6E; --warn-bg:rgba(255,159,110,.12);
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:radial-gradient(1200px 600px at 78% -12%, #16203A 0%, transparent 60%), var(--bg);
+    color:var(--ink); font-family:Inter,system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased; font-size:14px; line-height:1.5;
+  }
+  .mono{font-family:'IBM Plex Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums}
+  .app{display:grid; grid-template-columns:248px 1fr; min-height:100vh}
+
+  /* ---------- sidebar ---------- */
+  aside{
+    min-width:0;
+    padding:22px 16px; border-right:1px solid var(--line); position:sticky; top:0; height:100vh;
+    display:flex; flex-direction:column; gap:22px; background:linear-gradient(180deg,#0D1015,#0B0D11);
+  }
+  .brand{display:flex; align-items:center; gap:10px; padding:0 6px 4px}
+  .brand .mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(140deg,#6E9BFF,#4F7CFF);
+    display:grid;place-items:center;color:#0A0C10;font-weight:700;font-size:15px}
+  .brand b{font-size:15.5px; letter-spacing:-.02em; display:block; line-height:1.1}
+  .brand span{font-size:10px; color:var(--muted); letter-spacing:.1em; text-transform:uppercase}
+  .collapse{margin-left:auto; color:var(--muted); cursor:pointer; font-size:15px}
+  nav{display:flex; flex-direction:column; gap:3px}
+  nav a{
+    display:flex; align-items:center; gap:11px; padding:10px 11px; border-radius:11px;
+    color:var(--ink-2); text-decoration:none; font-size:13.5px; font-weight:500;
+  }
+  nav a svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;opacity:.85}
+  nav a:hover{background:rgba(255,255,255,.04); color:var(--ink)}
+  nav a.on{background:var(--accent-bg); color:#fff; box-shadow:inset 0 0 0 1px rgba(79,124,255,.28)}
+  nav a.on svg{opacity:1; color:var(--accent-2)}
+  .navlabel{font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#4E5563; padding:8px 11px 2px}
+  .legend{
+    margin-top:auto; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .legend p{margin:0; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+  .legend .row{display:flex; align-items:center; gap:9px; font-size:12px; color:var(--ink-2)}
+
+  /* ---------- topbar ---------- */
+  .main{min-width:0}
+  .topbar{
+    display:flex; align-items:center; gap:14px; padding:16px 30px; border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:20; background:rgba(11,13,17,.82); backdrop-filter:blur(14px);
+  }
+  .search{flex:1; max-width:420px; display:flex; align-items:center; gap:9px; background:var(--card);
+    border:1px solid var(--line); border-radius:11px; padding:9px 12px; color:var(--muted); font-size:13px}
+  .search svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .iconbtn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line); background:var(--card);
+    display:grid;place-items:center; color:var(--ink-2); cursor:pointer}
+  .iconbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .avatar{width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,#2B3550,#1B2233);
+    border:1px solid var(--line); display:grid;place-items:center; font-size:12px; font-weight:600; color:var(--ink-2)}
+  .page{padding:26px 30px 70px; max-width:1320px}
+
+  /* ---------- primitives ---------- */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px}
+  .card.flat{background:var(--card-2)}
+  .card h3{margin:0 0 14px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:600}
+  .head-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px}
+  .head-row h3{margin:0}
+  .link{color:var(--accent-2); font-size:12.5px; text-decoration:none; font-weight:500}
+  .grid{display:grid; gap:16px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:1.15fr .85fr}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .span2{grid-column:span 2}
+  @media(max-width:1140px){.g4{grid-template-columns:repeat(2,1fr)} .g3,.g2{grid-template-columns:1fr} .span2{grid-column:auto}}
+
+  label{display:block; font-size:11.5px; color:var(--muted); margin:0 0 7px; letter-spacing:.02em}
+  input,select,textarea{
+    width:100%; font:inherit; color:var(--ink); background:#0F1319;
+    border:1px solid var(--line); border-radius:11px; padding:11px 13px; outline:none;
+  }
+  select{appearance:none; background-image:linear-gradient(45deg,transparent 50%,#6E7686 50%),linear-gradient(135deg,#6E7686 50%,transparent 50%);
+    background-position:calc(100% - 17px) 18px,calc(100% - 12px) 18px; background-size:5px 5px,5px 5px; background-repeat:no-repeat}
+  textarea{resize:vertical; min-height:108px; line-height:1.6}
+  input:focus,select:focus,textarea:focus{border-color:rgba(79,124,255,.55); box-shadow:0 0 0 4px rgba(79,124,255,.1)}
+  .field{margin-bottom:14px}
+  button{font:inherit; font-weight:600; border-radius:11px; padding:10px 17px; cursor:pointer; border:1px solid transparent;
+    background:linear-gradient(140deg,#6E9BFF,#4F7CFF); color:#080B11; transition:filter .15s}
+  button:hover{filter:brightness(1.06)}
+  button:disabled{opacity:.5; cursor:default}
+  button.ghost{background:var(--card); border-color:var(--line); color:var(--ink)}
+  .actions{display:flex; gap:10px; align-items:center; margin-top:4px; flex-wrap:wrap}
+
+  .badge{display:inline-flex; align-items:center; gap:6px; font-size:10.5px; font-weight:600; letter-spacing:.05em;
+    padding:4px 9px; border-radius:8px; text-transform:uppercase}
+  .badge i{width:5px;height:5px;border-radius:50%; font-style:normal}
+  .b-ia{background:var(--ia-bg); color:var(--ia)} .b-ia i{background:var(--ia)}
+  .b-regra{background:var(--regra-bg); color:var(--regra)} .b-regra i{background:var(--regra)}
+  .b-humano{background:var(--humano-bg); color:var(--humano)} .b-humano i{background:var(--humano)}
+  .b-warn{background:var(--warn-bg); color:var(--warn)} .b-warn i{background:var(--warn)}
+
+  .kv{display:grid; grid-template-columns:1fr auto; gap:10px 14px; align-items:baseline; margin:0}
+  .kv dt{color:var(--muted); font-size:12.5px; margin:0}
+  .kv dd{margin:0; font-weight:500; text-align:right; color:var(--ink)}
+  .kv dd.miss{color:var(--warn)}
+  .big{font-size:38px; letter-spacing:-.035em; font-weight:600; line-height:1.03}
+  .sub{color:var(--muted); font-size:12px; margin-top:6px}
+  .chip{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:600; padding:3px 8px; border-radius:7px}
+  .chip.up{background:rgba(67,214,160,.12); color:var(--humano)}
+  .chip.down{background:var(--warn-bg); color:var(--warn)}
+
+  .verdict{border-radius:14px; padding:16px; border:1px solid var(--line)}
+  .verdict.block{background:var(--warn-bg); border-color:rgba(255,159,110,.28)}
+  .verdict.ok{background:var(--humano-bg); border-color:rgba(67,214,160,.26)}
+  .verdict h4{margin:0 0 5px; font-size:15px; letter-spacing:-.01em}
+  .verdict p{margin:0; font-size:12.8px; color:var(--ink-2)}
+
+  .cite{border-top:1px solid var(--line-2); padding:13px 0}
+  .cite:first-of-type{border-top:0; padding-top:0}
+  .cite .top{display:flex; justify-content:space-between; gap:12px; align-items:baseline; margin-bottom:5px}
+  .cite .doc{font-weight:600; font-size:13px}
+  .cite .txt{font-size:12.8px; color:var(--ink-2); line-height:1.6}
+  .score{font-size:10.5px; color:var(--muted)}
+
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th{text-align:left; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
+     font-weight:600; padding:0 10px 11px; border-bottom:1px solid var(--line)}
+  td{padding:12px 10px; border-bottom:1px solid var(--line-2); vertical-align:middle}
+  tr.row{cursor:pointer}
+  tr.row:hover td{background:rgba(255,255,255,.022)}
+  tr.row:last-child td{border-bottom:0}
+  .num{text-align:right; font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums}
+  .who{display:flex; align-items:center; gap:9px}
+  .who .ini{width:26px;height:26px;border-radius:8px;background:#1C2331;border:1px solid var(--line);
+    display:grid;place-items:center;font-size:10.5px;font-weight:600;color:var(--ink-2);flex:none}
+  .tag{font-size:10.5px; padding:3px 8px; border-radius:7px; border:1px solid var(--line); color:var(--ink-2); background:rgba(255,255,255,.03); white-space:nowrap; text-transform:uppercase; letter-spacing:.04em; font-weight:600}
+  .tag.aprovada{background:var(--humano-bg); border-color:rgba(67,214,160,.26); color:var(--humano)}
+  .tag.aguardando{background:var(--warn-bg); border-color:rgba(255,159,110,.26); color:var(--warn)}
+  .tag.recusada{background:rgba(255,255,255,.04); color:#8A93A5}
+
+  .tl{position:relative; padding-left:26px}
+  .tl:before{content:''; position:absolute; left:7px; top:8px; bottom:10px; width:1px; background:var(--line)}
+  .ev{position:relative; padding:0 0 22px}
+  .ev:before{content:''; position:absolute; left:-24px; top:5px; width:9px; height:9px; border-radius:50%;
+    background:var(--bg); border:2px solid var(--ink-2)}
+  .ev.ia:before{border-color:var(--ia)} .ev.regra:before{border-color:var(--regra)} .ev.humano:before{border-color:var(--humano)}
+  .ev .head{display:flex; align-items:center; gap:10px; margin-bottom:4px; flex-wrap:wrap}
+  .ev .when{font-size:11px; color:var(--muted); font-family:'IBM Plex Mono',monospace}
+  .ev .body{font-size:12.8px; color:var(--ink-2)}
+  .hash{font-family:'IBM Plex Mono',monospace; font-size:10px; color:#454C5A; word-break:break-all; margin-top:6px}
+
+  .banner{border-radius:12px; padding:11px 14px; font-size:13px; margin-bottom:16px; display:none}
+  .banner.show{display:block}
+  .banner.err{background:var(--warn-bg); border:1px solid rgba(255,159,110,.28); color:#FFC7A6}
+  .banner.info{background:var(--accent-bg); border:1px solid rgba(79,124,255,.3); color:#C3D3FF}
+  .empty{color:var(--muted); font-size:12.8px; padding:8px 0; margin:0}
+  .skeleton{height:12px; border-radius:6px; margin:9px 0;
+    background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.09),rgba(255,255,255,.05))}
+  .view{display:none} .view.on{display:block}
+  .footnote{margin-top:22px; color:var(--muted); font-size:11.5px; line-height:1.65}
+  .status{display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:var(--ink-2);
+    border:1px solid var(--line); background:var(--card); border-radius:9px; padding:6px 11px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--humano); box-shadow:0 0 0 3px rgba(67,214,160,.14)}
+  .dot.bad{background:var(--warn); box-shadow:0 0 0 3px rgba(255,159,110,.14)}
+  .pagetitle{font-size:22px; letter-spacing:-.03em; font-weight:600; margin:0}
+  .pagesub{color:var(--muted); font-size:12.5px; margin:5px 0 0}
+  .pagehead{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:20px; flex-wrap:wrap}
+  .seg{display:inline-flex; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:3px}
+  .seg button{background:transparent; color:var(--muted); border:0; padding:6px 12px; font-size:12px; border-radius:8px}
+  .seg button.on{background:rgba(255,255,255,.07); color:var(--ink)}
+  .hero{position:relative; overflow:hidden}
+  .hero:after{content:''; position:absolute; inset:-40% 40% 55% -10%;
+    background:radial-gradient(closest-side,rgba(79,124,255,.18),transparent); pointer-events:none}
+  .chart{width:100%; height:auto; display:block; margin-top:8px}
+  .donut{display:flex; align-items:center; gap:18px}
+  .donut .leg{display:flex; flex-direction:column; gap:9px; font-size:12px; color:var(--ink-2)}
+  .donut .leg .k{display:flex; align-items:center; gap:7px}
+  .donut .leg .sw{width:8px;height:8px;border-radius:3px}
+  .donut .leg b{margin-left:auto; color:var(--ink); font-family:'IBM Plex Mono',monospace; font-size:12px}
+
+  /* ---------- tour ---------- */
+  .tour{position:fixed; inset:0; z-index:1000; display:none}
+  .tour.on{display:block}
+  .tour-hole{position:absolute; border-radius:14px; pointer-events:none;
+    box-shadow:0 0 0 9999px rgba(7,9,13,.72),
+               0 0 0 2px rgba(255,255,255,.95),
+               0 0 0 7px rgba(79,124,255,.30),
+               0 14px 40px rgba(0,0,0,.45);
+    transition:left .26s cubic-bezier(.4,0,.2,1),top .26s cubic-bezier(.4,0,.2,1),
+               width .26s cubic-bezier(.4,0,.2,1),height .26s cubic-bezier(.4,0,.2,1)}
+  .tour-card{position:absolute; width:min(372px,calc(100vw - 28px)); color:#0A0C11;
+    background:linear-gradient(158deg,rgba(255,255,255,.985),rgba(232,238,248,.96));
+    -webkit-backdrop-filter:blur(26px) saturate(160%); backdrop-filter:blur(26px) saturate(160%);
+    border:1px solid rgba(255,255,255,.92); border-radius:18px; padding:22px;
+    box-shadow:0 34px 90px rgba(0,0,0,.62), 0 2px 0 rgba(255,255,255,.9) inset, 0 0 0 1px rgba(9,12,18,.22);
+    transition:left .2s,top .2s}
+  .tour-card:before{content:''; position:absolute; inset:0 0 auto; height:3px; border-radius:18px 18px 0 0;
+    background:linear-gradient(90deg,#2E5BFF,#7DA0FF 55%,transparent)}
+  .tour-card .step{font-size:10.5px; letter-spacing:.11em; text-transform:uppercase; color:#2549D6; font-weight:700}
+  .tour-card h4{margin:9px 0 7px; font-size:17.5px; letter-spacing:-.02em; color:#05070C}
+  .tour-card p{margin:0; font-size:13.4px; color:#333B4A; line-height:1.62}
+  .tour-card .nav{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:18px}
+  /* pontinhos em linha própria: com 17 passos eles não cabem ao lado dos botões */
+  .tour-card .nav .dots{display:flex; flex-wrap:wrap; gap:4px; width:100%; margin:0 0 2px}
+  .tour-card .nav .dots + button.skip, .tour-card .nav button.skip{margin-right:auto}
+  .tour-card .nav .dots span{width:5px;height:5px;border-radius:50%;background:rgba(10,13,20,.20)}
+  .tour-card .nav .dots span.on{background:#2E5BFF; width:14px; border-radius:3px}
+  .tour-card button{padding:8px 15px; font-size:12.5px; border-radius:10px;
+    background:linear-gradient(140deg,#3560FF,#1F3FB8); color:#fff;
+    box-shadow:0 6px 18px rgba(37,73,214,.32)}
+  .tour-card button:hover{filter:brightness(1.05)}
+  .tour-card button.ghost{background:rgba(9,12,18,.05); border:1px solid rgba(9,12,18,.14);
+    color:#1A2130; box-shadow:none}
+  .tour-card button.skip{background:transparent; color:#5A6373; border:0; padding-left:0; box-shadow:none; font-weight:600}
+  .tour-card button.skip:hover{color:#05070C}
+
+  /* ---------- telas pequenas ---------- */
+  @media(max-width:560px){.g4{grid-template-columns:1fr}}
+  @media(max-width:900px){
+    .app{grid-template-columns:1fr}
+    aside{position:sticky; top:0; height:auto; flex-direction:row; align-items:center; gap:12px;
+      padding:10px 14px; border-right:0; border-bottom:1px solid var(--line); overflow-x:auto; z-index:30}
+    aside .brand{flex:none; padding:0}
+    aside .brand span, aside .collapse, aside .legend{display:none}
+    nav{flex-direction:row; gap:2px; flex:1}
+    .navlabel{display:none}
+    nav a{padding:8px 10px; font-size:12.5px; white-space:nowrap}
+    nav a svg{display:none}
+    .topbar{padding:10px 14px; gap:8px}
+    .search{display:none}
+    .topbar button{padding:9px 12px; font-size:12.5px}
+    .page{padding:18px 14px 60px}
+    .pagehead{margin-bottom:16px}
+    .pagetitle{font-size:19px}
+    .grid{gap:12px}
+    .card{padding:16px}
+    .big{font-size:30px}
+    .tour-card{padding:17px}
+    #fila-out,#recentes{overflow-x:auto}
+    #fila-out table,#recentes table{min-width:540px}
+    .card{overflow-x:auto}                 /* tabela larga rola dentro do cartão, não estoura a tela */
+    .card table{min-width:520px}
+    .donut{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="mark">P</div>
+      <div><b>PropGen</b><span>grupo 5</span></div>
+      <div class="collapse">‹</div>
+    </div>
+
+    <nav>
+      <div class="navlabel">Operação</div>
+      <a href="#painel" data-v="painel">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        Painel
+      </a>
+      <a href="#fila" data-v="fila">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Fila
+      </a>
+      <a href="#aprovacao" data-v="aprovacao">
+        <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+        Aprovação
+      </a>
+      <a href="#auditoria" data-v="auditoria">
+        <svg viewBox="0 0 24 24"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+        Auditoria
+      </a>
+      <div class="navlabel">Entrada</div>
+      <a href="#caso" data-v="caso">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12.5h5"/></svg>
+        Ler caso
+      </a>
+      <a href="#proposta" data-v="proposta">
+        <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>
+        Proposta
+      </a>
+      <div class="navlabel">Governança</div>
+      <a href="#custos" data-v="custos">
+        <svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 20V10M11 20V5M16 20v-7M21 20v-4"/></svg>
+        Custos
+      </a>
+      <a href="#admin" data-v="admin">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 2.6 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9.5 4.1a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9 2 2 0 1 1 0 4z"/></svg>
+        Admin
+      </a>
+    </nav>
+
+    <div class="legend">
+      <p>origem da ação</p>
+      <div class="row"><span class="badge b-ia"><i></i>IA</span> leu e extraiu</div>
+      <div class="row"><span class="badge b-regra"><i></i>regra</span> decidiu no banco</div>
+      <div class="row"><span class="badge b-humano"><i></i>humano</span> assinou</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        Buscar proposta, cliente ou ID
+      </div>
+      <div style="margin-left:auto; display:flex; align-items:center; gap:10px">
+        <div class="status" id="status"><span class="dot"></span> API conectada</div>
+        <button onclick="location.hash='#caso'">Ler caso</button>
+        <div class="iconbtn" id="btn-tour" title="Ver o tour de novo" style="cursor:pointer">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div class="iconbtn" title="Notificações">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        </div>
+        <div class="avatar">MM</div>
+      </div>
+    </div>
+
+    <div class="page">
+      <div class="banner" id="banner"></div>
+
+      <div class="pagehead">
+        <div>
+          <h1 class="pagetitle" id="title">Painel</h1>
+          <p class="pagesub" id="subtitle">quanto está em jogo e onde o processo travou</p>
+        </div>
+        <div class="seg" id="seg">
+          <button class="on">Hoje</button><button>Semana</button><button>Mês</button>
+        </div>
+      </div>
+
+      <!-- 01 PAINEL -->
+      <section class="view" id="v-painel">
+        <div class="grid g3">
+          <div class="card hero">
+            <div class="head-row">
+              <h3>Valor em jogo</h3>
+              <span class="chip up" id="hero-chip">▲ 24%</span>
+            </div>
+            <div class="big mono" id="hero-valor">R$ 0</div>
+            <div class="sub" id="hero-sub">121 propostas no funil</div>
+            <div id="hero-chart"></div>
+          </div>
+
+          <div class="card">
+            <div class="head-row">
+              <h3>Status das propostas</h3>
+              <a class="link" href="#fila">Ver fila ›</a>
+            </div>
+            <div class="donut" id="donut"></div>
+            <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--line-2)">
+              <div style="display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink-2)">
+                <span>Decididas pela regra</span><b class="mono" id="pct-regra">0%</b>
+              </div>
+              <div class="sub" style="margin-top:4px">sem passar por gente</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid g4" style="margin-top:16px" id="kpis"></div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="head-row">
+            <h3>Propostas recentes</h3>
+            <a class="link" href="#fila">Ver todas ›</a>
+          </div>
+          <div id="recentes"></div>
+        </div>
+      </section>
+
+      <!-- 02 CASO -->
+      <section class="view" id="v-caso">
+        <div class="card">
+          <h3>Caso em texto livre</h3>
+          <div class="field">
+            <textarea id="caso-txt">A Vitalis Saúde, 1.200 vidas, quer renovar no Plano Plus. Valor anual de R$ 1.440.000 e estão pedindo 18% de desconto para fechar em dezembro.</textarea>
+          </div>
+          <div class="actions">
+            <button id="btn-caso">Analisar caso</button>
+            <button class="ghost" id="btn-caso-2">Outro exemplo</button>
+            <span class="badge b-ia"><i></i>IA</span>
+          </div>
+        </div>
+        <div id="caso-out" style="margin-top:16px"></div>
+      </section>
+
+      <!-- 03 PROPOSTA -->
+      <section class="view" id="v-proposta">
+        <div class="grid g2">
+          <div class="card">
+            <h3>Nova proposta</h3>
+            <div class="field"><label>Cliente</label><input id="p-cliente" value="Vitalis Saúde"></div>
+            <div class="field"><label>Família de produto</label>
+              <select id="p-familia"><option>Plano Plus</option><option>Plano Essencial</option><option>Plano Enterprise</option></select>
+            </div>
+            <div class="field"><label>Valor anual (R$)</label><input id="p-valor" class="mono" value="1440000"></div>
+            <div class="field"><label>Desconto pedido (%)</label><input id="p-desconto" class="mono" value="18"></div>
+            <div class="actions"><button id="btn-proposta">Criar proposta</button></div>
+          </div>
+          <div class="card">
+            <h3>O que a regra fez</h3>
+            <div id="proposta-out"><p class="empty">Nenhuma proposta criada nesta sessão.</p></div>
+          </div>
+        </div>
+        <p class="footnote">O desconto máximo e a alçada vêm da função <span class="mono">decidir_desconto</span> no Postgres. A IA não escolhe número de decisão.</p>
+      </section>
+
+      <!-- 04 FILA -->
+      <section class="view" id="v-fila">
+        <div class="card">
+          <div style="display:flex; gap:12px; align-items:end; margin-bottom:16px; flex-wrap:wrap">
+            <div style="min-width:170px"><label>Status</label>
+              <select id="f-status"><option value="">Todos</option><option value="aguardando">Aguardando</option><option value="aprovada">Aprovada</option><option value="recusada">Recusada</option></select>
+            </div>
+            <div style="min-width:170px"><label>Família</label>
+              <select id="f-familia"><option value="">Todas</option><option>Plano Plus</option><option>Plano Essencial</option><option>Plano Enterprise</option></select>
+            </div>
+            <button class="ghost" id="btn-fila">Atualizar</button>
+            <span class="sub" id="fila-resumo" style="margin-left:auto"></span>
+          </div>
+          <div id="fila-out"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+        </div>
+      </section>
+
+      <!-- 05 APROVAÇÃO -->
+      <section class="view" id="v-aprovacao">
+        <div class="grid g2">
+          <div class="card">
+            <h3>Decidir como humano</h3>
+            <div class="field"><label>Proposta</label><select id="a-proposta"></select></div>
+            <div class="field"><label>Quem assina</label>
+              <select id="a-papel"><option value="gestor">Gestor</option><option value="diretor">Diretor</option><option value="revops">RevOps</option></select>
+            </div>
+            <div class="field"><label>Ação</label>
+              <select id="a-acao"><option value="aprovou">Aprovar</option><option value="ajustou">Ajustar desconto</option><option value="recusou">Recusar</option></select>
+            </div>
+            <div class="field"><label>Justificativa</label><input id="a-just" placeholder="obrigatória em ajuste e recusa"></div>
+            <div class="actions"><button id="btn-aprovacao">Registrar decisão</button></div>
+          </div>
+          <div class="card">
+            <h3>Resposta do servidor</h3>
+            <div id="aprovacao-out"><p class="empty">A alçada é conferida no banco, não no formulário.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 AUDITORIA -->
+      <section class="view" id="v-auditoria">
+        <div class="card">
+          <div style="display:flex; gap:12px; align-items:end; margin-bottom:18px; flex-wrap:wrap">
+            <div style="min-width:320px"><label>Proposta</label><select id="au-proposta"></select></div>
+            <button class="ghost" id="btn-auditoria">Carregar trilha</button>
+          </div>
+          <div id="auditoria-out"><p class="empty">Escolha uma proposta para ver a trilha encadeada.</p></div>
+        </div>
+        <p class="footnote">Cada evento guarda o hash do anterior. Alterar uma linha quebra a corrente.</p>
+      </section>
+
+      <!-- 08 CUSTOS -->
+      <section class="view" id="v-custos">
+        <div id="custos-box"></div>
+      </section>
+
+      <!-- 07 ADMIN -->
+      <section class="view" id="v-admin">
+        <div class="seg" id="adm-tabs" style="margin-bottom:16px">
+          <button class="on" data-tab="papeis">Papéis e alçadas</button>
+          <button data-tab="conhecimento">Conhecimento</button>
+          <button data-tab="ia">IA e chaves</button>
+          <button data-tab="evals">Guardrails e evals</button>
+        </div>
+        <div id="adm-papeis"></div>
+        <div id="adm-conhecimento" style="display:none"></div>
+        <div id="adm-ia" style="display:none"></div>
+        <div id="adm-evals" style="display:none"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="tour" id="tour">
+  <div class="tour-hole" id="tour-hole"></div>
+  <div class="tour-card" id="tour-card">
+    <div class="step" id="tour-step">1 de 9</div>
+    <h4 id="tour-title"></h4>
+    <p id="tour-text"></p>
+    <div class="nav">
+      <div class="dots" id="tour-dots"></div>
+      <button class="skip" id="tour-skip">Pular</button>
+      <button class="ghost" id="tour-prev">Voltar</button>
+      <button id="tour-next">Próximo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   Endereço da API do PropGen (Worker). Padrão: Worker local do `wrangler dev`.
+   Troque o valor de PROPGEN_API_PADRAO quando o Worker estiver publicado.
+   Override, nesta ordem: ?api=https://... na URL, ou
+   localStorage.setItem('propgen_api', 'https://...').
+   ------------------------------------------------------------------ */
+const PROPGEN_API_PADRAO = 'http://127.0.0.1:8787';
+const API = (new URLSearchParams(location.search).get('api')) || localStorage.getItem('propgen_api') || PROPGEN_API_PADRAO;
+const $ = (s) => document.querySelector(s);
+const brl = (n) => 'R$ ' + Number(n || 0).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+const brlShort = (n) => { const v = Number(n || 0); if (v >= 1e6) return 'R$ ' + (v / 1e6).toFixed(1).replace('.', ',') + ' mi'; if (v >= 1e3) return 'R$ ' + Math.round(v / 1e3) + ' mil'; return brl(v); };
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const badge = (tipo, txt) => `<span class="badge b-${tipo}"><i></i>${txt}</span>`;
+const stamp = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const initials = (s) => (s || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+function banner(msg, kind = 'err') {
+  const b = $('#banner'); b.className = 'banner show ' + kind; b.textContent = msg;
+  clearTimeout(banner._t); banner._t = setTimeout(() => (b.className = 'banner'), 7000);
+}
+function apiOk(ok) {
+  $('#status').innerHTML = `<span class="dot${ok ? '' : ' bad'}"></span> ${ok ? 'API conectada' : 'API fora do ar'}`;
+}
+async function call(path, opts = {}) {
+  const res = await fetch(API + path, { headers: { 'content-type': 'application/json' }, ...opts });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(body.erro || ('HTTP ' + res.status)); e.status = res.status; throw e; }
+  return body;
+}
+
+/* ---------- gráficos em SVG puro ---------- */
+function lineChart(pontos) {
+  if (!pontos.length) return '';
+  const W = 660, H = 190, pad = 14;
+  const vals = pontos.map((p) => p.v);
+  const max = Math.max(...vals), min = Math.min(...vals);
+  const span = max - min || 1;
+  const x = (i) => pad + (i * (W - pad * 2)) / Math.max(pontos.length - 1, 1);
+  const y = (v) => H - 34 - ((v - min) / span) * (H - 70);
+  const pts = pontos.map((p, i) => [x(i), y(p.v)]);
+  const linha = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const area = `${linha} L ${pts[pts.length - 1][0].toFixed(1)} ${H - 20} L ${pts[0][0].toFixed(1)} ${H - 20} Z`;
+  const ult = pts[pts.length - 1];
+  return `
+  <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#4F7CFF" stop-opacity=".38"/>
+        <stop offset="100%" stop-color="#4F7CFF" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${[0.25, 0.5, 0.75].map((f) => `<line x1="0" y1="${(H - 34) - f * (H - 70)}" x2="${W}" y2="${(H - 34) - f * (H - 70)}" stroke="rgba(255,255,255,.05)"/>`).join('')}
+    <path d="${area}" fill="url(#g1)"/>
+    <path d="${linha}" fill="none" stroke="#6E9BFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${ult[0]}" cy="${ult[1]}" r="4.5" fill="#0B0D11" stroke="#7DA0FF" stroke-width="2.5"/>
+    ${pontos.map((p, i) => `<text x="${x(i)}" y="${H - 4}" fill="#5A6272" font-size="9.5" font-family="Inter" text-anchor="middle">${p.label}</text>`).join('')}
+  </svg>`;
+}
+function donutChart(partes) {
+  const total = partes.reduce((s, p) => s + p.n, 0) || 1;
+  const R = 52, C = 2 * Math.PI * R;
+  let acc = 0;
+  const arcos = partes.map((p) => {
+    const len = (p.n / total) * C;
+    const s = `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${p.cor}" stroke-width="13"
+      stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}"
+      transform="rotate(-90 70 70)" stroke-linecap="butt"/>`;
+    acc += len; return s;
+  }).join('');
+  return `
+  <svg viewBox="0 0 140 140" style="width:140px;height:140px;flex:none">
+    <circle cx="70" cy="70" r="${R}" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="13"/>
+    ${arcos}
+    <text x="70" y="66" text-anchor="middle" fill="#F2F4F8" font-size="21" font-weight="600" font-family="Inter">${total}</text>
+    <text x="70" y="84" text-anchor="middle" fill="#6E7686" font-size="9" font-family="Inter" letter-spacing="1">PROPOSTAS</text>
+  </svg>
+  <div class="leg">${partes.map((p) => `<div class="k"><span class="sw" style="background:${p.cor}"></span>${p.label}<b>${p.n}</b></div>`).join('')}</div>`;
+}
+
+const TITLES = {
+  painel: ['Painel', 'quanto está em jogo e onde o processo travou'],
+  caso: ['Ler caso', 'texto livre entra, campos e regra saem'],
+  proposta: ['Proposta', 'a regra decide antes de qualquer humano olhar'],
+  fila: ['Fila', 'todas as propostas, com tempo parado'],
+  aprovacao: ['Aprovação', 'humano decide, alçada conferida no banco'],
+  auditoria: ['Auditoria', 'quem fez o quê, na ordem, com hash'],
+  admin: ['Admin', 'papéis, base de conhecimento e governança da IA'],
+  custos: ['Custos', 'o que é medido, o que é preço de plano'],
+};
+function route() {
+  const v = (location.hash || '#painel').slice(1);
+  const view = TITLES[v] ? v : 'painel';
+  document.querySelectorAll('.view').forEach((n) => n.classList.toggle('on', n.id === 'v-' + view));
+  document.querySelectorAll('nav a').forEach((n) => n.classList.toggle('on', n.dataset.v === view));
+  $('#title').textContent = TITLES[view][0];
+  $('#subtitle').textContent = TITLES[view][1];
+  $('#seg').style.visibility = view === 'painel' ? 'visible' : 'hidden';
+  if (view === 'painel') loadPainel();
+  if (view === 'fila') loadFila();
+  if (view === 'aprovacao' || view === 'auditoria') loadSelects();
+  if (view === 'admin') loadAdmin();
+  if (view === 'custos') loadCustos();
+}
+window.addEventListener('hashchange', route);
+$('#seg').onclick = (e) => { if (e.target.tagName === 'BUTTON') { [...e.currentTarget.children].forEach((b) => b.classList.toggle('on', b === e.target)); } };
+
+/* ---------- painel ---------- */
+async function loadPainel() {
+  try {
+    const d = await call('/painel');
+    apiOk(true);
+    const fila = await call('/propostas?limite=200');
+    const props = fila.propostas;
+
+    $('#hero-valor').textContent = brl(d.valor_em_jogo);
+    $('#hero-sub').textContent = d.total + ' propostas no funil · ' + brl(d.valor_parado) + ' parados';
+
+    // série por dia (últimos 10 dias com movimento)
+    const porDia = new Map();
+    props.forEach((p) => {
+      const k = new Date(p.criado_em).toISOString().slice(0, 10);
+      porDia.set(k, (porDia.get(k) || 0) + Number(p.valor));
+    });
+    const serie = [...porDia.entries()].sort().slice(-10)
+      .map(([k, v]) => ({ label: k.slice(8) + '/' + k.slice(5, 7), v }));
+    $('#hero-chart').innerHTML = lineChart(serie);
+    if (serie.length > 1) {
+      const a = serie[serie.length - 2].v, b = serie[serie.length - 1].v;
+      const pct = a ? Math.round(((b - a) / a) * 100) : 0;
+      $('#hero-chip').className = 'chip ' + (pct >= 0 ? 'up' : 'down');
+      $('#hero-chip').textContent = (pct >= 0 ? '▲ ' : '▼ ') + Math.abs(pct) + '% no dia';
+    }
+
+    const por = { aguardando: 0, aprovada: 0, recusada: 0 };
+    props.forEach((p) => (por[p.status] = (por[p.status] || 0) + 1));
+    $('#donut').innerHTML = donutChart([
+      { label: 'Aguardando', n: por.aguardando || 0, cor: '#FF9F6E' },
+      { label: 'Aprovadas', n: por.aprovada || 0, cor: '#43D6A0' },
+      { label: 'Recusadas', n: por.recusada || 0, cor: '#5C6678' },
+    ]);
+    $('#pct-regra').textContent = d.pct_regra + '%';
+
+    $('#kpis').innerHTML = [
+      ['Em jogo', brlShort(d.valor_em_jogo), d.total + ' propostas'],
+      ['Paradas 48h', String(d.paradas_48h), brlShort(d.valor_parado) + ' travados'],
+      ['Valor médio', brlShort(d.valor_em_jogo / (d.total || 1)), 'por proposta'],
+      ['Decidido pela regra', d.pct_regra + '%', 'sem passar por gente'],
+    ].map(([t, v, s]) => `<div class="card flat"><h3>${t}</h3><div class="big mono" style="font-size:26px">${v}</div><div class="sub">${s}</div></div>`).join('');
+
+    $('#recentes').innerHTML = `
+      <table><thead><tr><th>Cliente</th><th>Família</th><th class="num">Valor</th><th class="num">Desconto</th><th>Status</th><th class="num">Parada</th></tr></thead><tbody>
+      ${props.slice(0, 6).map((p) => `
+        <tr class="row" data-id="${p.id}">
+          <td><div class="who"><span class="ini">${initials(p.cliente || 'SC')}</span>${esc(p.cliente || 'sem cliente')}</div></td>
+          <td style="color:var(--ink-2)">${esc(p.familia_produto)}</td>
+          <td class="num">${brl(p.valor)}</td>
+          <td class="num">${p.desconto_pedido}%</td>
+          <td><span class="tag ${p.status}">${p.status}</span></td>
+          <td class="num" style="${p.status === 'aguardando' && p.horas_parada > 48 ? 'color:var(--warn)' : ''}">${p.horas_parada}h</td>
+        </tr>`).join('')}
+      </tbody></table>`;
+    document.querySelectorAll('tr.row').forEach((tr) => {
+      tr.onclick = () => { location.hash = '#auditoria'; setTimeout(() => { $('#au-proposta').value = tr.dataset.id; loadAuditoria(); }, 80); };
+    });
+  } catch (e) {
+    apiOk(false);
+    banner('Não consegui falar com a API em ' + API + '. O Worker está rodando?');
+  }
+}
+
+/* ---------- caso ---------- */
+$('#btn-caso').onclick = async () => {
+  const texto = $('#caso-txt').value.trim();
+  if (!texto) return banner('Escreva o caso antes de analisar.');
+  const out = $('#caso-out');
+  out.innerHTML = `<div class="card"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>`;
+  $('#btn-caso').disabled = true;
+  try {
+    const d = await call('/caso', { method: 'POST', body: JSON.stringify({ texto }) });
+    apiOk(true);
+    const c = d.campos || {};
+    const campos = [
+      ['Cliente', c.cliente], ['Vidas', c.vidas], ['Família', c.familia_produto],
+      ['Valor anual', c.valor ? brl(c.valor) : null], ['Desconto pedido', c.desconto_pedido != null ? c.desconto_pedido + '%' : null],
+      ['Prazo', c.prazo],
+    ];
+    const dec = d.decisao;
+    const veredito = dec
+      ? (dec.permitido
+        ? `<div class="verdict ok"><h4>Dentro da regra</h4><p>Desconto máximo da família é ${dec.desconto_maximo}%. Pode seguir sem escalar.</p></div>`
+        : `<div class="verdict block"><h4>Acima do limite</h4><p>Máximo da família é ${dec.desconto_maximo}%. Exige assinatura de <b>${dec.papel_aprovador}</b>, conforme ${esc(dec.doc_titulo)} v${dec.regra_versao}.</p></div>`)
+      : `<div class="verdict block"><h4>Sem regra vigente</h4><p>${esc(d.aviso || 'Não encontrei regra para esta família.')}</p></div>`;
+
+    out.innerHTML = `
+      <div class="grid g3">
+        <div class="card">
+          <h3>Campos extraídos ${badge('ia', 'IA')}</h3>
+          <dl class="kv">${campos.map(([k, v]) => `<dt>${k}</dt><dd class="${v == null || v === '' ? 'miss' : ''}">${v == null || v === '' ? 'faltando' : esc(v)}</dd>`).join('')}</dl>
+          ${(c.faltando && c.faltando.length) ? `<p class="sub" style="color:var(--warn)">faltando: ${c.faltando.join(', ')}</p>` : ''}
+          <p class="sub" style="margin-top:14px; line-height:1.6">${esc(c.resumo || '')}</p>
+        </div>
+        <div class="card">
+          <h3>Decisão ${badge('regra', 'regra')}</h3>
+          ${veredito}
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Citações da base (${(d.citacoes || []).length})</h3>
+        ${(d.citacoes || []).map((k) => `
+          <div class="cite">
+            <div class="top"><span class="doc">${esc(k.doc_titulo)}</span><span class="score mono">score ${Number(k.score).toFixed(3)}${k.vigencia_fim ? ' · vigente até ' + esc(k.vigencia_fim) : ''}</span></div>
+            <div class="txt">${esc(k.texto)}</div>
+          </div>`).join('') || '<p class="empty">Nenhum trecho recuperado.</p>'}
+      </div>`;
+  } catch (e) {
+    out.innerHTML = ''; banner('Falha ao analisar: ' + e.message);
+  } finally { $('#btn-caso').disabled = false; }
+};
+$('#btn-caso-2').onclick = () => {
+  $('#caso-txt').value = 'A Nordeste Log, 340 vidas, quer o Plano Essencial com 4% de desconto, valor anual de R$ 210.000, decisão até sexta.';
+};
+
+/* ---------- proposta ---------- */
+$('#btn-proposta').onclick = async () => {
+  const body = {
+    familia_produto: $('#p-familia').value,
+    valor: Number($('#p-valor').value || 0),
+    desconto_pedido: Number($('#p-desconto').value || 0),
+  };
+  $('#btn-proposta').disabled = true;
+  try {
+    const d = await call('/proposta', { method: 'POST', body: JSON.stringify(body) });
+    apiOk(true);
+    const p = d.proposta, dec = d.decisao || {};
+    $('#proposta-out').innerHTML = `
+      <div class="verdict ${p.status === 'aprovada' ? 'ok' : 'block'}">
+        <h4>${p.status === 'aprovada' ? 'Aprovada pela regra' : 'Aguardando ' + (dec.papel_aprovador || 'aprovação')}</h4>
+        <p>${p.status === 'aprovada'
+          ? `Desconto de ${p.desconto_aplicado}% está dentro do limite de ${dec.desconto_maximo}%. Ninguém precisou assinar.`
+          : `Desconto de ${p.desconto_pedido}% passa do limite de ${dec.desconto_maximo}%.`}</p>
+      </div>
+      <dl class="kv" style="margin-top:16px">
+        <dt>Status</dt><dd><span class="tag ${p.status}">${p.status}</span></dd>
+        <dt>Regra aplicada</dt><dd class="mono">v${p.regra_versao}</dd>
+        <dt>Desconto aplicado</dt><dd class="mono">${p.desconto_aplicado == null ? '—' : p.desconto_aplicado + '%'}</dd>
+        <dt>ID</dt><dd class="mono" style="font-size:10.5px; color:var(--muted)">${p.id}</dd>
+      </dl>
+      <div style="margin-top:16px; display:flex; gap:8px; align-items:center">${badge('regra', 'regra')}<a class="link" href="#aprovacao">ir para a aprovação ›</a></div>`;
+  } catch (e) {
+    $('#proposta-out').innerHTML = `<p class="empty" style="color:var(--warn)">${esc(e.message)}</p>`;
+  } finally { $('#btn-proposta').disabled = false; }
+};
+
+/* ---------- fila ---------- */
+async function loadFila() {
+  const st = $('#f-status').value, fam = $('#f-familia').value;
+  const qs = new URLSearchParams({ limite: '60' });
+  if (st) qs.set('status', st);
+  if (fam) qs.set('familia', fam);
+  $('#fila-out').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+  try {
+    const d = await call('/propostas?' + qs);
+    apiOk(true);
+    $('#fila-resumo').textContent = d.total + ' propostas · ' + brl(d.propostas.reduce((s, p) => s + Number(p.valor), 0));
+    if (!d.propostas.length) { $('#fila-out').innerHTML = '<p class="empty">Nenhuma proposta neste filtro.</p>'; return; }
+    $('#fila-out').innerHTML = `
+      <table><thead><tr>
+        <th>Cliente</th><th>Família</th><th class="num">Valor</th><th class="num">Desconto</th>
+        <th>Status</th><th class="num">Parada</th><th>Regra</th>
+      </tr></thead><tbody>
+      ${d.propostas.map((p) => `
+        <tr class="row" data-id="${p.id}">
+          <td><div class="who"><span class="ini">${initials(p.cliente || 'SC')}</span>${esc(p.cliente || 'sem cliente')}</div></td>
+          <td style="color:var(--ink-2)">${esc(p.familia_produto)}</td>
+          <td class="num">${brl(p.valor)}</td>
+          <td class="num">${p.desconto_pedido}%</td>
+          <td><span class="tag ${p.status}">${p.status}</span></td>
+          <td class="num" style="${p.status === 'aguardando' && p.horas_parada > 48 ? 'color:var(--warn)' : ''}">${p.horas_parada}h</td>
+          <td class="mono" style="font-size:11.5px; color:var(--muted)">v${p.regra_versao ?? '—'}</td>
+        </tr>`).join('')}
+      </tbody></table>`;
+    document.querySelectorAll('tr.row').forEach((tr) => {
+      tr.onclick = () => { location.hash = '#auditoria'; setTimeout(() => { $('#au-proposta').value = tr.dataset.id; loadAuditoria(); }, 80); };
+    });
+  } catch (e) {
+    apiOk(false);
+    $('#fila-out').innerHTML = `<p class="empty" style="color:var(--warn)">${esc(e.message)}</p>`;
+  }
+}
+$('#btn-fila').onclick = loadFila;
+$('#f-status').onchange = loadFila;
+$('#f-familia').onchange = loadFila;
+
+/* ---------- selects ---------- */
+async function loadSelects() {
+  try {
+    const d = await call('/propostas?limite=120');
+    apiOk(true);
+    const aguardando = d.propostas.filter((p) => p.status === 'aguardando');
+    const opts = (lista, alvo, vazio) => {
+      const s = $(alvo); const atual = s.value;
+      s.innerHTML = lista.length
+        ? lista.map((p) => `<option value="${p.id}">${esc(p.cliente || 'sem cliente')} · ${esc(p.familia_produto)} · ${brl(p.valor)} · ${p.desconto_pedido}%</option>`).join('')
+        : `<option value="">${vazio}</option>`;
+      if (atual) s.value = atual;
+    };
+    opts(aguardando, '#a-proposta', 'nenhuma proposta aguardando');
+    opts(d.propostas.slice(0, 40), '#au-proposta', 'nenhuma proposta');
+  } catch (e) { apiOk(false); }
+}
+
+/* ---------- aprovação ---------- */
+$('#btn-aprovacao').onclick = async () => {
+  const id = $('#a-proposta').value;
+  if (!id) return banner('Não há proposta aguardando para decidir.');
+  const body = { proposta_id: id, papel: $('#a-papel').value, acao: $('#a-acao').value, justificativa: $('#a-just').value || null };
+  $('#btn-aprovacao').disabled = true;
+  try {
+    const d = await call('/aprovacao', { method: 'POST', body: JSON.stringify(body) });
+    apiOk(true);
+    $('#aprovacao-out').innerHTML = `
+      <div class="verdict ok"><h4>Registrado</h4><p>Status agora: <b>${d.status}</b>.</p></div>
+      <div style="margin-top:14px; display:flex; gap:8px">${badge('humano', 'humano')} assinou · ${badge('regra', 'regra')} conferiu a alçada</div>`;
+  } catch (e) {
+    apiOk(true);
+    $('#aprovacao-out').innerHTML = `
+      <div class="verdict block"><h4>${e.status === 403 ? 'Alçada insuficiente' : 'Não registrado'}</h4><p>${esc(e.message)}</p></div>
+      <p class="sub" style="margin-top:12px">Trocar para diretor e tentar de novo mostra o caminho da exceção.</p>`;
+  } finally { $('#btn-aprovacao').disabled = false; }
+};
+
+/* ---------- auditoria ---------- */
+async function loadAuditoria() {
+  const id = $('#au-proposta').value;
+  if (!id) return;
+  $('#auditoria-out').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+  try {
+    const d = await call('/auditoria/' + id);
+    apiOk(true);
+    if (!d.eventos.length) { $('#auditoria-out').innerHTML = '<p class="empty">Sem eventos.</p>'; return; }
+    $('#auditoria-out').innerHTML = '<div class="tl">' + d.eventos.map((e) => `
+      <div class="ev ${e.ator_tipo}">
+        <div class="head">
+          ${badge(e.ator_tipo, e.ator_tipo)} <b style="font-size:13px">${esc(e.acao)}</b>
+          <span class="when">${stamp(e.criado_em)} · regra v${e.regra_versao ?? '—'}</span>
+        </div>
+        <div class="body">${esc(e.ator_nome || '')}${e.detalhe ? ' · ' + esc(typeof e.detalhe === 'string' ? e.detalhe : JSON.stringify(e.detalhe)) : ''}</div>
+        <div class="hash">${esc(e.hash)}</div>
+      </div>`).join('') + '</div>';
+  } catch (e) {
+    $('#auditoria-out').innerHTML = `<p class="empty" style="color:var(--warn)">${esc(e.message)}</p>`;
+  }
+}
+$('#btn-auditoria').onclick = loadAuditoria;
+
+/* ---------- admin ---------- */
+const PAPEIS = {
+  vendedor: { titulo: 'Vendedor', ve: 'só as próprias propostas', aprova: 'nada acima do limite', nota: 'pede o desconto, a regra responde na hora' },
+  gestor: { titulo: 'Gestor', ve: 'o time inteiro e a fila', aprova: 'dentro da alçada da família', nota: 'vê o tempo parado e cobra o time' },
+  diretor: { titulo: 'Diretor', ve: 'tudo, com valor e risco', aprova: 'exceção acima da alçada', nota: 'assina o que a regra não permite' },
+  revops: { titulo: 'RevOps', ve: 'tudo, inclusive regras e trilha', aprova: 'não decide venda', nota: 'edita regra, vigência e base de conhecimento' },
+};
+let ADMIN = null;
+let EVALS = null;
+let RODANDO = false;
+
+$('#adm-tabs').onclick = (e) => {
+  if (e.target.tagName !== 'BUTTON') return;
+  const tab = e.target.dataset.tab;
+  [...e.currentTarget.children].forEach((b) => b.classList.toggle('on', b === e.target));
+  ['papeis', 'conhecimento', 'ia', 'evals'].forEach((k) => { $('#adm-' + k).style.display = k === tab ? 'block' : 'none'; });
+};
+
+async function loadAdmin() {
+  if (ADMIN) return renderAdmin();
+  $('#adm-papeis').innerHTML = '<div class="card"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>';
+  try {
+    ADMIN = await call('/admin');
+    EVALS = await call('/evals');
+    apiOk(true);
+    renderAdmin();
+  } catch (e) {
+    $('#adm-papeis').innerHTML = `<div class="card"><p class="empty" style="color:var(--warn)">${esc(e.message)}</p></div>`;
+  }
+}
+
+function renderAdmin() {
+  const d = ADMIN;
+  const hoje = new Date().toISOString().slice(0, 10);
+  const vencido = (f) => f && f < hoje;
+
+  /* papéis e alçadas */
+  $('#adm-papeis').innerHTML = `
+    <div class="grid g4">${Object.entries(PAPEIS).map(([k, p]) => `
+      <div class="card flat">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px">
+          <h3 style="margin:0">${p.titulo}</h3>
+          <span class="tag">${d.papeis.find((x) => x.papel === k)?.pessoas || 0}</span>
+        </div>
+        <div class="sub" style="margin:0 0 8px; color:var(--ink-2); line-height:1.55">${p.nota}</div>
+        <dl class="kv" style="font-size:12px">
+          <dt>vê</dt><dd>${p.ve}</dd>
+          <dt>aprova</dt><dd>${p.aprova}</dd>
+        </dl>
+      </div>`).join('')}
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="head-row"><h3>Regras versionadas por família</h3><span class="sub" style="margin:0">${d.regras.length} famílias</span></div>
+      <table><thead><tr><th>Família</th><th class="num">Desconto máx.</th><th class="num">Alçada</th><th>Aprova</th><th>Fonte</th><th class="num">Versão</th><th>Vigência</th></tr></thead><tbody>
+      ${d.regras.map((r) => `
+        <tr>
+          <td><b>${esc(r.familia_produto)}</b></td>
+          <td class="num">${r.desconto_maximo}%</td>
+          <td class="num">${brl(r.alcada_valor)}</td>
+          <td><span class="tag">${r.papel_aprovador}</span></td>
+          <td style="color:var(--ink-2); font-size:12.3px">${esc(r.doc || 'sem documento')}</td>
+          <td class="num">v${r.versao}</td>
+          <td style="font-size:12px; color:${vencido(r.vigencia_fim) ? 'var(--warn)' : 'var(--ink-2)'}">
+            ${esc(r.vigencia_inicio)} → ${r.vigencia_fim ? esc(r.vigencia_fim) : 'sem fim'}</td>
+        </tr>`).join('')}
+      </tbody></table>
+      <p class="footnote">Trocar um limite aqui muda a decisão da próxima proposta e não reescreve a trilha das antigas: cada uma guarda a versão da regra que a decidiu.</p>
+    </div>`;
+
+  /* conhecimento */
+  $('#adm-conhecimento').innerHTML = `
+    <div id="rag-box"></div>
+    <div class="card" style="margin-top:16px">
+      <div class="head-row"><h3>Base de conhecimento com vigência</h3><span class="sub" style="margin:0">${d.docs.length} documentos</span></div>
+      <table><thead><tr><th>Documento</th><th>Categoria</th><th>Dono</th><th class="num">Versão</th><th class="num">Trechos</th><th>Vigência</th><th>Status</th></tr></thead><tbody>
+      ${d.docs.map((x) => `
+        <tr>
+          <td><b style="font-size:12.8px">${esc(x.titulo)}</b></td>
+          <td style="color:var(--ink-2)">${esc(x.categoria || '—')}</td>
+          <td style="color:var(--ink-2); font-size:12.3px">${esc(x.dono || 'sem dono')}</td>
+          <td class="num">v${x.versao}</td>
+          <td class="num">${x.chunks}</td>
+          <td style="font-size:12px; color:${vencido(x.vigencia_fim) ? 'var(--warn)' : 'var(--ink-2)'}">
+            ${esc(x.vigencia_inicio)} → ${x.vigencia_fim ? esc(x.vigencia_fim) : 'sem fim'}</td>
+          <td><span class="tag ${vencido(x.vigencia_fim) ? 'aguardando' : x.status === 'ativo' ? 'aprovada' : ''}">${vencido(x.vigencia_fim) ? 'vencido' : esc(x.status)}</span></td>
+        </tr>`).join('')}
+      </tbody></table>
+      <p class="footnote">Documento vencido sai da busca sozinho. É por isso que a resposta consegue citar a fonte e a data sem alucinar cláusula revogada.</p>
+    </div>`;
+  loadRag();
+
+  /* guardrails e evals */
+  const rodados = new Map((EVALS.ultima?.detalhe ?? []).map((r) => [r.id, r]));
+  const ultima = EVALS.ultima;
+  $('#adm-evals').innerHTML = `
+    <div class="grid g2" style="gap:16px">
+      <div class="card">
+        <div class="head-row"><h3>Guardrails</h3><span class="sub" style="margin:0">${EVALS.guardrails.length} regras duras</span></div>
+        ${EVALS.guardrails.map((g, i) => `
+          <div style="display:flex; gap:11px; padding:10px 0; border-top:${i ? '1px solid var(--line-2)' : '0'}">
+            <svg viewBox="0 0 24 24" style="width:15px;height:15px;flex:none;margin-top:2px;stroke:var(--ok);fill:none;stroke-width:1.7">
+              <path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+            <div style="flex:1">
+              <div style="font-size:12.8px; line-height:1.45">${esc(g.guardrail)}</div>
+              <div class="sub" style="margin:2px 0 0">${g.casos} ${g.casos > 1 ? 'casos' : 'caso'} de eval · ${g.tipos.join(', ')}</div>
+            </div>
+          </div>`).join('')}
+        <p class="footnote">Guardrail sem eval é promessa. Cada linha aqui tem pelo menos um caso que roda contra o sistema e falha se a regra for quebrada.</p>
+      </div>
+
+      <div class="card">
+        <div class="head-row">
+          <h3>Última execução</h3>
+          <button id="evals-run" style="padding:7px 13px; font-size:12px" ${RODANDO ? 'disabled' : ''}>
+            ${RODANDO ? 'Rodando…' : 'Rodar evals'}
+          </button>
+        </div>
+        ${ultima ? `
+          <div class="grid g2" style="gap:10px; margin-bottom:12px">
+            <div><div class="sub" style="margin:0">Acurácia</div><div class="big mono" style="font-size:26px; color:${Number(ultima.acuracia) >= 100 ? 'var(--ok)' : 'var(--warn)'}">${Number(ultima.acuracia).toFixed(0)}%</div></div>
+            <div><div class="sub" style="margin:0">Casos</div><div class="big mono" style="font-size:26px">${ultima.total ?? '—'}</div></div>
+          </div>
+          <dl class="kv" style="font-size:12.3px">
+            <dt>p95</dt><dd class="mono">${ultima.p95_ms} ms</dd>
+            <dt>Com fonte citada</dt><dd>${Number(ultima.pct_com_fonte).toFixed(0)}% das buscas</dd>
+            <dt>Documento vencido citado</dt><dd style="color:${Number(ultima.docs_vencidos_citados) ? 'var(--warn)' : 'var(--ok)'}">${ultima.docs_vencidos_citados}</dd>
+            <dt>Quando</dt><dd>${new Date(ultima.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</dd>
+          </dl>` : `<p class="empty">Nunca rodou. O botão executa os ${EVALS.casos.length} casos contra o banco e o modelo de verdade.</p>`}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="head-row"><h3>Casos de eval</h3><span class="sub" style="margin:0">o que cada um protege</span></div>
+      <table><thead><tr><th>Caso</th><th>Tipo</th><th class="num">Tempo</th><th>Resultado</th><th>Detalhe</th></tr></thead><tbody>
+      ${EVALS.casos.map((c) => {
+        const r = rodados.get(c.id);
+        const estado = !ultima ? '<span class="tag">não rodado</span>'
+          : r?.passou ? '<span class="tag aprovada">passou</span>'
+          : '<span class="tag aguardando">falhou</span>';
+        return `<tr>
+          <td><b style="font-size:12.6px">${esc(c.nome)}</b><div class="sub" style="margin:2px 0 0">${esc(c.guardrail)}</div></td>
+          <td><span class="tag">${esc(c.tipo)}</span></td>
+          <td class="num mono" style="font-size:11.5px">${r ? r.ms + ' ms' : '—'}</td>
+          <td>${estado}</td>
+          <td style="color:var(--ink-2); font-size:11.8px; line-height:1.45">${r ? esc(r.detalhe) : '—'}</td>
+        </tr>`;
+      }).join('')}
+      </tbody></table>
+      <p class="footnote">Os casos de extração usam o mesmo prompt e o mesmo modelo do fluxo real. Os de regra chamam a função do banco. Os de busca chamam a busca híbrida.</p>
+    </div>`;
+
+  /* IA e chaves */
+  const u = d.uso;
+  $('#adm-ia').innerHTML = `
+    <div class="grid g4">
+      <div class="card flat"><h3>Execuções de IA</h3><div class="big mono" style="font-size:26px">${u.execucoes}</div><div class="sub">registradas em ai_runs</div></div>
+      <div class="card flat"><h3>Custo total</h3><div class="big mono" style="font-size:26px">US$ ${u.custo_total_usd.toFixed(4)}</div><div class="sub">medido, não estimado</div></div>
+      <div class="card flat"><h3>Custo por mil propostas</h3><div class="big mono" style="font-size:26px">R$ ${(u.custo_por_proposta_brl * 1000).toFixed(2).replace('.', ',')}</div><div class="sub">teto da política: R$ 500</div></div>
+      <div class="card flat"><h3>Latência mediana</h3><div class="big mono" style="font-size:26px">${u.por_tipo[0]?.latencia_mediana_ms ?? 0} ms</div><div class="sub">extração de caso, ambiente local</div></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="head-row"><h3>Qual modelo para quê</h3><span class="badge b-ia"><i></i>roteamento</span></div>
+      <table><thead><tr><th>Tarefa</th><th>Modelo</th><th>Por quê</th><th>Se falhar</th></tr></thead><tbody>
+      ${d.modelos.map((m) => `
+        <tr>
+          <td><b style="font-size:12.8px">${esc(m.tarefa)}</b><div class="sub" style="margin:2px 0 0">${esc(m.papel)}</div></td>
+          <td class="mono" style="font-size:12px">${esc(m.modelo)}</td>
+          <td style="color:var(--ink-2); font-size:12.3px">${esc(m.porque)}</td>
+          <td style="color:var(--muted); font-size:12px">${esc(m.fallback)}</td>
+        </tr>`).join('')}
+      </tbody></table>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3>Política de seleção</h3>
+        ${d.politica.map((t, i) => `<div style="display:flex; gap:11px; padding:9px 0; border-top:${i ? '1px solid var(--line-2)' : '0'}">
+          <span class="mono" style="color:var(--accent-2); font-size:11px">0${i + 1}</span>
+          <span style="font-size:12.8px; color:var(--ink-2); line-height:1.55">${esc(t)}</span></div>`).join('')}
+      </div>
+      <div class="card">
+        <h3>Chaves e integrações</h3>
+        ${d.integracoes.map((i, n) => `
+          <div style="display:flex; align-items:center; gap:11px; padding:10px 0; border-top:${n ? '1px solid var(--line-2)' : '0'}">
+            <div style="flex:1">
+              <div style="font-size:13px; font-weight:600">${esc(i.nome)}</div>
+              <div class="sub" style="margin:1px 0 0">${esc(i.tipo)}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="mono" style="font-size:11.5px; color:var(--muted)">${esc(i.segredo)}</div>
+              <div class="sub" style="margin:1px 0 0">${esc(i.onde_vive)}</div>
+            </div>
+            <span class="tag ${i.configurada ? 'aprovada' : 'aguardando'}">${i.configurada ? 'ok' : 'pendente'}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ---------- custos ---------- */
+const usd = (v) => 'US$ ' + Number(v).toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+const brlFino = (v) => 'R$ ' + Number(v).toFixed(4).replace('.', ',');
+
+async function loadCustos() {
+  const box = $('#custos-box');
+  box.innerHTML = '<div class="card"><div class="skeleton"></div><div class="skeleton"></div></div>';
+  try {
+    const d = await call('/custos');
+    apiOk(true);
+    const m = d.medido, u = d.unitario;
+    const maxTipo = Math.max(...d.por_tipo.map((t) => t.custo_usd), 1e-9);
+    box.innerHTML = `
+      <div class="grid g4">
+        <div class="card flat"><h3>Gasto de IA medido</h3>
+          <div class="big mono" style="font-size:26px">${brlFino(m.custo_brl)}</div>
+          <div class="sub">${usd(m.custo_usd)} em ${m.execucoes} execuções</div></div>
+        <div class="card flat"><h3>Tokens</h3>
+          <div class="big mono" style="font-size:26px">${(m.tokens_in + m.tokens_out).toLocaleString('pt-BR')}</div>
+          <div class="sub">${m.tokens_in.toLocaleString('pt-BR')} entrada, ${m.tokens_out.toLocaleString('pt-BR')} saída</div></div>
+        <div class="card flat"><h3>Custo por extração</h3>
+          <div class="big mono" style="font-size:26px">${brlFino(u.custo_por_extracao_brl)}</div>
+          <div class="sub">medido em ${u.amostra} extrações</div></div>
+        <div class="card flat"><h3>Janela</h3>
+          <div class="big mono" style="font-size:26px">${m.desde === m.ate ? m.desde.slice(8, 10) + '/' + m.desde.slice(5, 7) : m.desde + ' → ' + m.ate}</div>
+          <div class="sub">desde a primeira execução registrada</div></div>
+      </div>
+
+      <div class="grid g2" style="margin-top:16px; gap:16px">
+        <div class="card">
+          <h3>Onde o dinheiro foi</h3>
+          ${d.por_tipo.map((t, i) => `
+            <div style="padding:9px 0; border-top:${i ? '1px solid var(--line-2)' : '0'}">
+              <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px">
+                <span>${esc(t.tipo)} <span class="sub" style="margin:0">· ${t.execucoes}x</span></span>
+                <span class="mono" style="font-size:11.5px">${usd(t.custo_usd)}</span>
+              </div>
+              <div style="height:4px; background:rgba(255,255,255,.07); border-radius:2px">
+                <div style="height:4px; width:${Math.max(3, Math.round((t.custo_usd / maxTipo) * 100))}%; background:var(--accent-2); border-radius:2px"></div>
+              </div>
+            </div>`).join('')}
+          <p class="footnote">Saída de <b>ai_runs</b>: cada chamada ao modelo grava tokens, custo e latência. Nada aqui é estimativa.</p>
+        </div>
+
+        <div class="card">
+          <h3>Projeção por regime</h3>
+          <table><thead><tr><th>Propostas/mês</th><th class="num">Custo de IA</th><th class="num">Por proposta</th></tr></thead><tbody>
+            ${d.projecao.map((p) => `<tr>
+              <td class="mono">${p.propostas.toLocaleString('pt-BR')}</td>
+              <td class="num mono">R$ ${p.brl.toFixed(2).replace('.', ',')}</td>
+              <td class="num mono" style="color:var(--muted)">${brlFino(u.custo_por_extracao_brl)}</td>
+            </tr>`).join('')}
+          </tbody></table>
+          <p class="footnote">Custo unitário medido vezes o volume. A R$ 21 por proposta, a IA consome menos de 0,01% do preço: o custo do produto está em infra, gente e tempo de aprovação, não no token.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="head-row"><h3>Infraestrutura</h3><span class="sub" style="margin:0">medido quando dá, declarado quando é preço de plano</span></div>
+        <table><thead><tr><th>Item</th><th>Papel</th><th>Valor</th><th>Fonte</th><th>Origem</th></tr></thead><tbody>
+        ${d.infra.map((i) => `<tr>
+          <td><b style="font-size:12.6px">${esc(i.nome)}</b></td>
+          <td style="color:var(--ink-2); font-size:12.3px">${esc(i.tipo)}</td>
+          <td class="mono" style="font-size:12px">${esc(i.valor)}</td>
+          <td style="color:var(--muted); font-size:11.8px">${esc(i.fonte)}</td>
+          <td><span class="tag ${i.medido ? 'aprovada' : ''}">${i.medido ? 'medido' : 'declarado'}</span></td>
+        </tr>`).join('')}
+        </tbody></table>
+        <p class="footnote">Câmbio de R$ ${String(d.cambio).replace('.', ',')} por dólar usado como premissa, não cotação do dia. Os créditos do Superagent são custo de construir o produto, não de operá-lo, e ficam no painel da plataforma.</p>
+      </div>`;
+  } catch (e) {
+    box.innerHTML = `<div class="card"><p class="empty" style="color:var(--warn)">${esc(e.message)}</p></div>`;
+  }
+}
+
+/* ---------- camada vetorial ---------- */
+let RAG = null;
+
+async function loadRag(q) {
+  const box = $('#rag-box');
+  if (!box) return;
+  if (!RAG) box.innerHTML = '<div class="card"><div class="skeleton"></div><div class="skeleton"></div></div>';
+  try {
+    RAG = await call('/rag' + (q ? '?q=' + encodeURIComponent(q) : ''));
+    box.innerHTML = ragHTML(RAG);
+  } catch (e) {
+    box.innerHTML = `<div class="card"><p class="empty" style="color:var(--warn)">${esc(e.message)}</p></div>`;
+  }
+}
+
+function ragHTML(d) {
+  const s = d.stats;
+  const max = Math.max(...d.resultados.map((r) => r.score), 0.0001);
+  const publicado = s.ultima_publicacao ? new Date(s.ultima_publicacao).toLocaleDateString('pt-BR') : '—';
+  return `
+    <div class="card">
+      <div class="head-row">
+        <h3>Motor de busca (RAG)</h3>
+        <span class="badge b-ia"><i></i>vetorial + léxico</span>
+      </div>
+      <div class="grid g2" style="gap:16px; margin-top:6px">
+        <div>
+          <dl class="kv" style="font-size:12.5px">
+            <dt>Trechos indexados</dt><dd><b>${s.trechos}</b> em ${s.documentos} documentos</dd>
+            <dt>Dimensão</dt><dd class="mono">${s.dimensao} números por trecho</dd>
+            <dt>Índice</dt><dd>${esc(s.indice)}</dd>
+            <dt>Modelo</dt><dd class="mono" style="font-size:11.5px">${esc(s.modelo_embedding)}</dd>
+            <dt>Se falhar</dt><dd class="mono" style="font-size:11.5px; color:var(--muted)">${esc(s.fallback)}</dd>
+            <dt>Nota final</dt><dd style="font-size:11.8px">${esc(s.metrica)}</dd>
+            <dt>Última publicação</dt><dd>${publicado}</dd>
+          </dl>
+          <p class="footnote" style="margin-top:10px">O vetor em si não aparece porque não é legível: 1.024 números por trecho. O que prova que ele existe é o trecho que volta e a fonte de onde veio.</p>
+        </div>
+        <div>
+          <div style="display:flex; gap:8px">
+            <input id="rag-q" placeholder="Testar: desconto para plano dental com 1.200 vidas"
+              value="${d.consulta ? esc(d.consulta) : ''}"
+              style="flex:1; background:var(--card-2); border:1px solid var(--line); border-radius:9px; padding:9px 12px; color:var(--ink); font-size:12.5px; font-family:inherit">
+            <button id="rag-btn" style="padding:9px 14px; font-size:12.5px">Buscar</button>
+          </div>
+          ${d.erro_busca ? `<p class="footnote" style="color:var(--warn)">${esc(d.erro_busca)}</p>` : ''}
+          ${d.resultados.length ? `
+            <div style="margin-top:12px">
+              <div class="footnote" style="margin:0 0 4px">Nota híbrida de cada trecho, do mais forte para o mais fraco.</div>
+              ${d.resultados.map((r) => `
+                <div style="padding:9px 0; border-top:1px solid var(--line-2)">
+                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px">
+                    <span class="mono" style="font-size:10.5px; color:var(--accent-2)">${r.score.toFixed(3)}</span>
+                    <span style="font-size:11.8px; font-weight:600; flex:1">${esc(r.doc)}</span>
+                    <span class="tag aprovada" style="font-size:10px">vigente</span>
+                  </div>
+                  <div style="height:3px; background:rgba(255,255,255,.07); border-radius:2px; margin-bottom:6px">
+                    <div style="height:3px; width:${Math.round((r.score / max) * 100)}%; background:var(--accent-2); border-radius:2px"></div>
+                  </div>
+                  <div style="font-size:11.8px; color:var(--ink-2); line-height:1.5">${esc(r.trecho)}…</div>
+                </div>`).join('')}
+            </div>` : `<p class="footnote" style="margin-top:12px">Digite uma frase e veja o que a busca híbrida devolve, com a nota de cada trecho. Só documento vigente entra no resultado.</p>`}
+        </div>
+      </div>
+    </div>`;
+}
+
+$('#adm-evals').addEventListener('click', async (e) => {
+  if (e.target.id !== 'evals-run' || RODANDO) return;
+  RODANDO = true;
+  e.target.disabled = true;
+  e.target.textContent = 'Rodando…';
+  try {
+    await call('/evals/rodar', { method: 'POST' });
+    EVALS = await call('/evals');
+    RODANDO = false;          // antes de redesenhar, senão o botão fica preso em "Rodando…"
+    renderAdmin();
+  } catch (err) {
+    RODANDO = false;
+    e.target.disabled = false;
+    e.target.textContent = 'Falhou, tente de novo';
+  }
+});
+
+$('#adm-conhecimento').addEventListener('click', (e) => {
+  if (e.target.id === 'rag-btn') {
+    const q = $('#rag-q').value.trim();
+    if (q.length >= 3) { RAG = null; loadRag(q); }
+  }
+});
+$('#adm-conhecimento').addEventListener('keydown', (e) => {
+  if (e.target.id === 'rag-q' && e.key === 'Enter') {
+    const q = $('#rag-q').value.trim();
+    if (q.length >= 3) { RAG = null; loadRag(q); }
+  }
+});
+
+/* ---------- tour de primeira visita ---------- */
+const TOUR_KEY = 'propgen_tour_v1';
+const TOUR = [
+  { view: 'painel', center: true, title: 'Bem-vindo ao PropGen',
+    text: 'Ele lê o caso de venda, aplica a regra de desconto que vive no banco e guarda o rastro de cada decisão. Em dezesseis passos eu mostro cada peça do produto: as oito telas, as quatro abas do admin e o painel de custos.' },
+  { view: 'painel', sel: 'aside nav', title: 'Os oito lugares',
+    text: 'Operação é o dia a dia: painel, fila, aprovação e auditoria. Entrada é onde tudo começa: ler caso e proposta. Embaixo ficam Custos, o dinheiro, e Admin, a governança.' },
+  { view: 'painel', sel: '.legend', title: 'O selo de origem',
+    text: 'A peça mais importante da tela. Azul é a IA, que leu e extraiu. Cinza é a regra, que decidiu dentro do banco. Verde é o humano, que assinou. Em toda ação você sabe quem agiu.' },
+  { view: 'painel', sel: '#v-painel .hero', title: 'Valor em jogo',
+    text: 'A soma de tudo que está no funil. A curva é o valor por dia, montada com as datas das próprias propostas, não com número inventado.' },
+  { view: 'painel', sel: '#v-painel .g3 > .card:nth-child(2)', title: 'Status das propostas',
+    text: 'A rosca reparte o funil: quantas aguardam gente, quantas a regra já resolveu e quantas foram recusadas. O número do centro é o total.' },
+  { view: 'painel', sel: '#kpis', title: 'Quatro números de controle',
+    text: 'Em jogo, paradas há mais de 48h, valor médio e o percentual que a regra resolveu sozinha. É o retrato de onde o processo trava.' },
+  { view: 'painel', sel: '#v-painel > .card:last-child', title: 'Recentes',
+    text: 'As últimas propostas com cliente, desconto, status e tempo parado. Clicar em qualquer linha abre a trilha de auditoria daquela proposta.' },
+  { view: 'aprovacao', sel: '#v-aprovacao .card:first-child', title: 'Aprovação',
+    text: 'Aqui o humano decide. A alçada não é conferida no formulário, é conferida no banco: gestor tentando aprovar uma exceção recebe 403, e o diretor passa.' },
+  { view: 'auditoria', sel: '#v-auditoria .card', title: 'Auditoria',
+    text: 'A trilha de quem fez o quê, na ordem. Cada evento guarda o hash do anterior, então alterar uma linha quebra a corrente.' },
+  { view: 'custos', sel: '#custos-box .g4', title: 'Custos: o que é medido',
+    text: 'O gasto de IA não é estimativa: sai da tabela ai_runs, onde cada chamada ao modelo grava tokens, custo e latência. Hoje são US$ 0,0008 em 23 execuções, o que dá R$ 0,0002 por extração.' },
+  { view: 'custos', sel: '#custos-box .g2 > .card:nth-child(2)', title: 'Custo por regime',
+    text: 'O custo unitário medido vezes o volume. A R$ 21 por proposta, a IA come menos de 0,01% do preço: o custo do produto está em infra, gente e tempo de aprovação.' },
+  { view: 'custos', sel: '#custos-box > .card:last-child', title: 'Medido ou declarado',
+    text: 'A tabela de infraestrutura separa o que é medido do que é preço de plano. Supabase e Cloudflare são valor declarado com a fonte; Gemini é medido. Painel honesto mostra a diferença.' },
+  { view: 'admin', tab: 'papeis', sel: '#adm-tabs', title: 'Admin: governança, não configuração',
+    text: 'Quatro abas, todas lendo o banco de verdade: papéis e alçadas, base de conhecimento, IA e chaves, e guardrails com evals. Nada aqui é tela de mentira.' },
+  { view: 'admin', tab: 'papeis', sel: '#adm-papeis', title: 'Papéis e alçadas',
+    text: 'As quatro regras de desconto com versão, fonte e vigência. Quando a política muda, entra uma versão nova e a antiga continua registrada: é o que permite auditar uma decisão de dois meses atrás.' },
+  { view: 'admin', tab: 'conhecimento', sel: '#rag-box', title: 'Base de conhecimento e RAG',
+    text: 'Dez trechos de seis documentos, com dimensão, índice e modelo de embedding à vista. O campo embaixo testa a busca de verdade: digite uma frase e veja o trecho que volta, com a nota e a fonte.' },
+  { view: 'admin', tab: 'ia', sel: '#adm-ia', title: 'IA e chaves',
+    text: 'Qual modelo para qual tarefa, como ele é escolhido e quanto custou. As chaves aparecem por nome e status, nunca o valor: quem tem acesso não vê o segredo na tela.' },
+  { view: 'admin', tab: 'evals', sel: '#adm-evals', title: 'Guardrails e evals',
+    text: 'Sete guardrails, cada um com casos que rodam contra o sistema. O botão executa de verdade e reprova se a regra quebrar. Para rever este tour, clique no ponto de interrogação na barra de cima.' },
+];
+let tourIdx = 0;
+let tourVolta = '#painel';   // para onde voltar quando o tour termina
+
+function tourRender() {
+  const step = TOUR[tourIdx];
+  const card = $('#tour-card'), hole = $('#tour-hole');
+  $('#tour-step').textContent = (tourIdx + 1) + ' de ' + TOUR.length;
+  $('#tour-title').textContent = step.title;
+  $('#tour-text').textContent = step.text;
+  $('#tour-prev').style.visibility = tourIdx === 0 ? 'hidden' : 'visible';
+  $('#tour-next').textContent = tourIdx === TOUR.length - 1 ? 'Começar a usar' : 'Próximo';
+  $('#tour-skip').style.visibility = tourIdx === TOUR.length - 1 ? 'hidden' : 'visible';
+  $('#tour-dots').innerHTML = TOUR.map((_, i) => `<span class="${i === tourIdx ? 'on' : ''}"></span>`).join('');
+
+  if (step.view && (location.hash || '#painel').slice(1) !== step.view) location.hash = '#' + step.view;
+  if (step.tab) {
+    const btn = document.querySelector(`#adm-tabs button[data-tab="${step.tab}"]`);
+    if (btn && !btn.classList.contains('on')) btn.click();
+  }
+  positionStep(0);
+}
+
+// o alvo pode ainda não ter layout logo após a troca de view: tenta de novo
+function positionStep(tentativa) {
+  const step = TOUR[tourIdx];
+  const card = $('#tour-card'), hole = $('#tour-hole');
+  const alvo = step.sel ? document.querySelector(step.sel) : null;
+  const vw = innerWidth, vh = innerHeight;
+  const ch = card.offsetHeight || 210, cw = card.offsetWidth || 372;
+
+  if (!alvo) {
+    // só espera se este passo tem alvo declarado e ele ainda não montou (admin e custos vêm do banco)
+    if (step.sel && tentativa < 30) return setTimeout(() => positionStep(tentativa + 1), 120);
+    hole.style.opacity = '0';
+    hole.style.left = '50%'; hole.style.top = '50%'; hole.style.width = '0'; hole.style.height = '0';
+    card.style.left = Math.max(14, (vw - cw) / 2) + 'px';
+    card.style.top = Math.max(14, (vh - ch) / 2) + 'px';
+    return;
+  }
+
+  const r = alvo.getBoundingClientRect();
+  if ((r.width === 0 || r.height === 0) && tentativa < 30) {   // admin carrega do banco, pode demorar
+    return setTimeout(() => positionStep(tentativa + 1), 120);
+  }
+
+  const pad = 8;
+  hole.style.opacity = '1';
+  hole.style.left = (r.left - pad) + 'px';
+  hole.style.top = (r.top - pad) + 'px';
+  hole.style.width = (r.width + pad * 2) + 'px';
+  hole.style.height = (r.height + pad * 2) + 'px';
+
+  let left, top;
+  if (r.left < 260 && r.width < 300) {            // sidebar: card à direita
+    left = r.right + 20; top = r.top;
+  } else if (r.width > vw * 0.55) {                // bloco largo: abaixo ou acima
+    left = Math.min(Math.max(14, r.left), vw - cw - 14);
+    top = r.bottom + 16 + ch < vh ? r.bottom + 16 : r.top - ch - 16;
+  } else {                                         // resto: à direita se couber
+    left = r.right + 18 + cw < vw ? r.right + 18 : r.left;
+    top = r.top;
+  }
+  card.style.left = Math.min(Math.max(14, left), vw - cw - 14) + 'px';
+  card.style.top = Math.min(Math.max(14, top), vh - ch - 14) + 'px';
+}
+function startTour() {
+  tourVolta = location.hash || '#painel';
+  tourIdx = 0; $('#tour').classList.add('on'); setTimeout(tourRender, 60); }
+function endTour() {
+  $('#tour').classList.remove('on');
+  localStorage.setItem(TOUR_KEY, '1');
+  if (tourVolta && location.hash !== tourVolta) location.hash = tourVolta;  // devolve a tela de onde veio
+}
+function tourGo(d) {
+  const n = tourIdx + d;
+  if (n < 0) return;
+  if (n >= TOUR.length) return endTour();
+  tourIdx = n; tourRender();
+}
+$('#tour-next').onclick = () => tourGo(1);
+$('#tour-prev').onclick = () => tourGo(-1);
+$('#tour-skip').onclick = endTour;
+$('#btn-tour').onclick = startTour;
+addEventListener('resize', () => { if ($('#tour').classList.contains('on')) tourRender(); });
+addEventListener('keydown', (e) => {
+  if (!$('#tour').classList.contains('on')) return;
+  if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); tourGo(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); tourGo(-1); }
+  if (e.key === 'Escape') endTour();
+});
+// primeira visita abre sozinho, depois só pelo botão
+if (!localStorage.getItem(TOUR_KEY)) setTimeout(startTour, 700);
+
+// só depois de tudo declarado, senão cai na zona morta do let
+route();
+</script>
+</body>
+</html>
