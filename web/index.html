@@ -178,6 +178,7 @@
   .dot{width:6px;height:6px;border-radius:50%;background:var(--humano); box-shadow:0 0 0 3px rgba(67,214,160,.14)}
   .dot.bad{background:var(--warn); box-shadow:0 0 0 3px rgba(255,159,110,.14)}
   .dot.demo{background:#F5A524; box-shadow:0 0 0 3px rgba(245,165,36,.16)}
+  .sem-tour #btn-tour{display:none}
   .pagetitle{font-size:22px; letter-spacing:-.03em; font-weight:600; margin:0}
   .pagesub{color:var(--muted); font-size:12.5px; margin:5px 0 0}
   .pagehead{display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:20px; flex-wrap:wrap}
@@ -1403,7 +1404,10 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape') endTour();
 });
 // primeira visita abre sozinho, depois só pelo botão
-if (!localStorage.getItem(TOUR_KEY)) setTimeout(startTour, 700);
+// ?tour=off serve para embutir o site num slide sem o tour cobrir a tela.
+const SEM_TOUR = new URLSearchParams(location.search).get('tour') === 'off';
+if (!SEM_TOUR && !localStorage.getItem(TOUR_KEY)) setTimeout(startTour, 700);
+if (SEM_TOUR) document.documentElement.classList.add('sem-tour');
 
 // só depois de tudo declarado, senão cai na zona morta do let
 route();
