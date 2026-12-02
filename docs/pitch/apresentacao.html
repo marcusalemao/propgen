@@ -250,6 +250,7 @@
   #apres .bloco p+p{margin-top:9px}
   #apres .prox{font-size:13.5px;color:var(--ink-2);line-height:1.5}
   #apres .controles{display:flex;align-items:center;gap:10px}
+  #apres .controles #ap-reinicia{font-size:11px;opacity:.75}
   #apres button{background:#131A22;color:var(--ink);border:1px solid var(--line);border-radius:10px;
     padding:10px 16px;font-size:15px;cursor:pointer;font-family:inherit}
   #apres button:hover{border-color:var(--accent-2)}
@@ -320,6 +321,7 @@
     <button id="ap-ant">‹</button>
     <button id="ap-pausa">pausar</button>
     <button id="ap-next">›</button>
+    <button id="ap-reinicia">reiniciar</button>
     <span id="ap-pos"></span>
   </div>
 </div>
@@ -335,7 +337,7 @@
       <dt>P</dt><dd>pausar / retomar o cronômetro</dd>
       <dt>A</dt><dd>janela do apresentador (notas na sua tela)</dd>
       <dt>L</dt><dd>esconder / mostrar a legenda do rodapé</dd>
-      <dt>R</dt><dd>zerar o cronômetro</dd>
+      <dt>R</dt><dd>reiniciar: volta ao slide 1 e zera o cronômetro</dd>
       <dt>?</dt><dd>esta ajuda</dd>
     </dl>
     <p class="fechar">Esc fecha. No celular, arraste para o lado ou use a barra de baixo.</p>
@@ -828,6 +830,16 @@ function vai(i, forcar) {
   pintaApresentador();
 }
 const prox = () => vai(idx + 1);
+function reinicia() {
+  rodando = true;
+  relogio = 0;
+  apInicio = 0;
+  apFala = -1;
+  vai(0, true);
+  atualizaHud();
+  transmiteEstado();
+  pintaApresentador();
+}
 const ant = () => vai(idx - 1);
 
 /* ---------- notas ---------- */
@@ -859,6 +871,7 @@ addEventListener('keydown', (e) => {
     if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); enviaComando('prox'); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); enviaComando('ant'); }
     else if (k === 'p' || k === 'P') { enviaComando('pausa'); }
+    else if (k === 'r' || k === 'R') { enviaComando('reinicia'); }
     return;
   }
   if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); prox(); }
@@ -868,7 +881,7 @@ addEventListener('keydown', (e) => {
   else if (k === 'p' || k === 'P') { rodando = !rodando; }
   else if (k === 'a' || k === 'A') { abreApresentador(); }
   else if (k === 'l' || k === 'L') { document.body.classList.toggle('sem-legenda'); }
-  else if (k === 'r' || k === 'R') { relogio = 0; atualizaHud(); }
+  else if (k === 'r' || k === 'R') { reinicia(); }
   else if (k === '?') { document.getElementById('help').classList.toggle('on'); }
   else if (k === 'Escape') { document.getElementById('help').classList.remove('on'); document.getElementById('notes').classList.remove('on'); }
   document.getElementById('hud').classList.add('on');
@@ -1034,11 +1047,13 @@ if (canal) canal.onmessage = (ev) => {
     if (m.dir === 'prox') prox();
     else if (m.dir === 'ant') ant();
     else if (m.dir === 'pausa') { rodando = !rodando; atualizaHud(); transmiteEstado(); pintaApresentador(); }
+    else if (m.dir === 'reinicia') { reinicia(); }
   } else if (m.tipo === 'pede' && !MODO_AP) transmiteEstado();
 };
 document.getElementById('ap-ant').onclick = () => enviaComando('ant');
 document.getElementById('ap-next').onclick = () => enviaComando('prox');
 document.getElementById('ap-pausa').onclick = () => enviaComando('pausa');
+document.getElementById('ap-reinicia').onclick = () => enviaComando('reinicia');
 
 /* ---------- inicia ---------- */
 if (new URLSearchParams(location.search).get('legenda') === 'off') document.body.classList.add('sem-legenda');
