@@ -309,9 +309,9 @@ const SLIDES = [
       { v: '0', k: 'rastro de quem aprovou o quê', cls: '' },
     ],
     notes: [
-      '0:00 — Comece pela dor, sem tela. Fale devagar.',
-      'Toda proposta com desconto sai com um número que ninguém autorizou. A venda acontece no WhatsApp, a autorização acontece três dias depois num e-mail que ninguém acha. E aí a margem já foi.',
-      'Ninguém sabe dizer quem aprovou aquele 18%. Não existe rastro. Isso não é problema de vendedor, é problema de processo.',
+      "0:00 — Sem tela. Fale devagar, olhando para a plateia.",
+      "Toda proposta com desconto sai com um número que ninguém autorizou. A venda acontece no WhatsApp. A autorização acontece três dias depois, num e-mail que ninguém acha. E aí a margem já foi.",
+      "Ninguém sabe dizer quem aprovou aquele 18%. Não existe rastro. E isso não é problema de vendedor, é problema de processo. Enquanto a decisão não tem dono, a margem não tem defesa.",
     ],
   },
   {
@@ -325,9 +325,9 @@ const SLIDES = [
       { tela: 'painel', r: 'valorBloco', at: 21000, cap: 'A curva é feita com as datas das propostas', click: false },
     ],
     notes: [
-      '0:30 — Entre no site. Deixe a tela cheia por 9 segundos antes de aproximar.',
-      'Isto é o PropGen rodando com os dados do banco, não é mock. Cento e vinte e uma propostas, treze milhões setecentos e noventa e três mil reais em jogo.',
-      'A curva do cartão é montada com as datas das próprias propostas. Não tem número inventado nesta tela.',
+      "0:30 — Entre no site. Deixe a tela cheia por 9 segundos antes de aproximar.",
+      "Este é o PropGen rodando. E aqui eu preciso ser direto: este banco é de demonstração. As 121 propostas são fictícias, criadas para o sistema ter o que processar.",
+      "O que não é fictício é o motor: a regra que decide, a IA que lê e a trilha que registra rodam de verdade sobre esses registros. São R$ 13,79 milhões em valor proposto. A curva do cartão é montada com as datas das próprias propostas.",
     ],
   },
   {
@@ -341,10 +341,9 @@ const SLIDES = [
       { tela: 'painel', r: 'rec1', at: 25000, cap: 'Desconto, status e tempo parado, linha por linha', click: false },
     ],
     notes: [
-      '1:05 — Aproxime na rosca.',
-      'Sessenta e quatro por cento das propostas o sistema resolve sozinho, porque estão dentro da regra. Setenta e sete de cento e vinte e uma nunca precisaram de um humano.',
-      'Desça para os quatro números. Vinte propostas estão paradas há mais de quarenta e oito horas. São dois milhões e cento e vinte mil reais esperando alguém dizer sim.',
-      'Na prática é isto que o produto devolve: o tempo morto do funil.',
+      "1:05 — Aproxime na rosca. Depois desça para os quatro números.",
+      "64% das propostas o sistema resolve sozinho, porque estão dentro da regra. Setenta e sete de cento e vinte e uma nunca precisaram de um humano. Vinte propostas estão paradas há mais de 48 horas. São R$ 2,12 milhões esperando alguém dizer sim.",
+      "Olha o que isso significa: não falta vendedor, falta resposta. Na prática, é isso que o produto devolve: o tempo morto do funil. E tempo morto é margem que não volta.",
     ],
   },
   {
@@ -357,9 +356,9 @@ const SLIDES = [
       { tela: 'painel', r: 'menu', at: 9000, cap: 'Oito telas: operação, entrada, custos e governança', click: false },
     ],
     notes: [
-      '1:50 — Este é o coração do produto, e é a legenda do canto.',
-      'Toda ação carrega o selo de quem agiu. Azul é a IA, que leu e extraiu o caso. Cinza é a regra, que decidiu dentro do banco. Verde é o humano, que assinou.',
-      'Isso importa porque a empresa não quer saber se tem IA. Quer saber quem decidiu. Aqui a resposta está sempre na tela.',
+      "1:50 — Aproxime na legenda de origem, no canto da tela.",
+      "Este é o coração do produto. Toda ação carrega o selo de quem agiu. Azul é a IA, que leu e extraiu o caso. Cinza é a regra, que decidiu dentro do banco. Verde é o humano, que assinou.",
+      "Isso importa porque a empresa não quer saber se tem IA. Quer saber quem decidiu. Aqui a resposta está sempre na tela, proposta por proposta, sem ninguém precisar reconstruir história depois.",
     ],
   },
   {
@@ -373,9 +372,9 @@ const SLIDES = [
       { tela: 'fila', r: 'filaResumo', at: 24000, cap: 'O total do filtro, somado na hora' },
     ],
     notes: [
-      '2:25 — Troque para a fila.',
-      'A fila inteira, com o tempo parado de cada proposta. Quem está esperando, quanto vale e há quantas horas. Sem abrir planilha, sem perguntar no grupo.',
-      'Repare que não existe campo de desconto livre. O desconto pedido entra, a regra diz se passa e quem assina.',
+      "2:25 — Troque para a fila.",
+      "A fila inteira, com o tempo parado de cada proposta. Quem está esperando, quanto vale e há quantas horas. Sem abrir planilha, sem perguntar no grupo, sem cobrar no privado.",
+      "Repare que não existe campo de desconto livre. O desconto pedido entra, a regra diz se passa e quem assina. E quando o sistema barra, ele não barra calado: diz qual é o teto e para quem escala. O vendedor não negocia com a regra. Ele negocia com o cliente, que é o trabalho dele.",
     ],
   },
   {
@@ -388,9 +387,9 @@ const SLIDES = [
       { tela: 'auditoria', r: 'audEv', at: 8000, cap: 'Evento por evento, com o <b>hash do anterior</b>' },
     ],
     notes: [
-      '3:05 — Vá para auditoria.',
-      'Cada decisão tem trilha, na ordem, com o hash do evento anterior. Se alguém alterar uma linha, a corrente quebra.',
-      'Aqui está o que o banco já registrou: a IA leu o caso, a regra decidiu. O evento humano aparece no momento em que alguém assinar.',
+      "3:05 — Vá para auditoria.",
+      "Cada decisão tem trilha, na ordem, com o hash do evento anterior. Se alguém alterar uma linha, a corrente quebra. Aqui está o que o banco já registrou: a IA leu o caso, a regra decidiu. O evento humano aparece no momento em que alguém assinar.",
+      "E eu vou ser honesto: hoje essa trilha tem nove eventos de IA e um de regra, e nenhum de humano. O caminho existe, mas ainda não foi percorrido.",
     ],
   },
   {
@@ -403,9 +402,9 @@ const SLIDES = [
       { tela: 'aprovacao', r: 'aprovResp', at: 12000, cap: 'O servidor responde com a alçada aplicada', click: false },
     ],
     notes: [
-      '3:45 — Vá para aprovação.',
-      'A alçada não é conferida no formulário, é conferida no banco. Gestor tentando aprovar uma exceção recebe 403. Diretor passa. E o evento entra na trilha com hash.',
-      'Isso é o que impede o desconto de virar favor pessoal. A regra está no banco, versionada, com vigência. Ninguém edita a regra por WhatsApp.',
+      "3:45 — Vá para aprovação.",
+      "A alçada não é conferida no formulário, é conferida no banco. Gestor tentando aprovar uma exceção recebe 403. Diretor passa. E o evento entra na trilha com hash. Isso é o que impede o desconto de virar favor pessoal.",
+      "A regra está no banco, versionada, com data de vigência. Ninguém edita a regra por WhatsApp, ninguém combina desconto no telefone. A política da empresa deixa de ser um documento e passa a ser o sistema.",
     ],
   },
   {
@@ -420,10 +419,9 @@ const SLIDES = [
       { tela: 'custos', r: 'custoInfra', at: 28000, cap: 'Infra separa o que é medido do que é premissa', click: false },
     ],
     notes: [
-      '4:25 — Vá para custos.',
-      'Cada extração custa dois décimos de milésimo de real. Isso não é estimativa: sai da tabela de execuções, onde cada chamada ao modelo grava tokens, custo e latência.',
-      'Em duzentas mil propostas por mês, a IA custa quarenta e um reais. Menos de um décimo de por cento do que a empresa cobra por proposta.',
-      'O custo nunca é o problema. O problema é a decisão.',
+      "4:25 — Vá para custos.",
+      "Cada extração custa R$ 0,0002. Isso não é estimativa: sai da tabela de execuções, onde cada chamada ao modelo grava tokens, custo e latência.",
+      "Em duzentas mil propostas por mês, a IA custa quarenta e um reais. Menos de um décimo de por cento do que a empresa cobra por proposta. O custo nunca foi o problema. O problema é a decisão, e é isso que a gente cobra.",
     ],
   },
   {
@@ -437,10 +435,10 @@ const SLIDES = [
       { tela: 'admin', r: 'admRegras', at: 21000, cap: 'Quem aprova o quê, e desde quando vale', click: false },
     ],
     notes: [
-      '5:05 — Vá para admin.',
-      'Quem manda no sistema não é o vendedor, é a regra versionada. Quatro regras com data de vigência. A do ano passado já está expirada e o sistema sabe disso.',
-      'Aqui está a base de conhecimento: seis documentos, dez trechos, cada um com vigência. Documento vencido não aparece na resposta.',
-      'E aqui embaixo os guardrails: sete regras duras e oito casos de teste. O eval roda e reprova o que tem que reprovar. Ontem eu sabotei um caso de propósito e ele reprovou o caso certo.',
+      "5:05 — Vá para admin. Percorra as quatro abas.",
+      "Quem manda no sistema não é o vendedor, é a regra versionada. Quatro regras, com família, teto, alçada e data de vigência. A do ano passado já está expirada, e o sistema sabe disso.",
+      "Aqui está a base de conhecimento: seis documentos, dez trechos, cada um com vigência. Documento vencido não aparece na resposta. E aqui embaixo os guardrails: sete regras duras e oito casos de teste.",
+      "O eval roda e reprova o que tem que reprovar. Ontem eu sabotei um caso de propósito, e ele reprovou o caso certo. É assim que a gente sabe que o sistema não está só concordando com a gente.",
     ],
   },
   {
@@ -458,10 +456,10 @@ const SLIDES = [
       { t: '<span class="pill prem"><i></i>premissa</span> Os R$ 400 e o 1,5% de vazamento são hipótese declarada. O custo de R$ 0,0002 é medido.' },
     ],
     notes: [
-      '5:50 — Slide sem tela. Aqui é conversa de dinheiro.',
-      'Vinte e um reais por proposta. O concorrente vende o documento bonito; a gente vende a decisão que autoriza o documento. Nenhum deles sabe se aquele desconto podia.',
-      'Uma única proposta com um ponto de desconto indevido queima quatrocentos reais de margem. O PropGen custa vinte e um. Uma proposta errada paga dezoito meses.',
-      'Sendo honesto: os quatrocentos reais e o um vírgula cinco por cento são premissa declarada, não medição. O custo de dois décimos de milésimo é medido, esse eu mostro na tela.',
+      "5:50 — Slide sem tela. Aqui é conversa de dinheiro.",
+      "Vinte e um reais por proposta. O concorrente vende o documento bonito; a gente vende a decisão que autoriza o documento. Nenhum deles sabe se aquele desconto podia.",
+      "Uma única proposta com um ponto de desconto indevido queima quatrocentos reais de margem. O PropGen custa vinte e um. Uma proposta errada paga dezoito meses.",
+      "Sendo honesto: os quatrocentos reais e o 1,5% são premissa declarada, não medição. O custo de dois décimos de milésimo é medido, e esse eu mostro na tela.",
     ],
   },
   {
@@ -475,11 +473,10 @@ const SLIDES = [
       { t: '<b>A API pública não está no ar.</b> Falta o token da Cloudflare. O site que vocês viram abre com os dados reais do banco; criar e aprovar proposta precisa da API publicada.' },
     ],
     notes: [
-      '6:35 — Slide sem tela. Tom firme, sem pedir desculpa.',
-      'Três coisas que qualquer um aqui vai perguntar, e eu prefiro falar antes de vocês perguntarem.',
-      'Primeira: nenhuma decisão humana foi gravada ainda. A tabela de aprovações está vazia, as setenta e sete aprovadas nasceram aprovadas pela regra. O caminho do humano está implementado e testado, mas a trilha ainda não tem evento humano.',
-      'Segunda: a busca hoje é lexical. Os dez trechos estão no banco, mas sem vetor gravado. Funciona e acerta o trecho certo, só não é busca híbrida ainda.',
-      'Terceira: a API pública não está no ar, falta o token da Cloudflare. O site que vocês viram abre com os dados reais; criar e aprovar precisa da API.',
+      "6:35 — Slide sem tela. Tom firme, sem pedir desculpa.",
+      "Três coisas que qualquer um aqui vai perguntar, e eu prefiro falar antes de vocês perguntarem.",
+      "Primeira: nenhuma decisão humana foi gravada ainda. A tabela de aprovações está vazia, as setenta e sete aprovadas nasceram aprovadas pela regra. O caminho do humano está implementado e testado, mas a trilha ainda não tem evento humano.",
+      "Segunda: a busca hoje é lexical. Os dez trechos estão no banco, mas sem vetor gravado. Funciona e acerta o trecho certo, só não é busca híbrida ainda. Terceira: a API pública não está no ar, falta o token da Cloudflare. O site que vocês viram abre com os dados reais; criar e aprovar precisa da API.",
     ],
   },
   {
@@ -493,10 +490,10 @@ const SLIDES = [
       { v: 'R$ 500 mil', k: 'por ano é o que eu quero por isso', cls: 'acc' },
     ],
     notes: [
-      '7:20 — Feche olhando para a plateia, não para a tela.',
-      'Vender na hora, com rastro. A empresa fecha mais rápido porque a resposta certa chega em segundos, e protege margem porque o desconto passa por uma regra que alguém assinou.',
-      'Sessenta e quatro por cento o sistema resolve sozinho, e ainda tem dois milhões parados esperando alguém dizer sim.',
-      'Eu quero quinhentos mil por ano por esta ferramenta. Obrigado.',
+      "7:20 — Feche olhando para a plateia, não para a tela.",
+      "Vender na hora, com rastro. A empresa fecha mais rápido porque a resposta certa chega em segundos. E protege margem porque o desconto passa por uma regra que alguém assinou.",
+      "64% o sistema resolve sozinho. E ainda tem dois milhões parados esperando alguém dizer sim. Eu quero quinhentos mil por ano para colocar essa decisão sob controle.",
+      "E o que eu levo daqui é uma pergunta: quanto custa, na sua empresa, um desconto que ninguém autorizou? Obrigado.",
     ],
   },
 ];
@@ -512,6 +509,44 @@ const ring = document.getElementById('ring');
 const pointer = document.getElementById('pointer');
 const cap = document.getElementById('cap');
 const captxt = document.getElementById('captxt');
+
+/* ---------- ritmo da câmera ----------
+   Regra: todo bloco com site abre no site INTEIRO, aproxima no que está sendo
+   falado, e volta para o site inteiro antes do próximo bloco. */
+const VISAO_GERAL = {
+  painel:    'O painel inteiro: valor, status e tempo parado',
+  fila:      'A fila inteira, do maior tempo parado para baixo',
+  auditoria: 'Auditoria: a trilha de cada decisão, na ordem',
+  aprovacao: 'Aprovação: o que o gestor vê quando abre a proposta',
+  custos:    'Custos: medido e projetado na mesma tela',
+  admin:     'Admin: regras, conhecimento, IA e guardrails',
+};
+function preparaCamera() {
+  SLIDES.forEach((s) => {
+    if (!s.shots || !s.shots.length) return;
+    const durMs = s.dur * 1000;
+    const geral = (tela) => VISAO_GERAL[tela] || 'O site inteiro';
+
+    /* a visão geral precisa de tempo de tela: o primeiro zoom só entra depois
+       de ABERTURA ms, e os enquadramentos seguintes andam junto. */
+    const ABERTURA = 4500;
+    const primeiro = s.shots[0];
+    if (primeiro.r !== 'telaCheia') {
+      s.shots.forEach((sh) => { sh.at += ABERTURA; });
+      s.shots.unshift({ tela: primeiro.tela, r: 'telaCheia', at: 0,
+        cap: geral(primeiro.tela), click: false });
+    }
+    const ultimo = s.shots[s.shots.length - 1];
+    if (ultimo.r !== 'telaCheia') {
+      const at = Math.max(ultimo.at + 2600, durMs - 3200);
+      if (at < durMs - 1200) {
+        s.shots.push({ tela: ultimo.tela, r: 'telaCheia', at,
+          cap: geral(ultimo.tela), click: false });
+      }
+    }
+  });
+}
+preparaCamera();
 
 /* ---------- monta os slides ---------- */
 function montaSlides() {
@@ -557,6 +592,12 @@ function enquadra(tela, chave, fit = 0.86) {
   const ty = cy * sh - s * (y + h / 2);
   camera.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(4)})`;
   camera.dataset.s = s;
+  /* tela cheia é visão geral: não tem alvo para destacar */
+  if (chave === 'telaCheia') {
+    ring.classList.remove('on'); pointer.classList.remove('on');
+    document.getElementById('luz').classList.remove('on');
+    return s;
+  }
   /* anel e ponteiro em coordenadas do iframe, compensando a escala */
   ring.style.left = (x - 8) + 'px';
   ring.style.top = (y - 8) + 'px';
