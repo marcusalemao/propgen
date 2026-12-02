@@ -62,7 +62,8 @@
   /* ---------- topbar ---------- */
   .main{min-width:0}
   .topbar{
-    display:flex; align-items:center; gap:14px; padding:16px 30px; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; border-bottom:1px solid var(--line);
+    padding:16px max(30px, calc((100% - 1560px)/2 + 30px));
     position:sticky; top:0; z-index:20; background:rgba(11,13,17,.82); backdrop-filter:blur(14px);
   }
   .search{flex:1; max-width:420px; display:flex; align-items:center; gap:9px; background:var(--card);
@@ -73,7 +74,7 @@
   .iconbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7}
   .avatar{width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,#2B3550,#1B2233);
     border:1px solid var(--line); display:grid;place-items:center; font-size:12px; font-weight:600; color:var(--ink-2)}
-  .page{padding:26px 30px 70px; max-width:1320px}
+  .page{padding:26px 30px 70px; max-width:1560px; margin:0 auto}
 
   /* ---------- primitives ---------- */
   .card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px}
