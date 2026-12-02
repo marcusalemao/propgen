@@ -46,7 +46,14 @@
   h1 span{color:var(--blue2)}
   .lead{color:var(--ink2); font-size:15px; margin:0; max-width:52ch}
 
-  .cards{display:grid; gap:12px; margin-top:26px}
+  .sec{
+    font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    font-family:'IBM Plex Mono',monospace; color:var(--ink3); font-weight:500;
+    margin:34px 0 0; padding-bottom:9px; border-bottom:1px solid var(--line);
+  }
+  .sec:first-of-type{margin-top:26px}
+  .secnota{font-size:12.5px; color:var(--ink3); margin:9px 0 0}
+  .cards{display:grid; gap:12px; margin-top:14px}
   a.card{
     display:block; text-decoration:none; color:inherit;
     background:linear-gradient(180deg,var(--card2),var(--card));
@@ -110,9 +117,10 @@
   <header>
     <div class="eyebrow"><i></i> Grupo 5 · AI Product Leaders</div>
     <h1>PropGen, <span>tudo num lugar só</span></h1>
-    <p class="lead">Os quatro materiais da entrega. Toca em qualquer um para abrir. Feito para funcionar no celular na hora da apresentação.</p>
+    <p class="lead">Os quatro materiais que vão ao palco, o discovery que sustenta tudo por trás e as versões anteriores. Toca em qualquer um para abrir.</p>
   </header>
 
+  <h2 class="sec">O que vai ao palco</h2>
   <div class="cards">
 
     <a class="card" href="apresentacao.html">
@@ -181,6 +189,130 @@
 
   </div>
 
+  <h2 class="sec">Discovery, personas e pesquisa</h2>
+  <p class="secnota">O bastidor que sustenta o pitch. Não vai para o palco, mas é o que responde de onde veio cada afirmação.</p>
+  <div class="cards">
+
+    <a class="card" href="discovery.pdf">
+      <div class="row">
+        <div class="num">05</div>
+        <div style="flex:1">
+          <p class="t">Pacote de discovery</p>
+          <p class="d">O documento completo: contexto, personas, o que o protótipo faz e não faz, curadoria do RAG, IA no fluxo, matriz de aprovação, valor, e-mails do produto e critérios de avaliação.</p>
+          <div class="meta">
+            <span class="tag">15 páginas</span>
+            <span class="tag">a base de tudo</span>
+            <span class="tag">PDF</span>
+          </div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+    <a class="card" href="proto-personas.pdf">
+      <div class="row">
+        <div class="num">06</div>
+        <div style="flex:1">
+          <p class="t">Proto-personas</p>
+          <p class="d">Camila, a vendedora; Rogério, o gestor; e Beatriz, a RevOps. Dores, jobs-to-be-done, objeções e o que faria cada uma abandonar a ferramenta.</p>
+          <div class="meta">
+            <span class="tag">3 perfis</span>
+            <span class="tag">hipótese, não pesquisa primária</span>
+            <span class="tag">PDF</span>
+          </div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+    <a class="card" href="valor-pricing.pdf">
+      <div class="row">
+        <div class="num">07</div>
+        <div style="flex:1">
+          <p class="t">Por que pagar · valor e pricing</p>
+          <p class="d">Benchmark dos concorrentes, o espaço vazio do mercado, os diferenciais defensáveis e o ROI com as premissas explícitas.</p>
+          <div class="meta">
+            <span class="tag">R$ 21 por proposta</span>
+            <span class="tag">premissas declaradas</span>
+            <span class="tag">PDF</span>
+          </div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+    <a class="card" href="arquitetura.pdf">
+      <div class="row">
+        <div class="num">08</div>
+        <div style="flex:1">
+          <p class="t">Arquitetura real</p>
+          <p class="d">Como o protótipo é montado de verdade: Worker único com a credencial, Gemini, pgvector no Supabase e a regra de desconto como função no banco.</p>
+          <div class="meta">
+            <span class="tag">Cloudflare + Supabase</span>
+            <span class="tag">o que roda hoje</span>
+            <span class="tag">PDF</span>
+          </div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+  </div>
+
+  <h2 class="sec">Versões anteriores e roteiros</h2>
+  <p class="secnota">Para comparar ou reaproveitar. O que vale hoje é o que está em cima.</p>
+  <div class="cards">
+
+    <a class="card" href="onepage-v4.pdf">
+      <div class="row">
+        <div class="num">09</div>
+        <div style="flex:1">
+          <p class="t">OnePage v4</p>
+          <p class="d">A versão anterior do resumo, em quatro páginas, com benefícios, riscos e tese preenchidos.</p>
+          <div class="meta"><span class="tag">4 páginas</span><span class="tag">superada pelo One Pager</span></div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+    <a class="card" href="roteiro-8min.pdf">
+      <div class="row">
+        <div class="num">10</div>
+        <div style="flex:1">
+          <p class="t">Roteiro do pitch · 8 minutos</p>
+          <p class="d">O texto falado, com plano B sem vídeo e o caminho de volta para 6 minutos.</p>
+          <div class="meta"><span class="tag">roteiro em papel</span><span class="tag">PDF</span></div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+    <a class="card" href="roteiro-6min.pdf">
+      <div class="row">
+        <div class="num">11</div>
+        <div style="flex:1">
+          <p class="t">Roteiro do pitch · 6 minutos</p>
+          <p class="d">A primeira versão, quando a apresentação era mais curta.</p>
+          <div class="meta"><span class="tag">versão antiga</span><span class="tag">PDF</span></div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+    <a class="card" href="deck-8min.pdf">
+      <div class="row">
+        <div class="num">12</div>
+        <div style="flex:1">
+          <p class="t">Deck de 12 slides · impresso</p>
+          <p class="d">A estrutura dos slides em papel, para levar na mão caso a tela falhe.</p>
+          <div class="meta"><span class="tag">12 slides</span><span class="tag">PDF</span></div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+  </div>
+
   <div class="box">
     <h2>Na hora de apresentar</h2>
     <div class="keys">
@@ -195,7 +327,7 @@
   <footer>
     A apresentação precisa de internet: ela carrega o site de verdade dentro do slide.
     Se a rede falhar, o slide avisa em vez de mostrar tela quebrada.
-    <br>Onde os arquivos vivem: <code>marcusalemao/propgen</code> → pasta <code>docs/pitch</code>.
+    <br>Onde os arquivos vivem: <code>marcusalemao/propgen</code> → pasta <code>docs/pitch</code>.<br>As personas são hipótese derivada do OnePage, não pesquisa primária.
   </footer>
 
 </div>
