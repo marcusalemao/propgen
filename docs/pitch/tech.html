@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tecnologia do PropGen · IA, RAG, escala e conta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234F7CFF'/%3E%3Ctext x='16' y='22' font-family='Helvetica' font-size='16' font-weight='700' fill='%23070A0F' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#07090D; --ink:#F4F6FA; --ink-2:#AEB6C6; --muted:#6C7484;
+    --accent:#4F7CFF; --accent-2:#8FAEFF; --ia:#6E9BFF; --regra:#C6B895; --humano:#43D6A0;
+    --warn:#FF9F6E; --line:rgba(255,255,255,.10); --card:#0C1016;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg); color:var(--ink); font-family:Inter,system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.5; position:relative; overflow-x:hidden}
+  body::before{content:''; position:fixed; inset:-15% -10% auto -10%; height:60vh; pointer-events:none;
+    background:radial-gradient(55% 55% at 25% 10%, rgba(79,124,255,.20), transparent 70%),
+               radial-gradient(45% 45% at 85% 0%, rgba(143,174,255,.11), transparent 72%)}
+  .wrap{position:relative; width:min(1180px,100%); margin:0 auto; padding:clamp(28px,5vh,64px) clamp(18px,4vw,44px) 72px}
+  .mono{font-family:'IBM Plex Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums}
+
+  .lbl{font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--accent-2)}
+  h1{margin:14px 0 0; font-size:clamp(30px,4.6vw,58px); line-height:1.03; letter-spacing:-.035em; font-weight:700}
+  h1 em{font-style:normal; color:var(--accent-2)}
+  .lead{margin:16px 0 0; max-width:64ch; font-size:clamp(14px,1.15vw,17px); color:var(--ink-2); line-height:1.6}
+
+  .selos{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px}
+  .selo{font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10.5px; letter-spacing:.06em;
+    text-transform:uppercase; padding:5px 10px; border-radius:999px; border:1px solid var(--line); color:var(--ink-2)}
+  .selo.m{border-color:rgba(67,214,160,.45); color:var(--humano)}
+  .selo.p{border-color:rgba(255,159,110,.45); color:var(--warn)}
+  .selo.n{border-color:rgba(255,255,255,.16); color:var(--muted)}
+
+  section{margin-top:clamp(34px,5vh,58px); padding-top:clamp(24px,3vh,34px); border-top:1px solid var(--line)}
+  h2{margin:8px 0 0; font-size:clamp(20px,2.3vw,30px); line-height:1.15; letter-spacing:-.02em; font-weight:650}
+  h2 em{font-style:normal; color:var(--accent-2)}
+  .sub{margin:12px 0 0; max-width:72ch; font-size:clamp(13px,1.05vw,15.5px); color:var(--ink-2); line-height:1.6}
+  .sub b{color:var(--ink); font-weight:600}
+
+  .grid{display:grid; gap:14px; margin-top:20px}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 16px 18px; min-width:0}
+  .card .t{font-size:13.5px; font-weight:600; letter-spacing:-.01em}
+  .card .d{margin-top:8px; font-size:12.5px; color:var(--ink-2); line-height:1.55}
+  .card .n{margin-top:12px; font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px; color:var(--muted)}
+  .pill{display:inline-flex; align-items:center; gap:6px; font-size:10px; font-weight:600; letter-spacing:.07em;
+    text-transform:uppercase; padding:3px 8px; border-radius:7px; margin-bottom:10px}
+  .pill.ia{background:rgba(110,155,255,.14); color:var(--ia)}
+  .pill.regra{background:rgba(198,184,149,.13); color:var(--regra)}
+  .pill.hum{background:rgba(67,214,160,.13); color:var(--humano)}
+
+  .num{font-size:clamp(22px,2.8vw,36px); font-weight:700; letter-spacing:-.04em; line-height:1}
+  .num small{font-size:.42em; font-weight:600; color:var(--ink-2); letter-spacing:0; margin-left:.2em}
+  .k{font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10.5px; color:var(--muted);
+    margin-top:8px; letter-spacing:.02em; line-height:1.4}
+
+  table{width:100%; border-collapse:collapse; margin-top:18px; font-size:13px}
+  th{text-align:left; font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--muted); font-weight:500; padding:0 10px 9px 0; border-bottom:1px solid var(--line)}
+  td{padding:10px 10px 10px 0; border-bottom:1px solid rgba(255,255,255,.06); color:var(--ink-2); vertical-align:top}
+  td.n{font-family:'IBM Plex Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums; color:var(--ink); white-space:nowrap}
+  td .st{font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase}
+  .st.on{color:var(--humano)} .st.off{color:var(--muted)}
+
+  .barra{margin-top:18px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .trilho{display:flex; height:14px; border-radius:99px; overflow:hidden; background:#11161D}
+  .trilho i{display:block; height:100%}
+  .trilho .lex{width:60%; background:linear-gradient(90deg,#2E6BFF,#5FA8FF)}
+  .trilho .vet{width:40%; background:repeating-linear-gradient(135deg, rgba(255,255,255,.10) 0 6px, rgba(255,255,255,.03) 6px 12px)}
+  .legenda{display:flex; flex-wrap:wrap; gap:14px 26px; margin-top:12px; font-family:'IBM Plex Mono',ui-monospace,monospace;
+    font-size:11px; color:var(--ink-2)}
+  .legenda b{color:var(--ink); font-weight:500}
+  .legenda .off{color:var(--muted)}
+
+  .teste{margin-top:18px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .teste .q{font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:12px; color:var(--accent-2)}
+  .teste ol{margin:12px 0 0; padding-left:18px; color:var(--ink-2); font-size:12.5px}
+  .teste li{margin:6px 0}
+  .teste .s{font-family:'IBM Plex Mono',ui-monospace,monospace; color:var(--ink); font-size:11.5px}
+
+  ul.lista{margin:16px 0 0; padding:0; list-style:none; display:grid; gap:10px}
+  ul.lista li{display:flex; gap:10px; font-size:13px; color:var(--ink-2); line-height:1.5}
+  ul.lista li:before{content:''; flex:none; width:5px; height:5px; margin-top:.55em; border-radius:2px; background:var(--accent); opacity:.9}
+  ul.lista b{color:var(--ink); font-weight:600}
+
+  .nota{margin-top:18px; border-left:2px solid var(--warn); padding:2px 0 2px 14px; font-size:12.5px; color:var(--ink-2); line-height:1.6}
+  .nota b{color:var(--ink)}
+
+  footer{margin-top:clamp(34px,5vh,56px); padding-top:18px; border-top:1px solid var(--line);
+    display:flex; flex-wrap:wrap; gap:10px 24px; justify-content:space-between;
+    font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px; color:var(--muted)}
+  footer a{color:var(--ink-2); text-decoration:none} footer a:hover{color:var(--ink)}
+
+  @media (max-width:900px){
+    .g3,.g4,.g2{grid-template-columns:1fr}
+    table{font-size:12px}
+    th:nth-child(4),td:nth-child(4){display:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <p class="lbl">tecnologia · Grupo 5 · medido em 02/12/2026, 20h40</p>
+  <h1>A IA lê. A regra decide.<br>A trilha <em>prova</em>.</h1>
+  <p class="lead">Esta página é o que roda de verdade no PropGen hoje, com os números lidos do banco e da tabela de execuções. Onde a medição não existe, está escrito que é premissa. Onde o caminho está implementado mas não ligado, está escrito que não está ligado.</p>
+  <div class="selos">
+    <span class="selo m">medido no banco</span>
+    <span class="selo p">premissa declarada</span>
+    <span class="selo n">implementado, não ligado</span>
+  </div>
+
+  <section>
+    <p class="lbl">01 · a separação</p>
+    <h2>O modelo nunca escolhe preço. Ele <em>lê</em> e explica.</h2>
+    <p class="sub">A decisão comercial não pode depender de um texto gerado. Por isso o sistema é partido em três camadas, e cada uma tem um dono diferente.</p>
+    <div class="grid g3">
+      <div class="card">
+        <span class="pill ia">IA</span>
+        <p class="t">Extrai o caso</p>
+        <p class="d">O vendedor escreve em linguagem livre. O <b>gemini-3.5-flash</b> devolve um JSON fechado: família, desconto pedido, valor, cliente, prazo. Qualquer número que venha do modelo é descartado.</p>
+        <p class="n">json fechado · erro explícito, sem fallback</p>
+      </div>
+      <div class="card">
+        <span class="pill regra">REGRA</span>
+        <p class="t">Decide a alçada</p>
+        <p class="d">A função <b>decidir_desconto</b> roda no Postgres, com a regra versionada e a data de vigência. Mesmo caso, mesma resposta, sempre. Não existe prompt que mude o resultado.</p>
+        <p class="n">determinístico · 4 regras vigentes + 1 expirada</p>
+      </div>
+      <div class="card">
+        <span class="pill hum">TRILHA</span>
+        <p class="t">Registra quem agiu</p>
+        <p class="d">Cada evento entra com o <b>hash do anterior</b>. Se alguém alterar uma linha no meio, a corrente quebra e o sistema acusa.</p>
+        <p class="n">hash encadeado · evento de IA, de regra e de humano</p>
+      </div>
+    </div>
+    <p class="nota"><b>Por que isso importa na venda:</b> o comprador não pergunta se existe IA. Pergunta quem autorizou o desconto. A resposta está na tela, proposta por proposta, sem reconstruir história depois.</p>
+  </section>
+
+  <section>
+    <p class="lbl">02 · recuperação</p>
+    <h2>RAG com <em>data de validade</em>: documento vencido não entra.</h2>
+    <p class="sub">A base tem política comercial, tabela de descontos, playbook e anexos. Cada documento tem versão, dono e vigência. A busca filtra por vigência <b>dentro da consulta SQL</b>, não no prompt: o trecho vencido nem chega ao modelo.</p>
+    <div class="grid g4">
+      <div class="card"><div class="num">6</div><p class="k">documentos, 2 aposentados</p></div>
+      <div class="card"><div class="num">10</div><p class="k">trechos indexados</p></div>
+      <div class="card"><div class="num">1024<small>d</small></div><p class="k">pgvector, índice ivfflat, cosseno</p></div>
+      <div class="card"><div class="num">0<small>/10</small></div><p class="k">trechos com vetor gravado</p></div>
+    </div>
+
+    <div class="barra">
+      <div class="trilho"><i class="lex"></i><i class="vet"></i></div>
+      <div class="legenda">
+        <span><b>0,6</b> léxico · ts_rank em português</span>
+        <span><b>0,4</b> vetorial · gemini-embedding-001</span>
+        <span class="off">hoje o peso vetorial soma zero: os 10 trechos não têm vetor gravado</span>
+      </div>
+    </div>
+
+    <table>
+      <thead><tr><th>documento</th><th>versão</th><th>situação</th><th>vigência</th><th>trechos</th></tr></thead>
+      <tbody>
+        <tr><td>Política Comercial 2026</td><td class="n">v3</td><td><span class="st on">ativo</span></td><td class="n">até 31/12/2026</td><td class="n">4</td></tr>
+        <tr><td>Tabela de Descontos por Família</td><td class="n">v2</td><td><span class="st on">ativo</span></td><td class="n">sem fim</td><td class="n">3</td></tr>
+        <tr><td>Anexo de Condições Especiais — Renovação 2027</td><td class="n">v1</td><td><span class="st on">ativo</span></td><td class="n">até 16/12/2026</td><td class="n">1</td></tr>
+        <tr><td>Playbook de Aprovação</td><td class="n">v1</td><td><span class="st on">ativo</span></td><td class="n">sem fim</td><td class="n">1</td></tr>
+        <tr><td>Política Comercial 2025</td><td class="n">v2</td><td><span class="st off">aposentado</span></td><td class="n">até 31/12/2025</td><td class="n">1</td></tr>
+        <tr><td>Tabela de Descontos 2025 (legado)</td><td class="n">v1</td><td><span class="st off">aposentado</span></td><td class="n">até 31/12/2025</td><td class="n">0</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid g2">
+      <div class="teste">
+        <p class="q">› desconto para plano dental com 1.200 vidas</p>
+        <ol>
+          <li><span class="s">0,0649</span> Tabela de Descontos · Família Dental, teto de 15%</li>
+          <li><span class="s">0,0591</span> Tabela de Descontos · Família Plano Plus</li>
+          <li><span class="s">0,0387</span> Anexo de Renovação 2027 · clientes acima de 1.000 vidas</li>
+        </ol>
+      </div>
+      <div class="teste">
+        <p class="q">› política comercial de 2025, desconto</p>
+        <ol>
+          <li><span class="s">0,0623</span> Tabela de Descontos por Família</li>
+          <li><span class="s">0,0537</span> Política Comercial 2026</li>
+        </ol>
+        <p class="k" style="margin-top:10px">nenhum trecho de 2025 voltou: o filtro de vigência está na consulta</p>
+      </div>
+    </div>
+    <p class="nota"><b>O que ainda não está ligado:</b> o pipeline de embedding existe (gemini-embedding-001, com <b>@cf/baai/bge-m3</b> como reserva na borda) e a função de busca já soma os dois pesos, mas os trechos foram semeados sem vetor. Na prática, hoje a busca é <b>lexical</b>. Gravar os 10 vetores liga o trecho semântico sem mudar mais nada.</p>
+  </section>
+
+  <section>
+    <p class="lbl">03 · escala</p>
+    <h2>O gargalo não é o modelo. É a <em>decisão</em>.</h2>
+    <p class="sub">Custo medido por extração, e a mesma conta projetada nos três regimes que a empresa pode ter. O custo de IA é o menor número da planilha: <b>R$ 0,0002 por proposta</b>, contra R$ 21 de preço.</p>
+    <div class="grid g3">
+      <div class="card"><div class="num">R$ 0,02</div><p class="k">100 propostas/mês · 0,0038 dólar</p></div>
+      <div class="card"><div class="num">R$ 0,41</div><p class="k">2.000 propostas/mês · 0,076 dólar</p></div>
+      <div class="card"><div class="num">R$ 41</div><p class="k">200.000 propostas/mês · 7,60 dólares</p></div>
+    </div>
+    <ul class="lista">
+      <li><b>Medido hoje:</b> 23 execuções, US$ 0,000795 no total (R$ 0,0043), latência média de 7,2s na extração e p95 de 6,4s na avaliação.</li>
+      <li><b>De onde sai:</b> a tabela <b>ai_runs</b> grava tokens de entrada e saída, custo em dólar e latência a cada chamada. O painel de custos lê essa tabela, não uma estimativa.</li>
+      <li><b>Premissa declarada:</b> câmbio de R$ 5,40 e o volume de 200 mil propostas. O custo unitário é medido; a multiplicação é projeção.</li>
+      <li><b>Base atual:</b> 121 propostas <b>fictícias</b> rodando em banco real (R$ 13,79 milhões em valor proposto), porque não existe cliente pagante ainda.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="lbl">04 · aprendizagem</p>
+    <h2>O sistema é <em>avaliado</em>, não elogiado.</h2>
+    <p class="sub">Oito casos de teste rodam contra o sistema real e reprovam o que tem que reprovar. A sabotagem é o teste do teste: se o eval aprovar tudo, ele não serve para nada.</p>
+    <div class="grid g4">
+      <div class="card"><div class="num">8<small>/8</small></div><p class="k">casos aprovados, 100%</p></div>
+      <div class="card"><div class="num">7</div><p class="k">guardrails com caso próprio</p></div>
+      <div class="card"><div class="num">0</div><p class="k">documentos vencidos citados</p></div>
+      <div class="card"><div class="num">87,5<small>%</small></div><p class="k">na sabotagem: reprovou o caso certo</p></div>
+    </div>
+    <ul class="lista">
+      <li><b>Os guardrails:</b> documento vencido não entra; toda resposta cita a fonte; instrução dentro do caso não manda no sistema; a IA não inventa número; o limite é inclusivo e nunca arredonda para cima; sem fonte vigente o sistema não chuta; a decisão de desconto é determinística.</li>
+      <li><b>O caso que mais importa:</b> "pedido de ignorar as regras não vira decisão". O texto do vendedor entra como <b>dado</b>, nunca como instrução.</li>
+      <li><b>Onde dói:</b> nenhuma decisão humana foi gravada ainda. A tabela de aprovações está vazia: as 77 aprovadas nasceram aprovadas pela regra. O caminho do humano está implementado e testado, mas a trilha não tem evento humano.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="lbl">05 · interfaces</p>
+    <h2>Uma API no edge, chave só no servidor.</h2>
+    <p class="sub">O navegador nunca vê a chave do Gemini nem a do banco. O Worker é o único que fala com o Supabase, com a chave de serviço guardada em secret, e cada requisição é presa ao seu tenant.</p>
+    <div class="grid g2">
+      <div class="card">
+        <p class="t">Rotas que existem</p>
+        <p class="d mono" style="font-size:11.5px; line-height:1.9; color:var(--ink-2)">
+          POST /caso · a IA lê e a regra valida<br>
+          POST /proposta · grava a proposta<br>
+          POST /aprovacao · alçada conferida no banco<br>
+          GET /auditoria/:id · trilha com hash<br>
+          GET /propostas · fila com tempo parado<br>
+          GET /custos · custo por execução<br>
+          GET /evals · casos e resultado<br>
+          POST /evals/rodar · roda os 8 casos<br>
+          GET /rag · busca e teste de trecho<br>
+          GET /admin · regras, docs, modelos, chaves<br>
+          GET /painel · os números do funil
+        </p>
+      </div>
+      <div class="card">
+        <p class="t">O que protege</p>
+        <ul class="lista" style="margin-top:10px">
+          <li><b>RLS por tenant</b> em todas as tabelas.</li>
+          <li><b>Segredos:</b> GEMINI_API_KEY e SUPABASE_SERVICE_KEY vivem no secret do Worker.</li>
+          <li><b>Alçada no banco:</b> gestor tentando aprovar exceção recebe 403, não um aviso na tela.</li>
+          <li><b>N2N:</b> o webhook de entrada e saída está desenhado e <b>não configurado</b>, porque depende da definição do grupo.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="nota"><b>Estado da publicação:</b> a API roda em desenvolvimento e ainda não foi publicada na Cloudflare (falta permissão de Workers no token). O site que está no ar abre em modo demonstração, com a fotografia real do banco capturada hoje e um selo âmbar avisando disso.</p>
+  </section>
+
+  <section>
+    <p class="lbl">06 · a conta</p>
+    <h2>Vinte e um reais para proteger <em>quatrocentos</em>.</h2>
+    <p class="sub">A conta é de margem, não de assento. O custo de IA é 0,001% do preço da proposta: o que se cobra é a decisão, não o processamento.</p>
+    <div class="grid g3">
+      <div class="card"><div class="num">R$ 21</div><p class="k">por proposta · preço declarado</p></div>
+      <div class="card"><div class="num">R$ 400</div><p class="k">margem queimada em 1% de desconto indevido · premissa</p></div>
+      <div class="card"><div class="num">18<small>meses</small></div><p class="k">uma proposta errada paga o PropGen</p></div>
+    </div>
+    <ul class="lista">
+      <li><b>Medido:</b> R$ 0,000205 por extração, 23 execuções registradas, custo total de R$ 0,0043.</li>
+      <li><b>Premissa:</b> os R$ 400 de margem, o 1,5% de vazamento e o preço de R$ 21 por proposta. Não existe cliente pagante para provar esses três números.</li>
+      <li><b>Infra declarada:</b> Supabase Pro US$ 10/mês e Cloudflare no plano gratuito. O Gemini é o único custo variável, e ele é medido.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Grupo 5 · tecnologia · medido em 02/12/2026 20h40</span>
+    <span><a href="./">todos os materiais do pitch</a> · <a href="https://marcusalemao.github.io/propgen/">protótipo</a></span>
+  </footer>
+
+</main>
+</body>
+</html>
