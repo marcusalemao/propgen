@@ -211,7 +211,7 @@
       <li><b>Medido hoje:</b> 23 execuções, US$ 0,000795 no total (R$ 0,0043), latência média de 7,2s na extração e p95 de 6,4s na avaliação.</li>
       <li><b>De onde sai:</b> a tabela <b>ai_runs</b> grava tokens de entrada e saída, custo em dólar e latência a cada chamada. O painel de custos lê essa tabela, não uma estimativa.</li>
       <li><b>Premissa declarada:</b> câmbio de R$ 5,40 e o volume de 200 mil propostas. O custo unitário é medido; a multiplicação é projeção.</li>
-      <li><b>Base atual:</b> 121 propostas <b>fictícias</b> rodando em banco real (R$ 13,79 milhões em valor proposto), porque não existe cliente pagante ainda.</li>
+      <li><b>Base atual:</b> 121 propostas <b>fictícias</b> rodando em banco real (R$ 73,88 milhões em valor proposto), porque não existe cliente pagante ainda.</li>
     </ul>
   </section>
 
@@ -272,12 +272,12 @@
     <p class="sub">A conta é de margem, não de assento. O custo de IA é 0,001% do preço da proposta: o que se cobra é a decisão, não o processamento.</p>
     <div class="grid g3">
       <div class="card"><div class="num">R$ 21</div><p class="k">por proposta · preço declarado</p></div>
-      <div class="card"><div class="num">R$ 400</div><p class="k">margem queimada em 1% de desconto indevido · premissa</p></div>
+      <div class="card"><div class="num">R$ 14.400</div><p class="k">que vale cada ponto de desconto na proposta do caso · medido no banco</p></div>
       <div class="card"><div class="num">18<small>meses</small></div><p class="k">uma proposta errada paga o PropGen</p></div>
     </div>
     <ul class="lista">
       <li><b>Medido:</b> R$ 0,000205 por extração, 23 execuções registradas, custo total de R$ 0,0043.</li>
-      <li><b>Premissa:</b> os R$ 400 de margem, o 1,5% de vazamento e o preço de R$ 21 por proposta. Não existe cliente pagante para provar esses três números.</li>
+      <li><b>Premissa:</b> o 1,5% de vazamento e o preço de R$ 21 por proposta. O valor por ponto de desconto e o custo por extração saem do banco. Não existe cliente pagante para provar esses três números.</li>
       <li><b>Infra declarada:</b> Supabase Pro US$ 10/mês e Cloudflare no plano gratuito. O Gemini é o único custo variável, e ele é medido.</li>
     </ul>
   </section>
