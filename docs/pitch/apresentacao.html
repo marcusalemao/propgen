@@ -129,6 +129,21 @@
   .brandmark{display:flex; align-items:center; gap:8px; font-size:clamp(9px,1vw,12px); color:var(--muted); letter-spacing:.08em; text-transform:uppercase}
   .brandmark .dot{width:7px;height:7px;border-radius:2px;background:var(--accent)}
 
+  /* ---------- cena de fala: apoio de texto que entra junto com a narração ---------- */
+  .slide.cena .oculto{opacity:0; transform:translateY(10px);
+    transition:opacity .55s cubic-bezier(.16,1,.3,1), transform .55s cubic-bezier(.16,1,.3,1)}
+  .slide.cena .oculto.on{opacity:1; transform:none}
+  .resumo{position:absolute; right:6%; bottom:13%; width:min(42ch,41%);
+    background:rgba(12,16,24,.78); border:1px solid var(--line); border-top:3px solid var(--accent-2);
+    border-radius:16px; padding:clamp(12px,1.5vw,22px) clamp(14px,1.8vw,26px);
+    backdrop-filter:blur(16px); opacity:0; transform:translateY(10px);
+    transition:opacity .6s ease, transform .6s ease; pointer-events:none;
+    box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .resumo.on{opacity:1; transform:none}
+  .resumo b{display:block; font-size:clamp(8px,.92vw,11px); letter-spacing:.18em;
+    text-transform:uppercase; color:var(--accent-2); margin-bottom:.55em}
+  .resumo p{font-size:clamp(12px,1.42vw,19px); line-height:1.45; color:var(--ink); letter-spacing:-.01em}
+
   /* ---------- HUD do apresentador ---------- */
   #aovivo{position:absolute; top:3.2%; right:4%; z-index:9; display:none; align-items:center; gap:7px;
     font-size:clamp(8px,.92vw,12px); letter-spacing:.14em; text-transform:uppercase; font-weight:600;
@@ -308,6 +323,15 @@ const SLIDES = [
       { v: '3 dias', k: 'entre pedir desconto e alguém responder', cls: 'warn' },
       { v: '0', k: 'rastro de quem aprovou o quê', cls: '' },
     ],
+    falas: [
+      { at: 300,   txt: 'Toda proposta com desconto sai com um número que ninguém autorizou.' },
+      { at: 6500,  txt: 'A venda acontece no WhatsApp. A autorização, três dias depois, num e-mail que ninguém acha.' },
+      { at: 13000, txt: 'Ninguém sabe dizer quem aprovou aquele 18%. Não existe rastro.' },
+      { at: 20000, txt: 'Não é problema de vendedor. É problema de processo.' },
+    ],
+    revela: [ { at: 6500, k: 'n0' }, { at: 13000, k: 'n1' } ],
+    resumoAt: 24000,
+    resumo: 'A margem não se perde no desconto. Se perde no intervalo entre o pedido e a resposta.',
     notes: [
       "0:00 — Sem tela. Fale devagar, olhando para a plateia.",
       "Toda proposta com desconto sai com um número que ninguém autorizou. A venda acontece no WhatsApp. A autorização acontece três dias depois, num e-mail que ninguém acha. E aí a margem já foi.",
@@ -455,6 +479,16 @@ const SLIDES = [
       { t: 'A conta é de margem, não de assento: uma única proposta errada paga dezoito meses de PropGen.' },
       { t: '<span class="pill prem"><i></i>premissa</span> Os R$ 400 e o 1,5% de vazamento são hipótese declarada. O custo de R$ 0,0002 é medido.' },
     ],
+    falas: [
+      { at: 300,   txt: 'Vinte e um reais por proposta.' },
+      { at: 4000,  txt: 'O concorrente vende o documento bonito. A gente vende a decisão que autoriza o documento.' },
+      { at: 13000, txt: 'Uma única proposta com um ponto de desconto indevido queima quatrocentos reais de margem.' },
+      { at: 21000, txt: 'O PropGen custa vinte e um. Uma proposta errada paga dezoito meses.' },
+      { at: 30000, txt: 'Sendo honesto: os R$ 400 e o 1,5% são premissa declarada. O custo de R$ 0,0002 é medido.' },
+    ],
+    revela: [ { at: 4000, k: 'b0' }, { at: 21000, k: 'b1' }, { at: 30000, k: 'b2' } ],
+    resumoAt: 37000,
+    resumo: 'Vinte e um reais para proteger quatrocentos. É essa a conta.',
     notes: [
       "5:50 — Slide sem tela. Aqui é conversa de dinheiro.",
       "Vinte e um reais por proposta. O concorrente vende o documento bonito; a gente vende a decisão que autoriza o documento. Nenhum deles sabe se aquele desconto podia.",
@@ -472,6 +506,15 @@ const SLIDES = [
       { t: '<b>A busca hoje é lexical.</b> Os dez trechos estão no banco, mas nenhum tem vetor gravado. Funciona e acerta o trecho certo, mas ainda não é busca híbrida de verdade.' },
       { t: '<b>A API pública não está no ar.</b> Falta o token da Cloudflare. O site que vocês viram abre com os dados reais do banco; criar e aprovar proposta precisa da API publicada.' },
     ],
+    falas: [
+      { at: 300,   txt: 'Três coisas que qualquer um aqui vai perguntar. Eu prefiro falar antes.' },
+      { at: 7000,  txt: 'Primeira: nenhuma decisão humana foi gravada ainda. A tabela de aprovações está vazia.' },
+      { at: 18000, txt: 'Segunda: a busca hoje é lexical. Os dez trechos estão no banco, mas sem vetor gravado.' },
+      { at: 30000, txt: 'Terceira: a API pública não está no ar. Falta o token da Cloudflare.' },
+    ],
+    revela: [ { at: 7000, k: 'b0' }, { at: 18000, k: 'b1' }, { at: 30000, k: 'b2' } ],
+    resumoAt: 38000,
+    resumo: 'Nenhum dos três é mistério: cada um tem dono, custo e próximo passo.',
     notes: [
       "6:35 — Slide sem tela. Tom firme, sem pedir desculpa.",
       "Três coisas que qualquer um aqui vai perguntar, e eu prefiro falar antes de vocês perguntarem.",
@@ -489,6 +532,17 @@ const SLIDES = [
       { v: 'R$ 2,1 mi', k: 'parados há mais de 48h, hoje', cls: 'warn' },
       { v: 'R$ 500 mil', k: 'por ano é o que eu quero por isso', cls: 'acc' },
     ],
+    falas: [
+      { at: 300,   txt: 'Vender na hora, com rastro.' },
+      { at: 4500,  txt: 'A empresa fecha mais rápido porque a resposta certa chega em segundos.' },
+      { at: 12000, txt: 'E protege margem porque o desconto passa por uma regra que alguém assinou.' },
+      { at: 19000, txt: '64% o sistema resolve sozinho. E ainda tem dois milhões parados esperando alguém dizer sim.' },
+      { at: 26500, txt: 'Eu quero quinhentos mil por ano para colocar essa decisão sob controle.' },
+      { at: 33000, txt: 'Quanto custa, na sua empresa, um desconto que ninguém autorizou?' },
+    ],
+    revela: [ { at: 19000, k: 'n0' }, { at: 19000, k: 'n1' }, { at: 26500, k: 'n2' } ],
+    resumoAt: 36500,
+    resumo: 'A pergunta não é quanto custa o PropGen. É quanto custa continuar sem ele.',
     notes: [
       "7:20 — Feche olhando para a plateia, não para a tela.",
       "Vender na hora, com rastro. A empresa fecha mais rápido porque a resposta certa chega em segundos. E protege margem porque o desconto passa por uma regra que alguém assinou.",
@@ -551,18 +605,22 @@ preparaCamera();
 /* ---------- monta os slides ---------- */
 function montaSlides() {
   const box = document.getElementById('slides');
-  box.innerHTML = SLIDES.map((s, i) => `
-    <section class="slide ${s.shots ? 'site' : ''}" data-i="${i}">
+  box.innerHTML = SLIDES.map((s, i) => {
+    const oc = new Set((s.revela || []).map((r) => r.k));
+    const cls = (k) => (oc.has(k) ? ' oculto' : '');
+    return `
+    <section class="slide ${s.shots ? 'site' : ''}${s.falas ? ' cena' : ''}" data-i="${i}">
       <div class="col ${s.bullets ? 'larga' : ''}">
         <div class="kicker"><i></i>${s.kicker}</div>
         ${s.h1 ? `<h1>${s.h1}</h1>` : ''}
         ${s.h2 ? `<h2>${s.h2}</h2>` : ''}
         ${s.lead ? `<p class="lead">${s.lead}</p>` : ''}
-        ${s.nums ? `<div class="nums">${s.nums.map(n => `
-          <div class="num ${n.cls || ''}"><div class="v">${n.v}</div><div class="k">${n.k}</div></div>`).join('')}</div>` : ''}
-        ${s.bullets ? `<ul>${s.bullets.map(b => `<li><span>${b.t}</span></li>`).join('')}</ul>` : ''}
+        ${s.nums ? `<div class="nums">${s.nums.map((n, j) => `
+          <div class="num ${n.cls || ''}${cls('n' + j)}" data-k="n${j}"><div class="v">${n.v}</div><div class="k">${n.k}</div></div>`).join('')}</div>` : ''}
+        ${s.bullets ? `<ul>${s.bullets.map((b, j) => `<li class="${cls('b' + j).trim()}" data-k="b${j}"><span>${b.t}</span></li>`).join('')}</ul>` : ''}
       </div>
-    </section>`).join('');
+      ${s.resumo ? `<div class="resumo"><b>Em resumo</b><p>${s.resumo}</p></div>` : ''}
+    </section>`; }).join('');
 }
 
 /* ---------- câmera ---------- */
@@ -630,6 +688,7 @@ function rodaShots(slide) {
   shotsTimers.forEach(clearTimeout); shotsTimers = [];
   cap.classList.remove('on'); ring.classList.remove('on'); pointer.classList.remove('on');
   if (!slide.shots) { camera.classList.add('off'); return; }
+  document.querySelector('#cap .tag').textContent = 'enquadrando';
   camera.classList.remove('off');
   slide.shots.forEach((sh) => {
     const t = setTimeout(() => {
@@ -646,6 +705,31 @@ function rodaShots(slide) {
   });
 }
 
+/* ---------- cena de fala ----------
+   Slides sem site: o apoio de texto entra no tempo da narração. */
+let cenaTimers = [];
+function rodaCena(slide) {
+  cenaTimers.forEach(clearTimeout); cenaTimers = [];
+  const box = document.querySelector(`.slide[data-i="${idx}"]`);
+  if (box) box.querySelectorAll('[data-k]').forEach((el) => el.classList.remove('on'));
+  const card = box && box.querySelector('.resumo');
+  if (card) card.classList.remove('on');
+  if (!slide.falas) return;
+  document.querySelector('#cap .tag').textContent = 'narração';
+  (slide.revela || []).forEach((r) => {
+    cenaTimers.push(setTimeout(() => {
+      const el = box && box.querySelector(`[data-k="${r.k}"]`);
+      if (el) el.classList.add('on');
+    }, r.at));
+  });
+  slide.falas.forEach((f) => {
+    cenaTimers.push(setTimeout(() => { captxt.innerHTML = f.txt; cap.classList.add('on'); }, f.at));
+  });
+  if (card && slide.resumoAt != null) {
+    cenaTimers.push(setTimeout(() => { card.classList.add('on'); cap.classList.remove('on'); }, slide.resumoAt));
+  }
+}
+
 /* ---------- navegação ---------- */
 function vai(i, forcar) {
   if (i < 0 || i >= SLIDES.length) return;
@@ -657,6 +741,7 @@ function vai(i, forcar) {
   document.getElementById('aovivo').classList.toggle('on', !s.semSite);
   if (s.semSite) { camera.classList.add('off'); ring.classList.remove('on'); pointer.classList.remove('on'); cap.classList.remove('on'); document.getElementById('luz').classList.remove('on'); }
   rodaShots(s);
+  rodaCena(s);
   document.getElementById('hud-slide').textContent = `${idx + 1} / ${SLIDES.length}`;
   document.getElementById('m-pos').textContent = `${idx + 1} / ${SLIDES.length}`;
   pintaNotas();
