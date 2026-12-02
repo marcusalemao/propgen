@@ -124,6 +124,7 @@
     background:rgba(12,16,24,.82); border:1px solid var(--line); border-radius:12px; padding:.62em .9em;
     backdrop-filter:blur(14px); max-width:min(70ch, 62%); opacity:0; transform:translateY(6px); transition:.45s}
   .cap.on{opacity:1; transform:none}
+  body.sem-legenda .cap{display:none!important}
   .cap b{color:var(--accent-2); font-weight:600}
   .cap .tag{flex:none; font-size:.78em; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:600}
   .brandmark{display:flex; align-items:center; gap:8px; font-size:clamp(9px,1vw,12px); color:var(--muted); letter-spacing:.08em; text-transform:uppercase}
@@ -305,6 +306,7 @@
       <dt>N</dt><dd>notas do apresentador</dd>
       <dt>P</dt><dd>pausar / retomar o cronômetro</dd>
       <dt>A</dt><dd>janela do apresentador (notas na sua tela)</dd>
+      <dt>L</dt><dd>esconder / mostrar a legenda do rodapé</dd>
       <dt>R</dt><dd>zerar o cronômetro</dd>
       <dt>?</dt><dd>esta ajuda</dd>
     </dl>
@@ -837,6 +839,7 @@ addEventListener('keydown', (e) => {
   else if (k === 'f' || k === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
   else if (k === 'p' || k === 'P') { rodando = !rodando; }
   else if (k === 'a' || k === 'A') { abreApresentador(); }
+  else if (k === 'l' || k === 'L') { document.body.classList.toggle('sem-legenda'); }
   else if (k === 'r' || k === 'R') { relogio = 0; atualizaHud(); }
   else if (k === '?') { document.getElementById('help').classList.toggle('on'); }
   else if (k === 'Escape') { document.getElementById('help').classList.remove('on'); document.getElementById('notes').classList.remove('on'); }
@@ -988,6 +991,7 @@ document.getElementById('ap-next').onclick = () => enviaComando('prox');
 document.getElementById('ap-pausa').onclick = () => enviaComando('pausa');
 
 /* ---------- inicia ---------- */
+if (new URLSearchParams(location.search).get('legenda') === 'off') document.body.classList.add('sem-legenda');
 montaSlides();
 pintaNotas();
 const inicial = location.hash.replace('#', '');
