@@ -205,6 +205,30 @@
   #offline .box{max-width:52ch}
   #offline b{display:block; font-size:clamp(14px,1.8vw,22px); margin-bottom:10px}
   #offline p{font-size:clamp(11px,1.2vw,15px); color:var(--ink-2); line-height:1.6}
+
+  /* ---------- modo apresentador ---------- */
+  body.apresentador{background:#070A0F;overflow:auto}
+  body.apresentador #deck, body.apresentador .stage, body.apresentador #hud, body.apresentador #help,
+  body.apresentador #notes, body.apresentador #aovivo, body.apresentador #offline{display:none!important}
+  #apres{display:none}
+  body.apresentador #apres{display:flex;flex-direction:column;gap:16px;padding:24px 26px 26px;
+    height:100vh;box-sizing:border-box;color:var(--ink)}
+  #apres .topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-2)}
+  #apres .rel{color:var(--ink);font-size:14px;letter-spacing:0}
+  #apres h2{font-size:25px;line-height:1.22;margin:0;font-weight:600}
+  #apres .bloco{background:#0F1319;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  #apres .bloco.notas{flex:1;overflow:auto}
+  #apres .lbl{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  #apres .bloco p{font-size:15.5px;line-height:1.6;color:var(--ink-2)}
+  #apres .bloco p+p{margin-top:9px}
+  #apres .prox{font-size:13.5px;color:var(--ink-2);line-height:1.5}
+  #apres .controles{display:flex;align-items:center;gap:10px}
+  #apres button{background:#131A22;color:var(--ink);border:1px solid var(--line);border-radius:10px;
+    padding:10px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+  #apres button:hover{border-color:var(--accent-2)}
+  #apres #ap-pos{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -240,13 +264,26 @@
   <b id="hud-slide">1 / 12</b>
   <div class="bar"><i id="hud-bar"></i></div>
   <span class="clock" id="hud-clock">0:00 / 8:00</span>
-  <span>N notas · F tela cheia · → avançar</span>
+  <span>N notas · A apresentador · F tela cheia · → avançar</span>
 </div>
 
 <div id="notes">
   <div class="head"><b id="notes-title">Notas</b><span class="t" id="notes-time"></span></div>
   <div id="notes-body"></div>
   <div class="map" id="notes-map"></div>
+</div>
+
+<div id="apres">
+  <div class="topo"><span id="ap-kicker"></span><span class="rel" id="ap-relogio">0:00 / 8:00</span></div>
+  <h2 id="ap-titulo"></h2>
+  <div class="bloco notas"><div class="lbl">notas</div><div id="ap-notas"></div></div>
+  <div class="bloco"><div class="lbl">a seguir</div><div class="prox" id="ap-prox"></div></div>
+  <div class="controles">
+    <button id="ap-ant">‹</button>
+    <button id="ap-pausa">pausar</button>
+    <button id="ap-next">›</button>
+    <span id="ap-pos"></span>
+  </div>
 </div>
 
 <div id="help">
@@ -258,6 +295,7 @@
       <dt>F</dt><dd>tela cheia</dd>
       <dt>N</dt><dd>notas do apresentador</dd>
       <dt>P</dt><dd>pausar / retomar o cronômetro</dd>
+      <dt>A</dt><dd>janela do apresentador (notas na sua tela)</dd>
       <dt>R</dt><dd>zerar o cronômetro</dd>
       <dt>?</dt><dd>esta ajuda</dd>
     </dl>
@@ -747,6 +785,8 @@ function vai(i, forcar) {
   pintaNotas();
   atualizaHud();
   history.replaceState(null, '', '#' + s.id);
+  transmiteEstado();
+  pintaApresentador();
 }
 const prox = () => vai(idx + 1);
 const ant = () => vai(idx - 1);
@@ -768,16 +808,26 @@ function atualizaHud() {
   document.getElementById('hud-bar').style.width = Math.min(100, (relogio / TOTAL) * 100) + '%';
   document.getElementById('hud-clock').style.color = relogio > TOTAL ? 'var(--warn)' : 'var(--ink)';
 }
-setInterval(() => { if (rodando) { relogio += 1; atualizaHud(); } }, 1000);
+setInterval(() => {
+  if (MODO_AP) return;
+  if (rodando) { relogio += 1; atualizaHud(); transmiteEstado(); }
+}, 1000);
 
 /* ---------- teclado ---------- */
 addEventListener('keydown', (e) => {
   const k = e.key;
+  if (MODO_AP) {
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); enviaComando('prox'); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); enviaComando('ant'); }
+    else if (k === 'p' || k === 'P') { enviaComando('pausa'); }
+    return;
+  }
   if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); prox(); }
   else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); ant(); }
   else if (k === 'n' || k === 'N') { alternaNotas(); }
   else if (k === 'f' || k === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
   else if (k === 'p' || k === 'P') { rodando = !rodando; }
+  else if (k === 'a' || k === 'A') { abreApresentador(); }
   else if (k === 'r' || k === 'R') { relogio = 0; atualizaHud(); }
   else if (k === '?') { document.getElementById('help').classList.toggle('on'); }
   else if (k === 'Escape') { document.getElementById('help').classList.remove('on'); document.getElementById('notes').classList.remove('on'); }
@@ -831,12 +881,71 @@ setTimeout(() => {
   if (!siteOk) document.getElementById('offline').classList.add('on');
 }, 7000);
 
+/* ---------- modo apresentador + sincronia ---------- */
+const MODO_AP = new URLSearchParams(location.search).has('apresentador');
+let canal = null;
+try { canal = new BroadcastChannel('propgen-pitch'); } catch (e) { canal = null; }
+let aplicando = false;
+const fmtT = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+function transmiteEstado() {
+  if (!canal || aplicando) return;
+  canal.postMessage({ tipo: 'estado', idx, relogio, rodando });
+}
+function aplicaEstado(m) {
+  aplicando = true;
+  if (m.idx !== idx) vai(m.idx);
+  aplicando = false;
+  relogio = m.relogio; rodando = m.rodando;
+  atualizaHud(); pintaNotas(); pintaApresentador();
+}
+function enviaComando(dir) { if (canal) canal.postMessage({ tipo: 'comando', dir }); }
+
+function abreApresentador() {
+  const w = window.open(location.pathname + '?apresentador=1', 'propgen-apresentador', 'width=560,height=840');
+  if (!w) alert('O navegador bloqueou a janela. Libere pop-ups para este site e tente de novo.');
+  else setTimeout(() => canal && canal.postMessage({ tipo: 'pede' }), 800);
+  return w;
+}
+
+function pintaApresentador() {
+  if (!MODO_AP) return;
+  const s = SLIDES[idx], nx = SLIDES[idx + 1];
+  document.getElementById('ap-kicker').textContent = `${s.t} · ${s.kicker || ''}`;
+  const limpo = document.createElement('div');
+  limpo.innerHTML = s.h1 || '';
+  document.getElementById('ap-titulo').textContent = limpo.textContent;
+  document.getElementById('ap-relogio').textContent = fmtT(relogio) + ' / 8:00';
+  document.getElementById('ap-notas').innerHTML = s.notes.map((p) => `<p>${p}</p>`).join('');
+  document.getElementById('ap-prox').textContent = nx ? `${nx.t} · ${nx.kicker} · ${nx.dur}s neste bloco` : 'fim da apresentação';
+  document.getElementById('ap-pos').textContent = `${idx + 1} / ${SLIDES.length}`;
+  document.getElementById('ap-pausa').textContent = rodando ? 'pausar' : 'retomar';
+}
+
+if (canal) canal.onmessage = (ev) => {
+  const m = ev.data || {};
+  if (m.tipo === 'estado') aplicaEstado(m);
+  else if (m.tipo === 'comando' && !MODO_AP) {
+    if (m.dir === 'prox') prox();
+    else if (m.dir === 'ant') ant();
+    else if (m.dir === 'pausa') { rodando = !rodando; atualizaHud(); transmiteEstado(); pintaApresentador(); }
+  } else if (m.tipo === 'pede' && !MODO_AP) transmiteEstado();
+};
+document.getElementById('ap-ant').onclick = () => enviaComando('ant');
+document.getElementById('ap-next').onclick = () => enviaComando('prox');
+document.getElementById('ap-pausa').onclick = () => enviaComando('pausa');
+
 /* ---------- inicia ---------- */
 montaSlides();
 pintaNotas();
 const inicial = location.hash.replace('#', '');
 const i0 = SLIDES.findIndex(s => s.id === inicial);
 vai(i0 >= 0 ? i0 : 0, true);
+if (MODO_AP) {
+  document.body.classList.add('apresentador');
+  pintaApresentador();
+  setTimeout(() => canal && canal.postMessage({ tipo: 'pede' }), 600);
+}
 site.src = BASE + '#painel';
 setTimeout(() => document.getElementById('hud').classList.add('on'), 800);
 setTimeout(() => document.getElementById('hud').classList.remove('on'), 4200);
