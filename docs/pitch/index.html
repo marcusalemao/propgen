@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PropGen · o que mostrar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234F7CFF'/%3E%3Ctext x='16' y='22' font-family='Helvetica' font-size='16' font-weight='700' fill='%23070A0F' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070A0F; --card:#10151E; --card2:#151C28; --line:#212B3A;
+    --ink:#F2F4F8; --ink2:#98A2B3; --ink3:#6E7686; --blue:#4F7CFF; --blue2:#7DA2FF;
+    --green:#43D6A0; --amber:#FFC46B;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.45;
+    padding:28px 18px 56px;
+  }
+  body::before{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      radial-gradient(900px 520px at 12% -10%, rgba(79,124,255,.20), transparent 62%),
+      radial-gradient(700px 420px at 92% 8%, rgba(67,214,160,.10), transparent 60%);
+  }
+  .wrap{position:relative; z-index:1; max-width:840px; margin:0 auto}
+
+  header{margin-bottom:26px}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--blue2);
+    border:1px solid rgba(79,124,255,.32); background:rgba(79,124,255,.08);
+    padding:6px 11px; border-radius:999px; margin-bottom:16px;
+  }
+  .eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--green);display:block}
+  h1{
+    font-size:clamp(28px,7vw,40px); line-height:1.1; letter-spacing:-.03em;
+    font-weight:800; margin:0 0 10px;
+  }
+  h1 span{color:var(--blue2)}
+  .lead{color:var(--ink2); font-size:15px; margin:0; max-width:52ch}
+
+  .cards{display:grid; gap:12px; margin-top:26px}
+  a.card{
+    display:block; text-decoration:none; color:inherit;
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line); border-radius:16px; padding:18px 18px 16px;
+    transition:border-color .18s, transform .18s, box-shadow .18s;
+  }
+  a.card:hover, a.card:focus-visible{
+    border-color:rgba(79,124,255,.55); transform:translateY(-2px);
+    box-shadow:0 12px 30px rgba(0,0,0,.45); outline:none;
+  }
+  .row{display:flex; align-items:flex-start; gap:14px}
+  .num{
+    flex:none; width:34px; height:34px; border-radius:10px;
+    display:grid; place-items:center;
+    font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600;
+    background:rgba(79,124,255,.12); color:var(--blue2);
+    border:1px solid rgba(79,124,255,.28);
+  }
+  .t{font-size:16.5px; font-weight:700; letter-spacing:-.01em; margin:0 0 3px}
+  .d{font-size:13.5px; color:var(--ink2); margin:0}
+  .meta{
+    display:flex; flex-wrap:wrap; gap:6px; margin-top:11px;
+  }
+  .tag{
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--ink3);
+    border:1px solid var(--line); background:rgba(255,255,255,.02);
+    padding:3px 8px; border-radius:6px;
+  }
+  .tag.live{color:var(--green); border-color:rgba(67,214,160,.3); background:rgba(67,214,160,.07)}
+  .arrow{margin-left:auto; color:var(--ink3); font-size:18px; line-height:1; padding-top:6px}
+  a.card:hover .arrow{color:var(--blue2)}
+
+  .box{
+    margin-top:26px; border:1px solid var(--line); border-radius:14px;
+    background:rgba(255,255,255,.02); padding:16px 18px;
+  }
+  .box h2{
+    font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    font-family:'IBM Plex Mono',monospace; color:var(--ink3); font-weight:500; margin:0 0 12px;
+  }
+  .keys{display:grid; gap:9px; margin:0}
+  .k{display:flex; align-items:baseline; gap:10px; font-size:13.5px; color:var(--ink2)}
+  .k b{
+    flex:none; min-width:78px; font-family:'IBM Plex Mono',monospace; font-size:11px;
+    color:var(--ink); background:rgba(255,255,255,.05); border:1px solid var(--line);
+    border-radius:5px; padding:3px 7px; text-align:center; font-weight:500;
+  }
+  footer{margin-top:28px; font-size:12px; color:var(--ink3); line-height:1.6}
+  footer code{font-family:'IBM Plex Mono',monospace; color:var(--ink2)}
+  @media (max-width:420px){
+    .num{width:30px;height:30px;font-size:12px}
+    .k{flex-wrap:wrap}
+    .k b{min-width:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow"><i></i> Grupo 5 · AI Product Leaders</div>
+    <h1>PropGen, <span>tudo num lugar só</span></h1>
+    <p class="lead">Os quatro materiais da entrega. Toca em qualquer um para abrir. Feito para funcionar no celular na hora da apresentação.</p>
+  </header>
+
+  <div class="cards">
+
+    <a class="card" href="apresentacao.html">
+      <div class="row">
+        <div class="num">01</div>
+        <div style="flex:1">
+          <p class="t">Apresentação · 8 minutos</p>
+          <p class="d">O pitch estilo Shark Tank, com o site do PropGen rodando dentro dos slides e a câmera fechando em cada bloco comentado.</p>
+          <div class="meta">
+            <span class="tag">12 slides</span>
+            <span class="tag">8:00 cronometrados</span>
+            <span class="tag">notas do apresentador</span>
+          </div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+    <a class="card" href="onepager.pdf">
+      <div class="row">
+        <div class="num">02</div>
+        <div style="flex:1">
+          <p class="t">One Pager</p>
+          <p class="d">O resumo no template da Tera: problema, solução com IA, MVP, métricas e aprendizados. Duas páginas, sem enfeite.</p>
+          <div class="meta">
+            <span class="tag">2 páginas A4</span>
+            <span class="tag">5 seções do template</span>
+            <span class="tag">PDF</span>
+          </div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+    <a class="card" href="framework.pdf">
+      <div class="row">
+        <div class="num">03</div>
+        <div style="flex:1">
+          <p class="t">Framework de trabalho</p>
+          <p class="d">Os doze campos do modelo preenchidos com o que foi medido, do problema ao EVAL e à operação em escala.</p>
+          <div class="meta">
+            <span class="tag">1 página 16:9</span>
+            <span class="tag">12 campos</span>
+            <span class="tag">PDF</span>
+          </div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+    <a class="card" href="https://marcusalemao.github.io/propgen/" target="_blank" rel="noopener">
+      <div class="row">
+        <div class="num">04</div>
+        <div style="flex:1">
+          <p class="t">Site do PropGen · ao vivo</p>
+          <p class="d">O produto em si: painel, fila, aprovação, auditoria, custos e admin. Abre com os dados reais de 02/12.</p>
+          <div class="meta">
+            <span class="tag live">no ar</span>
+            <span class="tag">8 telas</span>
+            <span class="tag">dados reais</span>
+          </div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="box">
+    <h2>Na hora de apresentar</h2>
+    <div class="keys">
+      <div class="k"><b>F</b> tela cheia (aperte antes de começar)</div>
+      <div class="k"><b>← →</b> andar entre os 12 slides</div>
+      <div class="k"><b>N</b> abre as notas com o tempo de fala de cada bloco</div>
+      <div class="k"><b>?</b> mostra todos os atalhos</div>
+      <div class="k"><b>celular</b> barra ‹ › no rodapé e botão de notas</div>
+    </div>
+  </div>
+
+  <footer>
+    A apresentação precisa de internet: ela carrega o site de verdade dentro do slide.
+    Se a rede falhar, o slide avisa em vez de mostrar tela quebrada.
+    <br>Onde os arquivos vivem: <code>marcusalemao/propgen</code> → pasta <code>docs/pitch</code>.
+  </footer>
+
+</div>
+</body>
+</html>

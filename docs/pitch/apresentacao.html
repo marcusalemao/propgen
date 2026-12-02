@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234F7CFF'/%3E%3Ctext x='16' y='22' font-family='Helvetica' font-size='16' font-weight='700' fill='%23070A0F' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<title>PropGen · pitch 8 min · Shark Tank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07090D; --ink:#F4F6FA; --ink-2:#AEB6C6; --muted:#6C7484;
+    --accent:#4F7CFF; --accent-2:#8FAEFF; --ia:#6E9BFF; --regra:#C6B895; --humano:#43D6A0;
+    --warn:#FF9F6E; --line:rgba(255,255,255,.10);
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--ink); overflow:hidden;
+    font-family:Inter,system-ui,-apple-system,sans-serif; -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums}
+
+  /* ---------- palco ---------- */
+  #deck{position:fixed; inset:0; display:grid; place-items:center;
+    background:radial-gradient(70% 55% at 62% 18%, #16233F 0%, #0A0E16 46%, #05070A 100%)}
+  #stage{
+    position:relative; width:min(100vw, calc(100vh * 16 / 9)); height:min(100vh, calc(100vw * 9 / 16));
+    overflow:hidden; background:#0B0D11;
+    box-shadow:0 0 0 1px rgba(143,174,255,.16), 0 0 70px rgba(79,124,255,.20), 0 40px 120px rgba(0,0,0,.75);
+  }
+  /* tela de cinema: a luz do topo e o vidro por cima */
+  #stage:before{content:''; position:absolute; inset:0; pointer-events:none; z-index:6;
+    background:linear-gradient(160deg, rgba(255,255,255,.10), transparent 22%, transparent 78%, rgba(255,255,255,.05));
+    mix-blend-mode:screen; opacity:.55}
+  #stage:after{content:''; position:absolute; inset:0; pointer-events:none; z-index:7;
+    box-shadow:inset 0 0 90px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.10);
+    border-radius:2px}
+  /* a tela do site, com a câmera por cima */
+  #camera{position:absolute; top:0; left:0; width:1440px; height:900px; transform-origin:0 0;
+    transition:transform 1.25s cubic-bezier(.16,1,.3,1); will-change:transform}
+  #site{width:1440px; height:900px; border:0; display:block; background:#0B0D11;
+    filter:brightness(1.34) contrast(1.06) saturate(1.12)}
+  #camera.off{opacity:0}
+  #camera{transition:transform 1.25s cubic-bezier(.16,1,.3,1), opacity .45s ease}
+
+  /* anel de foco, em coordenadas do iframe (borda compensada pelo zoom) */
+  #ring{position:absolute; border-radius:16px; pointer-events:none; opacity:0;
+    box-shadow:0 0 0 9999px rgba(5,7,10,.34), 0 0 90px rgba(79,124,255,.75), 0 0 0 1px rgba(143,174,255,.35);
+    border:2px solid rgba(143,174,255,.85); transition:opacity .5s ease, left .9s cubic-bezier(.16,1,.3,1), top .9s cubic-bezier(.16,1,.3,1), width .9s cubic-bezier(.16,1,.3,1), height .9s cubic-bezier(.16,1,.3,1)}
+  #ring.on{opacity:1}
+
+  /* ponteiro */
+  #pointer{position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%;
+    background:#fff; box-shadow:0 0 0 4px rgba(79,124,255,.45), 0 6px 18px rgba(0,0,0,.6);
+    opacity:0; transition:left .7s cubic-bezier(.16,1,.3,1), top .7s cubic-bezier(.16,1,.3,1), opacity .3s}
+  #pointer.on{opacity:1}
+  #pointer:after{content:''; position:absolute; inset:-6px; border-radius:50%; border:2px solid rgba(255,255,255,.8);
+    animation:ripple 1.6s ease-out infinite}
+  @keyframes ripple{0%{transform:scale(.6); opacity:.9} 100%{transform:scale(2.1); opacity:0}}
+
+  /* scrim para o texto respirar por cima do site */
+  .scrim{position:absolute; inset:0; pointer-events:none; z-index:3;
+    background:linear-gradient(90deg, rgba(5,7,10,.90) 0%, rgba(5,7,10,.66) 30%, rgba(5,7,10,.10) 56%, rgba(5,7,10,0) 70%),
+               linear-gradient(0deg, rgba(5,7,10,.80) 0%, rgba(5,7,10,.18) 30%, rgba(5,7,10,0) 52%)}
+  .scrim.cheio{background:radial-gradient(120% 90% at 50% 40%, rgba(7,9,13,.55), rgba(5,7,10,.97))}
+  .scrim.site{background:linear-gradient(0deg, rgba(4,6,9,.97) 0%, rgba(4,6,9,.90) 16%, rgba(4,6,9,.45) 30%, rgba(4,6,9,0) 46%)}
+
+  /* ---------- conteúdo dos slides ---------- */
+  /* luz de palco que acompanha o enquadramento */
+  #luz{position:absolute; z-index:4; pointer-events:none; border-radius:50%;
+    background:radial-gradient(closest-side, rgba(180,205,255,.20), rgba(120,160,255,.07) 55%, transparent 78%);
+    mix-blend-mode:screen; opacity:0; transition:left 1.1s cubic-bezier(.16,1,.3,1), top 1.1s cubic-bezier(.16,1,.3,1),
+      width 1.1s cubic-bezier(.16,1,.3,1), height 1.1s cubic-bezier(.16,1,.3,1), opacity .6s}
+  #luz.on{opacity:1}
+  .slides{position:absolute; inset:0; z-index:8}
+  .slide{position:absolute; inset:0; display:none; padding:5.2% 6%;}
+  .slide.on{display:block; animation:entra .6s cubic-bezier(.16,1,.3,1)}
+  @keyframes entra{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
+  .col{max-width:min(46ch, 47%)}
+  /* slides com o site ao fundo: o texto vira faixa de rodapé, o site fica inteiro */
+  .slide.site{padding:0}
+  .slide.site .col{position:absolute; left:5%; bottom:5.5%; max-width:min(62ch, 60%); padding:0;
+    text-shadow:0 2px 18px rgba(0,0,0,.9)}
+  .slide.site h1{font-size:clamp(18px,2.5vw,37px); line-height:1.08; margin-bottom:.45em}
+  .slide.site .lead{font-size:clamp(11px,1.16vw,16px); line-height:1.45; max-width:56ch;
+    color:#C7CEDC}
+  .slide.site .kicker{margin-bottom:.7em}
+  .col.larga{max-width:min(64ch, 74%)}
+  .kicker{display:inline-flex; align-items:center; gap:8px; font-size:clamp(9px,1.05vw,13px); letter-spacing:.16em;
+    text-transform:uppercase; color:var(--accent-2); font-weight:600; margin-bottom:clamp(8px,1.4vw,18px)}
+  .kicker i{width:6px; height:6px; border-radius:50%; background:var(--accent); box-shadow:0 0 12px var(--accent)}
+  h1{text-shadow:0 2px 24px rgba(0,0,0,.75), 0 1px 3px rgba(0,0,0,.6); font-size:clamp(24px,4.1vw,62px); line-height:1.02; letter-spacing:-.035em; font-weight:700; margin-bottom:clamp(10px,1.6vw,22px)}
+  h1 em{font-style:normal; color:var(--accent-2)}
+  h2{font-size:clamp(20px,3.2vw,46px); line-height:1.06; letter-spacing:-.03em; font-weight:700; margin-bottom:clamp(10px,1.4vw,18px)}
+  .lead{text-shadow:0 1px 16px rgba(0,0,0,.7); font-size:clamp(12px,1.5vw,21px); line-height:1.5; color:var(--ink-2); font-weight:400}
+  .lead b{color:var(--ink); font-weight:600}
+  ul{list-style:none; display:flex; flex-direction:column; gap:clamp(6px,1vw,14px); margin-top:clamp(10px,1.6vw,22px)}
+  li{display:flex; gap:10px; font-size:clamp(11px,1.28vw,17px); color:var(--ink-2); line-height:1.45}
+  li:before{content:''; flex:none; width:6px; height:6px; margin-top:.55em; border-radius:2px; background:var(--accent); opacity:.9}
+  li b{color:var(--ink); font-weight:600}
+
+  /* números grandes */
+  .nums{display:flex; gap:clamp(14px,3vw,54px); flex-wrap:wrap; margin:clamp(12px,2.2vw,32px) 0}
+  .num{min-width:0}
+  .num .v{font-size:clamp(26px,4.6vw,74px); font-weight:700; letter-spacing:-.045em; line-height:1; display:flex; align-items:baseline; gap:.18em}
+  .num .v small{font-size:.34em; font-weight:600; color:var(--ink-2); letter-spacing:0}
+  .num .k{font-size:clamp(9px,1.02vw,13px); color:var(--muted); margin-top:.7em; letter-spacing:.03em; max-width:22ch; line-height:1.35}
+  .num.acc .v{color:var(--accent-2)}
+  .num.warn .v{color:var(--warn)}
+  .num.ok .v{color:var(--humano)}
+
+  .pill{display:inline-flex; align-items:center; gap:7px; font-size:clamp(8px,.95vw,12px); font-weight:600;
+    letter-spacing:.05em; text-transform:uppercase; padding:.4em .7em; border-radius:8px}
+  .pill.ia{background:rgba(110,155,255,.14); color:var(--ia)}
+  .pill.regra{background:rgba(198,184,149,.13); color:var(--regra)}
+  .pill.humano{background:rgba(67,214,160,.13); color:var(--humano)}
+  .pill.prem{background:rgba(255,159,110,.13); color:var(--warn)}
+  .pill i{width:5px;height:5px;border-radius:50%; background:currentColor}
+
+  .foot{position:absolute; left:6%; right:6%; bottom:3.4%; display:flex; align-items:flex-end; justify-content:space-between; gap:20px}
+  .cap{display:flex; align-items:center; gap:10px; margin-left:auto; font-size:clamp(10px,1.12vw,15px); color:var(--ink);
+    background:rgba(12,16,24,.82); border:1px solid var(--line); border-radius:12px; padding:.62em .9em;
+    backdrop-filter:blur(14px); max-width:min(70ch, 62%); opacity:0; transform:translateY(6px); transition:.45s}
+  .cap.on{opacity:1; transform:none}
+  .cap b{color:var(--accent-2); font-weight:600}
+  .cap .tag{flex:none; font-size:.78em; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:600}
+  .brandmark{display:flex; align-items:center; gap:8px; font-size:clamp(9px,1vw,12px); color:var(--muted); letter-spacing:.08em; text-transform:uppercase}
+  .brandmark .dot{width:7px;height:7px;border-radius:2px;background:var(--accent)}
+
+  /* ---------- HUD do apresentador ---------- */
+  #aovivo{position:absolute; top:3.2%; right:4%; z-index:9; display:none; align-items:center; gap:7px;
+    font-size:clamp(8px,.92vw,12px); letter-spacing:.14em; text-transform:uppercase; font-weight:600;
+    color:#C9D8FF; background:rgba(12,16,24,.72); border:1px solid rgba(143,174,255,.28);
+    border-radius:999px; padding:.42em .8em; backdrop-filter:blur(10px)}
+  #aovivo.on{display:inline-flex}
+  #aovivo i{width:6px; height:6px; border-radius:50%; background:#43D6A0; box-shadow:0 0 10px #43D6A0;
+    animation:pulsa 1.8s ease-in-out infinite}
+  @keyframes pulsa{0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.45; transform:scale(.8)}}
+  #hud{position:fixed; left:0; right:0; bottom:0; display:flex; align-items:center; gap:12px;
+    padding:9px 14px; font-size:11.5px; color:var(--muted); background:linear-gradient(0deg, rgba(5,7,10,.9), transparent);
+    opacity:0; transition:.3s; z-index:40}
+  #hud.on{opacity:1}
+  #hud .bar{flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,.1); overflow:hidden}
+  #hud .bar i{display:block; height:100%; width:0; background:var(--accent); transition:width .3s}
+  #hud b{color:var(--ink-2); font-weight:600}
+  #hud .clock{font-family:'IBM Plex Mono',monospace; color:var(--ink); font-size:12px}
+
+  /* notas */
+  #notes{position:fixed; inset:auto 0 0 0; max-height:52vh; overflow:auto; z-index:50;
+    background:rgba(9,12,18,.97); border-top:1px solid var(--line); padding:20px 26px 26px; display:none;
+    backdrop-filter:blur(20px)}
+  #notes.on{display:block}
+  #notes .head{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:10px}
+  #notes .head b{font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent-2)}
+  #notes .t{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted)}
+  #notes p{font-size:15px; line-height:1.65; color:var(--ink-2); max-width:88ch}
+  #notes p + p{margin-top:10px}
+  #notes .map{font-size:11.5px; color:var(--muted); margin-top:14px; font-family:'IBM Plex Mono',monospace; line-height:1.8}
+
+  /* ajuda */
+  #help{position:fixed; inset:0; z-index:60; display:none; place-items:center; background:rgba(5,7,10,.9)}
+  #help.on{display:grid}
+  #help .box{background:#0F1319; border:1px solid var(--line); border-radius:18px; padding:26px 30px; min-width:320px}
+  #help h3{font-size:14px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent-2); margin-bottom:14px}
+  #help dl{display:grid; grid-template-columns:auto 1fr; gap:9px 18px; font-size:13.5px; color:var(--ink-2)}
+  #help dt{font-family:'IBM Plex Mono',monospace; color:var(--ink); background:rgba(255,255,255,.06);
+    border:1px solid var(--line); border-radius:7px; padding:2px 8px; justify-self:start}
+  #help .fechar{margin-top:18px; font-size:12px; color:var(--muted)}
+
+  /* barra do celular */
+  #mobile{position:fixed; left:0; right:0; bottom:0; z-index:45; display:none; align-items:center; justify-content:space-between;
+    gap:10px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:rgba(7,9,13,.94);
+    border-top:1px solid var(--line); backdrop-filter:blur(14px)}
+  #mobile button{background:rgba(255,255,255,.07); color:var(--ink); border:1px solid var(--line); border-radius:11px;
+    padding:11px 16px; font:inherit; font-size:13px; font-weight:600}
+  #mobile .meio{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted)}
+  body.compacto #mobile{display:flex}
+  body.compacto #hud{display:none}
+  body.compacto #notes{max-height:64vh; bottom:64px}
+  body.compacto .slide{padding:7% 6.5%}
+  body.compacto .col,body.compacto .col.larga{max-width:100%}
+  body.compacto .foot{bottom:12%}
+  body.compacto .cap{max-width:100%}
+
+  /* aviso quando o site não carrega */
+  #offline{position:absolute; inset:0; display:none; place-items:center; text-align:center; padding:8%; z-index:5}
+  #offline.on{display:grid}
+  #offline .box{max-width:52ch}
+  #offline b{display:block; font-size:clamp(14px,1.8vw,22px); margin-bottom:10px}
+  #offline p{font-size:clamp(11px,1.2vw,15px); color:var(--ink-2); line-height:1.6}
+</style>
+</head>
+<body>
+<div id="deck">
+  <div id="stage">
+    <div id="camera" class="off">
+      <iframe id="site" src="about:blank" title="PropGen ao vivo" allow="clipboard-write"></iframe>
+      <div id="ring"></div>
+      <div id="pointer"></div>
+    </div>
+
+    <div class="scrim" id="scrim"></div>
+    <div id="luz"></div>
+
+    <div id="offline">
+      <div class="box">
+        <b>O site não carregou</b>
+        <p>Sem internet ou o GitHub Pages está fora. Os slides continuam funcionando: os números da tela estão no material e no banco. <span class="mono">marcusalemao.github.io/propgen</span></p>
+      </div>
+    </div>
+
+    <div class="slides" id="slides"></div>
+    <div id="aovivo"><i></i>ao vivo</div>
+
+    <div class="foot">
+      <div class="cap" id="cap"><span class="tag">enquadrando</span><span id="captxt"></span></div>
+      <div class="brandmark"><span class="dot"></span>PropGen · Grupo 5</div>
+    </div>
+  </div>
+</div>
+
+<div id="hud">
+  <b id="hud-slide">1 / 12</b>
+  <div class="bar"><i id="hud-bar"></i></div>
+  <span class="clock" id="hud-clock">0:00 / 8:00</span>
+  <span>N notas · F tela cheia · → avançar</span>
+</div>
+
+<div id="notes">
+  <div class="head"><b id="notes-title">Notas</b><span class="t" id="notes-time"></span></div>
+  <div id="notes-body"></div>
+  <div class="map" id="notes-map"></div>
+</div>
+
+<div id="help">
+  <div class="box">
+    <h3>Atalhos</h3>
+    <dl>
+      <dt>→ / espaço</dt><dd>próximo slide</dd>
+      <dt>←</dt><dd>voltar</dd>
+      <dt>F</dt><dd>tela cheia</dd>
+      <dt>N</dt><dd>notas do apresentador</dd>
+      <dt>P</dt><dd>pausar / retomar o cronômetro</dd>
+      <dt>R</dt><dd>zerar o cronômetro</dd>
+      <dt>?</dt><dd>esta ajuda</dd>
+    </dl>
+    <p class="fechar">Esc fecha. No celular, arraste para o lado ou use a barra de baixo.</p>
+  </div>
+</div>
+
+<div id="mobile">
+  <button id="m-prev">‹</button>
+  <span class="meio" id="m-pos">1 / 12</span>
+  <button id="m-notes">Notas</button>
+  <button id="m-next">›</button>
+</div>
+
+<script>
+/* ============================================================
+   PropGen · pitch de 8 minutos com o site sendo filmado
+   Cada slide define "shots": a câmera enquadra a região do site
+   que está sendo falada, com movimento suave e legenda.
+   Coordenadas medidas no site real em 1440x900.
+   ============================================================ */
+
+/* Trocar ?site= na URL aponta o deck para outra cópia do site (útil para ensaio local). */
+const BASE = new URLSearchParams(location.search).get('site') || 'https://marcusalemao.github.io/propgen/?tour=off';
+
+/* retângulos reais medidos no site (x, y, w, h) em 1440x900 */
+const R = {
+  telaCheia:    [0, 0, 1440, 900],
+  menu:         [10, 80, 226, 440],
+  selos:        [8, 714, 232, 178],
+  valor:        [285, 283, 628, 72],
+  valorBloco:   [285, 250, 628, 132],
+  rosca:        [940, 280, 466, 172],
+  pctRegra:     [1286, 432, 124, 66],
+  kpi1:         [272, 573, 283, 135],
+  kpi2:         [559, 573, 283, 135],
+  kpi4:         [1133, 573, 283, 135],
+  rec1:         [290, 768, 1108, 96],
+  filaFiltros:  [289, 249, 1110, 90],
+  filaTopo:     [289, 330, 1110, 430],
+  filaLinha:    [290, 358, 1108, 132],
+  filaResumo:   [1178, 298, 236, 46],
+  aprovSel:     [285, 238, 545, 76],
+  aprovResp:    [860, 214, 545, 74],
+  audSel:       [285, 208, 432, 76],
+  audEv:        [312, 272, 1090, 206],
+  custoK1:      [272, 173, 283, 135],
+  custoK3:      [846, 173, 283, 135],
+  custoProj:    [272, 312, 570, 317],
+  custoInfra:   [846, 312, 570, 317],
+  admAbas:      [272, 173, 480, 50],
+  admRegra1:    [290, 486, 1108, 70],
+  admRegras:    [272, 227, 1144, 531],
+};
+
+const SLIDES = [
+  {
+    id: 'gancho', t: '0:00', dur: 30, semSite: true,
+    kicker: 'o problema',
+    h1: 'Toda proposta com desconto sai com um número que <em>ninguém autorizou</em>.',
+    lead: 'A venda acontece no WhatsApp. A autorização acontece três dias depois, num e-mail que ninguém acha. Enquanto isso, a margem já foi.',
+    nums: [
+      { v: '3 dias', k: 'entre pedir desconto e alguém responder', cls: 'warn' },
+      { v: '0', k: 'rastro de quem aprovou o quê', cls: '' },
+    ],
+    notes: [
+      '0:00 — Comece pela dor, sem tela. Fale devagar.',
+      'Toda proposta com desconto sai com um número que ninguém autorizou. A venda acontece no WhatsApp, a autorização acontece três dias depois num e-mail que ninguém acha. E aí a margem já foi.',
+      'Ninguém sabe dizer quem aprovou aquele 18%. Não existe rastro. Isso não é problema de vendedor, é problema de processo.',
+    ],
+  },
+  {
+    id: 'funil', t: '0:30', dur: 35,
+    kicker: 'o funil inteiro, na tela',
+    h1: 'Cento e vinte e uma propostas. <em>R$ 13,79 milhões</em> em jogo.',
+    lead: 'Este é o PropGen rodando com os dados do banco agora, não um mock.',
+    shots: [
+      { tela: 'painel', r: 'telaCheia', at: 0, cap: 'O painel real, lendo o Supabase', click: false },
+      { tela: 'painel', r: 'valor', at: 9000, cap: '<b>R$ 13.793.460</b> em jogo, em 121 propostas' },
+      { tela: 'painel', r: 'valorBloco', at: 21000, cap: 'A curva é feita com as datas das propostas', click: false },
+    ],
+    notes: [
+      '0:30 — Entre no site. Deixe a tela cheia por 9 segundos antes de aproximar.',
+      'Isto é o PropGen rodando com os dados do banco, não é mock. Cento e vinte e uma propostas, treze milhões setecentos e noventa e três mil reais em jogo.',
+      'A curva do cartão é montada com as datas das próprias propostas. Não tem número inventado nesta tela.',
+    ],
+  },
+  {
+    id: 'sinais', t: '1:05', dur: 45,
+    kicker: 'onde o processo trava',
+    h1: 'Sessenta e quatro por cento o sistema resolve sozinho. <em>Vinte propostas</em> travam o resto.',
+    lead: 'O mesmo painel mostra o que a regra já decidiu e o que está parado esperando gente.',
+    shots: [
+      { tela: 'painel', r: 'rosca', at: 0, cap: 'A regra resolveu <b>77 de 121</b> sem humano' },
+      { tela: 'painel', r: 'kpi2', at: 12000, cap: '<b>20 propostas</b> paradas há mais de 48h' },
+      { tela: 'painel', r: 'rec1', at: 25000, cap: 'Desconto, status e tempo parado, linha por linha', click: false },
+    ],
+    notes: [
+      '1:05 — Aproxime na rosca.',
+      'Sessenta e quatro por cento das propostas o sistema resolve sozinho, porque estão dentro da regra. Setenta e sete de cento e vinte e uma nunca precisaram de um humano.',
+      'Desça para os quatro números. Vinte propostas estão paradas há mais de quarenta e oito horas. São dois milhões e cento e vinte mil reais esperando alguém dizer sim.',
+      'Na prática é isto que o produto devolve: o tempo morto do funil.',
+    ],
+  },
+  {
+    id: 'selos', t: '1:50', dur: 35,
+    kicker: 'a ideia central',
+    h1: 'Toda ação carrega o selo de <em>quem agiu</em>.',
+    lead: 'Azul é a IA, que leu e extraiu. Cinza é a regra, que decidiu dentro do banco. Verde é o humano, que assinou. Nunca se confunde.',
+    shots: [
+      { tela: 'painel', r: 'selos', at: 0, cap: 'IA lê · regra decide · humano assina', click: false },
+      { tela: 'painel', r: 'menu', at: 9000, cap: 'Oito telas: operação, entrada, custos e governança', click: false },
+    ],
+    notes: [
+      '1:50 — Este é o coração do produto, e é a legenda do canto.',
+      'Toda ação carrega o selo de quem agiu. Azul é a IA, que leu e extraiu o caso. Cinza é a regra, que decidiu dentro do banco. Verde é o humano, que assinou.',
+      'Isso importa porque a empresa não quer saber se tem IA. Quer saber quem decidiu. Aqui a resposta está sempre na tela.',
+    ],
+  },
+  {
+    id: 'fila', t: '2:25', dur: 40,
+    kicker: 'demonstração',
+    h1: 'A fila inteira, com o tempo parado de cada uma.',
+    lead: 'Quem está esperando, quanto vale e há quantas horas. Sem abrir planilha.',
+    shots: [
+      { tela: 'fila', r: 'filaTopo', at: 0, cap: '<b>121 propostas</b>, com o tempo parado de cada uma', click: false },
+      { tela: 'fila', r: 'filaLinha', at: 11000, cap: 'Cliente, valor, desconto pedido, status e horas paradas' },
+      { tela: 'fila', r: 'filaResumo', at: 24000, cap: 'O total do filtro, somado na hora' },
+    ],
+    notes: [
+      '2:25 — Troque para a fila.',
+      'A fila inteira, com o tempo parado de cada proposta. Quem está esperando, quanto vale e há quantas horas. Sem abrir planilha, sem perguntar no grupo.',
+      'Repare que não existe campo de desconto livre. O desconto pedido entra, a regra diz se passa e quem assina.',
+    ],
+  },
+  {
+    id: 'auditoria', t: '3:05', dur: 40,
+    kicker: 'a prova',
+    h1: 'Cada decisão tem trilha, na ordem, <em>com hash</em>.',
+    lead: 'Alterar uma linha quebra a corrente. É auditoria de verdade, não log de texto.',
+    shots: [
+      { tela: 'auditoria', r: 'audSel', at: 0, cap: 'Escolhe a proposta e a trilha aparece', click: false },
+      { tela: 'auditoria', r: 'audEv', at: 8000, cap: 'Evento por evento, com o <b>hash do anterior</b>' },
+    ],
+    notes: [
+      '3:05 — Vá para auditoria.',
+      'Cada decisão tem trilha, na ordem, com o hash do evento anterior. Se alguém alterar uma linha, a corrente quebra.',
+      'Aqui está o que o banco já registrou: a IA leu o caso, a regra decidiu. O evento humano aparece no momento em que alguém assinar.',
+    ],
+  },
+  {
+    id: 'aprovacao', t: '3:45', dur: 40,
+    kicker: 'onde o humano entra',
+    h1: 'A alçada não é conferida no formulário. É conferida <em>no banco</em>.',
+    lead: 'Gestor tentando aprovar uma exceção recebe 403. Diretor passa. A regra que manda nisso é versionada e tem data de vigência.',
+    shots: [
+      { tela: 'aprovacao', r: 'aprovSel', at: 0, cap: 'Quem assina, que ação, qual justificativa' },
+      { tela: 'aprovacao', r: 'aprovResp', at: 12000, cap: 'O servidor responde com a alçada aplicada', click: false },
+    ],
+    notes: [
+      '3:45 — Vá para aprovação.',
+      'A alçada não é conferida no formulário, é conferida no banco. Gestor tentando aprovar uma exceção recebe 403. Diretor passa. E o evento entra na trilha com hash.',
+      'Isso é o que impede o desconto de virar favor pessoal. A regra está no banco, versionada, com vigência. Ninguém edita a regra por WhatsApp.',
+    ],
+  },
+  {
+    id: 'custos', t: '4:25', dur: 40,
+    kicker: 'o custo, medido',
+    h1: 'Cada extração custa <em>R$ 0,0002</em>.',
+    lead: 'Não é estimativa: sai da tabela de execuções, onde cada chamada ao modelo grava tokens, custo e latência.',
+    shots: [
+      { tela: 'custos', r: 'custoK1', at: 0, cap: 'Custo medido em <b>ai_runs</b>, chamada por chamada' },
+      { tela: 'custos', r: 'custoK3', at: 9000, cap: 'R$ 0,0002 por extração' },
+      { tela: 'custos', r: 'custoProj', at: 17000, cap: 'Projeção para 100, 2.000 e 200 mil propostas' },
+      { tela: 'custos', r: 'custoInfra', at: 28000, cap: 'Infra separa o que é medido do que é premissa', click: false },
+    ],
+    notes: [
+      '4:25 — Vá para custos.',
+      'Cada extração custa dois décimos de milésimo de real. Isso não é estimativa: sai da tabela de execuções, onde cada chamada ao modelo grava tokens, custo e latência.',
+      'Em duzentas mil propostas por mês, a IA custa quarenta e um reais. Menos de um décimo de por cento do que a empresa cobra por proposta.',
+      'O custo nunca é o problema. O problema é a decisão.',
+    ],
+  },
+  {
+    id: 'admin', t: '5:05', dur: 45,
+    kicker: 'governança',
+    h1: 'Quem manda no sistema não é o vendedor. É a <em>regra versionada</em>.',
+    lead: 'Quatro regras com vigência, seis documentos na base, sete guardrails e oito casos de teste que rodam e reprovam o que tem que reprovar.',
+    shots: [
+      { tela: 'admin', r: 'admAbas', at: 0, cap: 'Papéis, conhecimento, IA e chaves, guardrails', click: false },
+      { tela: 'admin', r: 'admRegra1', at: 9000, cap: '<b>4 regras</b> versionadas, com vigência' },
+      { tela: 'admin', r: 'admRegras', at: 21000, cap: 'Quem aprova o quê, e desde quando vale', click: false },
+    ],
+    notes: [
+      '5:05 — Vá para admin.',
+      'Quem manda no sistema não é o vendedor, é a regra versionada. Quatro regras com data de vigência. A do ano passado já está expirada e o sistema sabe disso.',
+      'Aqui está a base de conhecimento: seis documentos, dez trechos, cada um com vigência. Documento vencido não aparece na resposta.',
+      'E aqui embaixo os guardrails: sete regras duras e oito casos de teste. O eval roda e reprova o que tem que reprovar. Ontem eu sabotei um caso de propósito e ele reprovou o caso certo.',
+    ],
+  },
+  {
+    id: 'negocio', t: '5:50', dur: 45, semSite: true,
+    kicker: 'o negócio',
+    h1: 'Vinte e um reais por proposta. <em>Quatrocentos</em> de margem numa proposta errada.',
+    lead: 'O concorrente vende o documento. A gente vende a decisão que autoriza o documento.',
+    nums: [
+      { v: 'R$ 21', k: 'por proposta, contra R$ 400 de margem queimada em 1% de desconto indevido', cls: 'acc' },
+      { v: 'R$ 500', k: 'mil por ano: o preço que eu quero por esta ferramenta', cls: '' },
+    ],
+    bullets: [
+      { t: '<b>PandaDoc, Proposify, Salesforce CPQ</b> cobram por assento e entregam o PDF bonito. Nenhum deles sabe se aquele desconto podia.' },
+      { t: 'A conta é de margem, não de assento: uma única proposta errada paga dezoito meses de PropGen.' },
+      { t: '<span class="pill prem"><i></i>premissa</span> Os R$ 400 e o 1,5% de vazamento são hipótese declarada. O custo de R$ 0,0002 é medido.' },
+    ],
+    notes: [
+      '5:50 — Slide sem tela. Aqui é conversa de dinheiro.',
+      'Vinte e um reais por proposta. O concorrente vende o documento bonito; a gente vende a decisão que autoriza o documento. Nenhum deles sabe se aquele desconto podia.',
+      'Uma única proposta com um ponto de desconto indevido queima quatrocentos reais de margem. O PropGen custa vinte e um. Uma proposta errada paga dezoito meses.',
+      'Sendo honesto: os quatrocentos reais e o um vírgula cinco por cento são premissa declarada, não medição. O custo de dois décimos de milésimo é medido, esse eu mostro na tela.',
+    ],
+  },
+  {
+    id: 'riscos', t: '6:35', dur: 45, semSite: true,
+    kicker: 'o que ainda não está pronto',
+    h1: 'O que eu <em>não</em> vou fingir que está pronto.',
+    lead: 'Três coisas que qualquer um aqui vai perguntar, e a resposta honesta de cada uma.',
+    bullets: [
+      { t: '<b>Nenhuma decisão humana gravada ainda.</b> A tabela de aprovações está vazia. As 77 aprovadas nasceram aprovadas pela regra. O caminho do humano está implementado e testado, mas a trilha ainda não tem evento humano.' },
+      { t: '<b>A busca hoje é lexical.</b> Os dez trechos estão no banco, mas nenhum tem vetor gravado. Funciona e acerta o trecho certo, mas ainda não é busca híbrida de verdade.' },
+      { t: '<b>A API pública não está no ar.</b> Falta o token da Cloudflare. O site que vocês viram abre com os dados reais do banco; criar e aprovar proposta precisa da API publicada.' },
+    ],
+    notes: [
+      '6:35 — Slide sem tela. Tom firme, sem pedir desculpa.',
+      'Três coisas que qualquer um aqui vai perguntar, e eu prefiro falar antes de vocês perguntarem.',
+      'Primeira: nenhuma decisão humana foi gravada ainda. A tabela de aprovações está vazia, as setenta e sete aprovadas nasceram aprovadas pela regra. O caminho do humano está implementado e testado, mas a trilha ainda não tem evento humano.',
+      'Segunda: a busca hoje é lexical. Os dez trechos estão no banco, mas sem vetor gravado. Funciona e acerta o trecho certo, só não é busca híbrida ainda.',
+      'Terceira: a API pública não está no ar, falta o token da Cloudflare. O site que vocês viram abre com os dados reais; criar e aprovar precisa da API.',
+    ],
+  },
+  {
+    id: 'fecho', t: '7:20', dur: 40, semSite: true,
+    kicker: 'o pedido',
+    h1: 'Vender na hora, com <em>rastro</em>.',
+    lead: 'A empresa fecha mais rápido porque a resposta certa chega em segundos, e protege margem porque o desconto passa por uma regra que alguém assinou.',
+    nums: [
+      { v: '64%', k: 'decidido sem humano, medido no banco', cls: 'ok' },
+      { v: 'R$ 2,1 mi', k: 'parados há mais de 48h, hoje', cls: 'warn' },
+      { v: 'R$ 500 mil', k: 'por ano é o que eu quero por isso', cls: 'acc' },
+    ],
+    notes: [
+      '7:20 — Feche olhando para a plateia, não para a tela.',
+      'Vender na hora, com rastro. A empresa fecha mais rápido porque a resposta certa chega em segundos, e protege margem porque o desconto passa por uma regra que alguém assinou.',
+      'Sessenta e quatro por cento o sistema resolve sozinho, e ainda tem dois milhões parados esperando alguém dizer sim.',
+      'Eu quero quinhentos mil por ano por esta ferramenta. Obrigado.',
+    ],
+  },
+];
+
+const TOTAL = 480; /* 8:00 em segundos */
+const W = () => document.getElementById('stage').clientWidth;
+const H = () => document.getElementById('stage').clientHeight;
+
+let idx = 0, relogio = 0, rodando = true, shotsTimers = [], telaAtual = null, siteOk = false;
+const site = document.getElementById('site');
+const camera = document.getElementById('camera');
+const ring = document.getElementById('ring');
+const pointer = document.getElementById('pointer');
+const cap = document.getElementById('cap');
+const captxt = document.getElementById('captxt');
+
+/* ---------- monta os slides ---------- */
+function montaSlides() {
+  const box = document.getElementById('slides');
+  box.innerHTML = SLIDES.map((s, i) => `
+    <section class="slide ${s.shots ? 'site' : ''}" data-i="${i}">
+      <div class="col ${s.bullets ? 'larga' : ''}">
+        <div class="kicker"><i></i>${s.kicker}</div>
+        ${s.h1 ? `<h1>${s.h1}</h1>` : ''}
+        ${s.h2 ? `<h2>${s.h2}</h2>` : ''}
+        ${s.lead ? `<p class="lead">${s.lead}</p>` : ''}
+        ${s.nums ? `<div class="nums">${s.nums.map(n => `
+          <div class="num ${n.cls || ''}"><div class="v">${n.v}</div><div class="k">${n.k}</div></div>`).join('')}</div>` : ''}
+        ${s.bullets ? `<ul>${s.bullets.map(b => `<li><span>${b.t}</span></li>`).join('')}</ul>` : ''}
+      </div>
+    </section>`).join('');
+}
+
+/* ---------- câmera ---------- */
+function enquadra(tela, chave, fit = 0.86) {
+  /* fit é a fração do palco que o bloco enquadrado pode ocupar */
+  const r = R[chave] || R.telaCheia;
+  const [x, y, w, h] = r;
+  const sw = W(), sh = H();
+  const alvoW = sw * fit, alvoH = sh * fit;
+  let s = Math.min(alvoW / w, alvoH / h);
+  s = Math.min(s, 2.4);
+  const cheia = w >= 1400;
+  if (cheia) s = Math.min(sw / 1440, sh / 900);           /* tela cheia: preenche exato */
+
+  /* O texto virou faixa de rodapé: o bloco enquadrado sobe para a parte de cima,
+     centralizado na horizontal, sem sair do palco. */
+  let cx = 0.5, cy = cheia ? 0.5 : 0.40;
+  if (!cheia) {
+    const meio = (s * w) / 2, margem = 14;
+    const menor = meio / sw, maior = (sw - margem - meio) / sw;
+    cx = Math.min(Math.max(cx, menor), Math.max(menor, maior));
+    const meioV = (s * h) / 2;
+    const menorV = meioV / sh, maiorV = (sh - margem - meioV) / sh;
+    cy = Math.min(Math.max(cy, menorV), Math.max(menorV, maiorV));
+  }
+  const tx = cx * sw - s * (x + w / 2);
+  const ty = cy * sh - s * (y + h / 2);
+  camera.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(4)})`;
+  camera.dataset.s = s;
+  /* anel e ponteiro em coordenadas do iframe, compensando a escala */
+  ring.style.left = (x - 8) + 'px';
+  ring.style.top = (y - 8) + 'px';
+  ring.style.width = (w + 16) + 'px';
+  ring.style.height = (h + 16) + 'px';
+  ring.style.borderWidth = (2 / s).toFixed(2) + 'px';
+  ring.style.borderRadius = (16 / s).toFixed(1) + 'px';
+  ring.classList.add('on');
+  /* luz acompanha o bloco enquadrado, em coordenadas do palco */
+  const luz = document.getElementById('luz');
+  const lc = { x: tx + s * (x + w / 2), y: ty + s * (y + h / 2) };
+  luz.style.width = Math.max(s * w * 1.5, sw * 0.45) + 'px';
+  luz.style.height = Math.max(s * h * 1.9, sh * 0.55) + 'px';
+  luz.style.left = (lc.x - parseFloat(luz.style.width) / 2) + 'px';
+  luz.style.top = (lc.y - parseFloat(luz.style.height) / 2) + 'px';
+  luz.classList.add('on');
+  pointer.style.left = (x + w / 2) + 'px';
+  pointer.style.top = (y + h / 2) + 'px';
+  pointer.style.transform = `scale(${1 / s})`;
+  return s;
+}
+function trocaTela(tela) {
+  if (telaAtual === tela) return;
+  telaAtual = tela;
+  if (siteOk) site.src = BASE + '#' + tela;
+}
+
+/* ---------- dispara os enquadramentos de um slide ---------- */
+function rodaShots(slide) {
+  shotsTimers.forEach(clearTimeout); shotsTimers = [];
+  cap.classList.remove('on'); ring.classList.remove('on'); pointer.classList.remove('on');
+  if (!slide.shots) { camera.classList.add('off'); return; }
+  camera.classList.remove('off');
+  slide.shots.forEach((sh) => {
+    const t = setTimeout(() => {
+      trocaTela(sh.tela);
+      setTimeout(() => {
+        window.__ultimoShot = sh;
+        enquadra(sh.tela, sh.r);
+        captxt.innerHTML = sh.cap || '';
+        cap.classList.add('on');
+        if (sh.click) { pointer.classList.add('on'); } else { pointer.classList.remove('on'); }
+      }, sh.tela !== telaAtual ? 260 : 0);
+    }, sh.at);
+    shotsTimers.push(t);
+  });
+}
+
+/* ---------- navegação ---------- */
+function vai(i, forcar) {
+  if (i < 0 || i >= SLIDES.length) return;
+  if (i === idx && !forcar) return;
+  idx = i;
+  const s = SLIDES[idx];
+  document.querySelectorAll('.slide').forEach((el) => el.classList.toggle('on', Number(el.dataset.i) === idx));
+  document.getElementById('scrim').className = 'scrim' + (s.semSite ? ' cheio' : ' site');
+  document.getElementById('aovivo').classList.toggle('on', !s.semSite);
+  if (s.semSite) { camera.classList.add('off'); ring.classList.remove('on'); pointer.classList.remove('on'); cap.classList.remove('on'); document.getElementById('luz').classList.remove('on'); }
+  rodaShots(s);
+  document.getElementById('hud-slide').textContent = `${idx + 1} / ${SLIDES.length}`;
+  document.getElementById('m-pos').textContent = `${idx + 1} / ${SLIDES.length}`;
+  pintaNotas();
+  atualizaHud();
+  history.replaceState(null, '', '#' + s.id);
+}
+const prox = () => vai(idx + 1);
+const ant = () => vai(idx - 1);
+
+/* ---------- notas ---------- */
+function pintaNotas() {
+  const s = SLIDES[idx];
+  document.getElementById('notes-title').textContent = `${s.kicker} · ${s.t}`;
+  document.getElementById('notes-time').textContent = `${s.dur}s neste bloco`;
+  document.getElementById('notes-body').innerHTML = s.notes.map((p) => `<p>${p}</p>`).join('');
+  document.getElementById('notes-map').textContent = SLIDES.map(x => `${x.t} ${x.id}`).join('  ·  ') + '  ·  8:00 fim';
+}
+const alternaNotas = () => document.getElementById('notes').classList.toggle('on');
+
+/* ---------- cronômetro ---------- */
+function atualizaHud() {
+  const m = Math.floor(relogio / 60), s = Math.floor(relogio % 60);
+  document.getElementById('hud-clock').textContent = `${m}:${String(s).padStart(2, '0')} / 8:00`;
+  document.getElementById('hud-bar').style.width = Math.min(100, (relogio / TOTAL) * 100) + '%';
+  document.getElementById('hud-clock').style.color = relogio > TOTAL ? 'var(--warn)' : 'var(--ink)';
+}
+setInterval(() => { if (rodando) { relogio += 1; atualizaHud(); } }, 1000);
+
+/* ---------- teclado ---------- */
+addEventListener('keydown', (e) => {
+  const k = e.key;
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); prox(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); ant(); }
+  else if (k === 'n' || k === 'N') { alternaNotas(); }
+  else if (k === 'f' || k === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+  else if (k === 'p' || k === 'P') { rodando = !rodando; }
+  else if (k === 'r' || k === 'R') { relogio = 0; atualizaHud(); }
+  else if (k === '?') { document.getElementById('help').classList.toggle('on'); }
+  else if (k === 'Escape') { document.getElementById('help').classList.remove('on'); document.getElementById('notes').classList.remove('on'); }
+  document.getElementById('hud').classList.add('on');
+});
+addEventListener('mousemove', () => {
+  document.getElementById('hud').classList.add('on');
+  clearTimeout(window.__hudT); window.__hudT = setTimeout(() => document.getElementById('hud').classList.remove('on'), 2600);
+});
+document.getElementById('help').onclick = () => document.getElementById('help').classList.remove('on');
+document.getElementById('notes').onclick = (e) => { if (e.target.id === 'notes') alternaNotas(); };
+document.getElementById('m-prev').onclick = ant;
+document.getElementById('m-next').onclick = prox;
+document.getElementById('m-notes').onclick = alternaNotas;
+
+/* swipe no celular */
+let x0 = null;
+addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', (e) => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0;
+  if (Math.abs(dx) > 55) (dx < 0 ? prox : ant)();
+  x0 = null;
+}, { passive: true });
+
+/* ---------- layout ---------- */
+function reflow() {
+  document.body.classList.toggle('compacto', innerWidth < 780 || innerHeight < 480);
+  /* em pé, 16:9 deixaria o texto ilegível: o palco passa a ocupar a tela */
+  const retrato = innerHeight > innerWidth * 1.15;
+  const st = document.getElementById('stage');
+  st.style.width = retrato ? '100vw' : 'min(100vw, calc(100vh * 16 / 9))';
+  st.style.height = retrato ? '100vh' : 'min(100vh, calc(100vw * 9 / 16))';
+  const s = SLIDES[idx];
+  if (s.shots) {
+    const atual = s.shots[Math.max(0, s.shots.filter(x => true).length - 1)];
+    /* reenquadra o último shot aplicado para não desalinhar ao girar a tela */
+    const ultimo = window.__ultimoShot || s.shots[0];
+    enquadra(ultimo.tela, ultimo.r);
+  }
+}
+addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(reflow, 160); });
+
+/* ---------- carrega o site ---------- */
+site.addEventListener('load', () => {
+  siteOk = true;
+  document.getElementById('offline').classList.remove('on');
+  if (telaAtual) site.src = BASE + '#' + telaAtual;
+});
+setTimeout(() => {
+  if (!siteOk) document.getElementById('offline').classList.add('on');
+}, 7000);
+
+/* ---------- inicia ---------- */
+montaSlides();
+pintaNotas();
+const inicial = location.hash.replace('#', '');
+const i0 = SLIDES.findIndex(s => s.id === inicial);
+vai(i0 >= 0 ? i0 : 0, true);
+site.src = BASE + '#painel';
+setTimeout(() => document.getElementById('hud').classList.add('on'), 800);
+setTimeout(() => document.getElementById('hud').classList.remove('on'), 4200);
+</script>
+</body>
+</html>
