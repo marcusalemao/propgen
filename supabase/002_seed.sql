@@ -60,7 +60,7 @@ on conflict (id) do nothing;
 -- ============ clientes ============
 insert into clientes (id, tenant_id, nome, vidas, categoria) values
  ('c0000000-0000-0000-0000-000000000001','11111111-1111-1111-1111-111111111111','Construtora Vale Norte',1200,'vip'),
- ('c0000000-0000-0000-0000-000000000002','11111111-1111-1111-1111-111111111111','Metalúrgica Boa Vista',80,'ativo'),
+ ('c0000000-0000-0000-0000-000000000002','11111111-1111-1111-1111-111111111111','Vida Plena Saúde',80,'ativo'),
  ('c0000000-0000-0000-0000-000000000003','11111111-1111-1111-1111-111111111111','Transportes Andrade',450,'ativo'),
  ('c0000000-0000-0000-0000-000000000004','11111111-1111-1111-1111-111111111111','Prefeitura de Sorocaba',2000,'lead')
 on conflict (id) do nothing;
