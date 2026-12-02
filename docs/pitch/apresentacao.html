@@ -217,12 +217,16 @@
   #apres .topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
     font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-2)}
   #apres .rel{color:var(--ink);font-size:14px;letter-spacing:0}
-  #apres h2{font-size:25px;line-height:1.22;margin:0;font-weight:600}
+  #apres .noar .lbl{margin-bottom:4px}
+  #apres h2{font-size:17px;line-height:1.3;margin:0;font-weight:600;color:var(--ink-2);opacity:.75}
   #apres .bloco{background:#0F1319;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
   #apres .bloco.script{flex:1;overflow:auto;scroll-behavior:smooth}
   #apres .agora{background:#0E1620;border:1px solid var(--accent-2);border-radius:14px;padding:12px 16px 14px}
   #apres .agora #ap-agora{font-size:19px;line-height:1.45;font-weight:700;color:#fff;min-height:1.45em}
-  #apres .direcao{font-size:12.5px;font-style:italic;color:var(--muted);margin-bottom:10px;line-height:1.5}
+  #apres .direcao{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5;
+    border-left:2px solid var(--line);padding-left:9px}
+  #apres .direcao b{display:block;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:#C08B2E;font-weight:600;margin-bottom:3px}
   #apres .linha{padding:7px 10px;border-radius:9px;font-size:14.5px;line-height:1.55;
     color:var(--ink-2);opacity:.4;transition:opacity .18s,background .18s}
   #apres .linha.feita{opacity:.18}
@@ -284,9 +288,9 @@
 
 <div id="apres">
   <div class="topo"><span id="ap-kicker"></span><span class="rel" id="ap-relogio">0:00 / 8:00</span></div>
-  <h2 id="ap-titulo"></h2>
+  <div class="noar"><div class="lbl">no projetor agora</div><h2 id="ap-titulo"></h2></div>
   <div class="agora"><div class="lbl">agora</div><div id="ap-agora"></div></div>
-  <div class="bloco script"><div class="lbl">roteiro do bloco</div><div id="ap-script"></div></div>
+  <div class="bloco script"><div class="lbl">o que você fala</div><div id="ap-direcao"></div><div id="ap-script"></div></div>
   <div class="bloco"><div class="lbl">a seguir</div><div class="prox" id="ap-prox"></div></div>
   <div class="controles">
     <button id="ap-ant">‹</button>
@@ -398,7 +402,7 @@ const SLIDES = [
       { tela: 'painel', r: 'valorBloco', at: 21000, cap: 'A curva é feita com as datas das propostas', click: false },
     ],
     notes: [
-      "0:30 — Entre no site. Deixe a tela cheia por 9 segundos antes de aproximar.",
+      "0:30 — O site abre sozinho no slide, sem você tocar em nada. A câmera mostra o painel inteiro e fecha no valor em jogo.",
       "Este é o PropGen rodando. E aqui eu preciso ser direto: este banco é de demonstração. As 121 propostas são fictícias, criadas para o sistema ter o que processar.",
       "O que não é fictício é o motor: a regra que decide, a IA que lê e a trilha que registra rodam de verdade sobre esses registros. São R$ 13,79 milhões em valor proposto. A curva do cartão é montada com as datas das próprias propostas.",
     ],
@@ -414,7 +418,7 @@ const SLIDES = [
       { tela: 'painel', r: 'rec1', at: 25000, cap: 'Desconto, status e tempo parado, linha por linha', click: false },
     ],
     notes: [
-      "1:05 — Aproxime na rosca. Depois desça para os quatro números.",
+      "1:05 — A câmera fecha na rosca e depois desce para os quatro números. Só fale.",
       "64% das propostas o sistema resolve sozinho, porque estão dentro da regra. Setenta e sete de cento e vinte e uma nunca precisaram de um humano. Vinte propostas estão paradas há mais de 48 horas. São R$ 2,12 milhões esperando alguém dizer sim.",
       "Olha o que isso significa: não falta vendedor, falta resposta. Na prática, é isso que o produto devolve: o tempo morto do funil. E tempo morto é margem que não volta.",
     ],
@@ -429,7 +433,7 @@ const SLIDES = [
       { tela: 'painel', r: 'menu', at: 9000, cap: 'Oito telas: operação, entrada, custos e governança', click: false },
     ],
     notes: [
-      "1:50 — Aproxime na legenda de origem, no canto da tela.",
+      "1:50 — A câmera fecha na legenda de origem, no canto da tela. Não precisa apontar.",
       "Este é o coração do produto. Toda ação carrega o selo de quem agiu. Azul é a IA, que leu e extraiu o caso. Cinza é a regra, que decidiu dentro do banco. Verde é o humano, que assinou.",
       "Isso importa porque a empresa não quer saber se tem IA. Quer saber quem decidiu. Aqui a resposta está sempre na tela, proposta por proposta, sem ninguém precisar reconstruir história depois.",
     ],
@@ -445,7 +449,7 @@ const SLIDES = [
       { tela: 'fila', r: 'filaResumo', at: 24000, cap: 'O total do filtro, somado na hora' },
     ],
     notes: [
-      "2:25 — Troque para a fila.",
+      "2:25 — A câmera troca sozinha para a fila de propostas.",
       "A fila inteira, com o tempo parado de cada proposta. Quem está esperando, quanto vale e há quantas horas. Sem abrir planilha, sem perguntar no grupo, sem cobrar no privado.",
       "Repare que não existe campo de desconto livre. O desconto pedido entra, a regra diz se passa e quem assina. E quando o sistema barra, ele não barra calado: diz qual é o teto e para quem escala. O vendedor não negocia com a regra. Ele negocia com o cliente, que é o trabalho dele.",
     ],
@@ -460,7 +464,7 @@ const SLIDES = [
       { tela: 'auditoria', r: 'audEv', at: 8000, cap: 'Evento por evento, com o <b>hash do anterior</b>' },
     ],
     notes: [
-      "3:05 — Vá para auditoria.",
+      "3:05 — A câmera troca sozinha para a auditoria.",
       "Cada decisão tem trilha, na ordem, com o hash do evento anterior. Se alguém alterar uma linha, a corrente quebra. Aqui está o que o banco já registrou: a IA leu o caso, a regra decidiu. O evento humano aparece no momento em que alguém assinar.",
       "E eu vou ser honesto: hoje essa trilha tem nove eventos de IA e um de regra, e nenhum de humano. O caminho existe, mas ainda não foi percorrido.",
     ],
@@ -475,7 +479,7 @@ const SLIDES = [
       { tela: 'aprovacao', r: 'aprovResp', at: 12000, cap: 'O servidor responde com a alçada aplicada', click: false },
     ],
     notes: [
-      "3:45 — Vá para aprovação.",
+      "3:45 — A câmera troca sozinha para a aprovação.",
       "A alçada não é conferida no formulário, é conferida no banco. Gestor tentando aprovar uma exceção recebe 403. Diretor passa. E o evento entra na trilha com hash. Isso é o que impede o desconto de virar favor pessoal.",
       "A regra está no banco, versionada, com data de vigência. Ninguém edita a regra por WhatsApp, ninguém combina desconto no telefone. A política da empresa deixa de ser um documento e passa a ser o sistema.",
     ],
@@ -492,7 +496,7 @@ const SLIDES = [
       { tela: 'custos', r: 'custoInfra', at: 28000, cap: 'Infra separa o que é medido do que é premissa', click: false },
     ],
     notes: [
-      "4:25 — Vá para custos.",
+      "4:25 — A câmera troca sozinha para os custos.",
       "Cada extração custa R$ 0,0002. Isso não é estimativa: sai da tabela de execuções, onde cada chamada ao modelo grava tokens, custo e latência.",
       "Em duzentas mil propostas por mês, a IA custa quarenta e um reais. Menos de um décimo de por cento do que a empresa cobra por proposta. O custo nunca foi o problema. O problema é a decisão, e é isso que a gente cobra.",
     ],
@@ -508,7 +512,7 @@ const SLIDES = [
       { tela: 'admin', r: 'admRegras', at: 21000, cap: 'Quem aprova o quê, e desde quando vale', click: false },
     ],
     notes: [
-      "5:05 — Vá para admin. Percorra as quatro abas.",
+      "5:05 — A câmera troca sozinha para o admin e percorre as quatro abas.",
       "Quem manda no sistema não é o vendedor, é a regra versionada. Quatro regras, com família, teto, alçada e data de vigência. A do ano passado já está expirada, e o sistema sabe disso.",
       "Aqui está a base de conhecimento: seis documentos, dez trechos, cada um com vigência. Documento vencido não aparece na resposta. E aqui embaixo os guardrails: sete regras duras e oito casos de teste.",
       "O eval roda e reprova o que tem que reprovar. Ontem eu sabotei um caso de propósito, e ele reprovou o caso certo. É assim que a gente sabe que o sistema não está só concordando com a gente.",
@@ -925,12 +929,12 @@ let apIdx = -1, apFala = -1, apLinhas = [], apInicio = 0;
 
 function roteiroBloco(s) {
   const linhas = [];
+  const notas = (s.notes || []).slice();
   let direcao = '';
+  if (notas.length && /^\d+:\d\d\s*—/.test(notas[0])) direcao = notas.shift().replace(/^\d+:\d\d\s*—\s*/, '');
   if (s.falas && s.falas.length) {
     s.falas.forEach((f) => linhas.push({ t0: f.at / 1000, txt: f.txt }));
   } else {
-    const notas = (s.notes || []).slice();
-    if (notas.length && /^\d+:\d\d\s*—/.test(notas[0])) direcao = notas.shift().replace(/^\d+:\d\d\s*—\s*/, '');
     const frases = [];
     notas.forEach((p) => p.split(/(?<=[.!?])\s+/).forEach((f) => { if (f.trim()) frases.push(f.trim()); }));
     const palavras = frases.map((f) => f.split(/\s+/).length);
@@ -949,8 +953,9 @@ function renderApresentador() {
   const limpo = document.createElement('div');
   limpo.innerHTML = s.h1 || '';
   document.getElementById('ap-titulo').textContent = limpo.textContent;
+  document.getElementById('ap-direcao').innerHTML =
+    r.direcao ? `<div class="direcao"><b>direção de cena · não é fala</b>${r.direcao}</div>` : '';
   document.getElementById('ap-script').innerHTML =
-    (r.direcao ? `<div class="direcao">${r.direcao}</div>` : '') +
     apLinhas.map((l, i) => `<div class="linha" data-i="${i}">${l.txt}</div>`).join('');
   const nx = SLIDES[idx + 1];
   document.getElementById('ap-prox').textContent = nx ? `${nx.t} · ${nx.kicker} · ${nx.dur}s neste bloco` : 'fim da apresentação';
