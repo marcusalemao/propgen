@@ -438,33 +438,9 @@ const R = {
 const QR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41"><path stroke="#0b0d11" d="M4 4.5h7m3 0h1m4 0h1m2 0h1m2 0h1m4 0h7m-33 1h1m5 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m4 0h1m3 0h4m1 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h3m3 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h3m1 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m3 0h2m1 0h3m4 0h4m2 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m3 0h1m1 0h3m2 0h2m1 0h2m-23 1h1m1 0h4m1 0h2m1 0h5m1 0h1m1 0h1m5 0h2m1 0h2m1 0h1m-32 1h1m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m1 0h6m4 0h4m-31 1h2m3 0h1m1 0h1m1 0h1m2 0h2m1 0h3m3 0h2m1 0h1m2 0h5m-33 1h1m2 0h1m5 0h2m1 0h1m3 0h2m1 0h2m1 0h1m1 0h4m2 0h1m-29 1h2m2 0h1m1 0h2m2 0h3m2 0h2m1 0h1m1 0h3m1 0h2m3 0h1m-32 1h6m1 0h1m2 0h1m1 0h1m1 0h4m1 0h1m3 0h1m5 0h2m-30 1h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m4 0h2m1 0h1m1 0h1m2 0h2m-30 1h2m2 0h1m3 0h1m3 0h7m4 0h2m1 0h1m1 0h2m1 0h1m-33 1h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m3 0h4m1 0h8m-30 1h2m2 0h1m2 0h2m1 0h1m1 0h5m1 0h5m3 0h1m1 0h1m1 0h1m1 0h1m-33 1h4m1 0h2m2 0h1m1 0h1m2 0h2m2 0h2m3 0h5m1 0h2m1 0h1m-31 1h1m1 0h1m2 0h1m2 0h3m2 0h6m1 0h5m1 0h5m-33 1h2m4 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h5m4 0h1m1 0h1m-30 1h3m4 0h4m2 0h2m1 0h1m3 0h4m1 0h1m1 0h2m1 0h1m-31 1h1m4 0h3m3 0h1m9 0h3m1 0h1m3 0h1m1 0h2m-33 1h1m2 0h2m2 0h2m7 0h1m5 0h1m2 0h1m3 0h4m-33 1h2m1 0h2m1 0h2m2 0h1m2 0h1m1 0h2m1 0h3m3 0h6m2 0h1m-25 1h2m1 0h7m5 0h2m3 0h1m1 0h1m-31 1h7m3 0h1m3 0h2m2 0h7m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h2m1 0h1m2 0h1m1 0h3m3 0h3m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h3m1 0h6m-29 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m4 0h1m-33 1h1m1 0h3m1 0h1m3 0h3m4 0h1m2 0h2m1 0h3m1 0h3m1 0h2m-33 1h1m5 0h1m1 0h2m1 0h2m9 0h1m2 0h8m-33 1h7m2 0h1m1 0h2m3 0h2m5 0h6"/></svg>`;
 const SLIDES = [
   {
-    id: 'gancho', t: '0:00', dur: 30, semSite: true,
-    kicker: 'o problema',
-    h1: 'Toda proposta com desconto sai com um número que <em>ninguém autorizou</em>.',
-    lead: 'A venda acontece no WhatsApp. A autorização acontece três dias depois, num e-mail que ninguém acha. Enquanto isso, a margem já foi.',
-    nums: [
-      { v: '3 dias', k: 'entre pedir desconto e alguém responder', cls: 'warn' },
-      { v: '0', k: 'rastro de quem aprovou o quê', cls: '' },
-    ],
-    falas: [
-      { at: 300,   txt: 'Toda proposta com desconto sai com um número que ninguém autorizou.' },
-      { at: 6500,  txt: 'A venda acontece no WhatsApp. A autorização, três dias depois, num e-mail que ninguém acha.' },
-      { at: 13000, txt: 'Ninguém sabe dizer quem aprovou aquele 18%. Não existe rastro.' },
-      { at: 20000, txt: 'Não é problema de vendedor. É problema de processo.' },
-    ],
-    revela: [ { at: 6500, k: 'n0' }, { at: 13000, k: 'n1' } ],
-    resumoAt: 24000,
-    resumo: 'A margem não se perde no desconto. Se perde no intervalo entre o pedido e a resposta.',
-    notes: [
-      "0:00 — Sem tela. Fale devagar, olhando para a plateia.",
-      "Toda proposta com desconto sai com um número que ninguém autorizou. A venda acontece no WhatsApp. A autorização acontece três dias depois, num e-mail que ninguém acha. E aí a margem já foi.",
-      "Ninguém sabe dizer quem aprovou aquele 18%. Não existe rastro. E isso não é problema de vendedor, é problema de processo. Enquanto a decisão não tem dono, a margem não tem defesa.",
-    ],
-  },
-  {
-    id: 'oque', t: '0:30', dur: 40, semSite: true,
-    kicker: 'o que é isso, em uma frase',
-    h1: 'Um pedido de desconto chega. <em>Alguém tem que dizer sim.</em>',
+    id: 'oque', t: '0:00', dur: 40, semSite: true,
+    kicker: 'o que é o propgen',
+    h1: 'O PropGen é o gestor que decide <em>quem pode aprovar</em> esse desconto.',
     lead: 'O PropGen decide esse pedido com a regra da empresa e registra quem autorizou.',
     numsCompacto: true,
     nums: [
@@ -482,10 +458,33 @@ const SLIDES = [
     ],
     revela: [ { at: 10500, k: 'n0' }, { at: 14000, k: 'n1' }, { at: 18000, k: 'n2' } ],
     notes: [
-      "0:30 — Sem tela. Este slide explica o assunto para quem não conhece o produto.",
-      "Um vendedor pede desconto. Alguém na empresa tem que dizer sim, e hoje esse sim morre no WhatsApp.",
-      "O PropGen decide esse pedido: a IA lê o caso, a regra diz se passa e dentro de qual teto, e o humano só assina o que passa do teto.",
-      "A gente construiu isso funcionando, com banco real e trilha. O concorrente vende o documento; a gente vende a decisão. E vale porque a empresa vende na hora, sem a margem vazar no caminho.",
+      "0:00 — Sem tela. Primeira frase do pitch: diga o nome do produto e o que ele é.",
+      "A gente construiu o PropGen: um gestor comercial de propostas e descontos.",
+      "O vendedor manda o caso como quiser. A IA lê e extrai família, desconto, valor e prazo. O RAG busca a regra vigente dentro dos documentos da empresa, não a do ano passado. A regra, no banco, decide se passa e quem assina.",
+      "A regra é versionada, com fonte e data. O concorrente vende o documento. A gente vende a decisão que autoriza o documento.",
+    ],
+  },{
+    id: 'gancho', t: '0:40', dur: 30, semSite: true,
+    kicker: 'o problema',
+    h1: 'Toda proposta com desconto sai com um número que <em>ninguém autorizou</em>.',
+    lead: 'A venda acontece no WhatsApp. A autorização acontece três dias depois, num e-mail que ninguém acha. Enquanto isso, a margem já foi.',
+    nums: [
+      { v: '3 dias', k: 'entre pedir desconto e alguém responder', cls: 'warn' },
+      { v: '0', k: 'rastro de quem aprovou o quê', cls: '' },
+    ],
+    falas: [
+      { at: 300,   txt: 'Toda proposta com desconto sai com um número que ninguém autorizou.' },
+      { at: 6500,  txt: 'A venda acontece no WhatsApp. A autorização, três dias depois, num e-mail que ninguém acha.' },
+      { at: 13000, txt: 'Ninguém sabe dizer quem aprovou aquele 18%. Não existe rastro.' },
+      { at: 20000, txt: 'Não é problema de vendedor. É problema de processo.' },
+    ],
+    revela: [ { at: 6500, k: 'n0' }, { at: 13000, k: 'n1' } ],
+    resumoAt: 24000,
+    resumo: 'A margem não se perde no desconto. Se perde no intervalo entre o pedido e a resposta.',
+    notes: [
+      "0:40 — Sem tela. Tom firme: agora é a dor.",
+      "Só que isso não existe hoje. A venda acontece no WhatsApp, a autorização acontece três dias depois, num e-mail que ninguém acha, e a margem já foi.",
+      "Ninguém sabe dizer quem aprovou aquele 18%. Não existe rastro. Isso não é problema de vendedor, é de processo: enquanto a decisão não tem dono, a margem não tem defesa.",
     ],
   },
   {
