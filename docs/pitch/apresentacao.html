@@ -344,11 +344,11 @@
   <div class="box">
     <h3>Atalhos</h3>
     <dl>
-      <dt>→ / espaço</dt><dd>próximo slide</dd>
+      <dt>→ / espaço</dt><dd>adiantar: vira o bloco agora</dd>
       <dt>←</dt><dd>voltar</dd>
       <dt>F</dt><dd>tela cheia</dd>
       <dt>N</dt><dd>notas do apresentador</dd>
-      <dt>P</dt><dd>pausar / retomar o cronômetro</dd>
+      <dt>P</dt><dd>pausar tudo: relógio, câmera, legenda e a virada automática</dd>
       <dt>A</dt><dd>janela do apresentador (notas na sua tela)</dd>
       <dt>L</dt><dd>esconder / mostrar a legenda do rodapé</dd>
       <dt>R</dt><dd>reiniciar: volta ao slide 1 e zera o cronômetro</dd>
@@ -781,6 +781,26 @@ function trocaTela(tela) {
 }
 
 /* ---------- dispara os enquadramentos de um slide ---------- */
+/* ---------- agenda pausável ----------
+   Tudo que acontece dentro de um bloco passa por aqui: câmera, legenda, itens que
+   acendem e a virada automática. Pausar congela o bloco inteiro, não só o relógio. */
+let agenda = [], agendaT = 0;
+const AUTO = new URLSearchParams(location.search).get('auto') !== 'off';
+function limpaAgenda() { agenda = []; agendaT = 0; }
+function em(ms, fn) { agenda.push({ at: ms, fn, feito: false }); }
+function depois(ms, fn) { em(agendaT + ms, fn); }
+setInterval(() => {
+  if (!rodando) return;
+  agendaT += 100;
+  const lista = agenda;
+  for (const it of lista) {
+    if (it.feito || agendaT < it.at) continue;
+    it.feito = true;
+    try { it.fn(); } catch (e) {}
+    if (agenda !== lista) break;   /* virou o bloco no meio da lista */
+  }
+}, 100);
+
 function rodaShots(slide) {
   shotsTimers.forEach(clearTimeout); shotsTimers = [];
   cap.classList.remove('on'); ring.classList.remove('on'); pointer.classList.remove('on');
@@ -788,17 +808,16 @@ function rodaShots(slide) {
   document.querySelector('#cap .tag').textContent = 'enquadrando';
   camera.classList.remove('off');
   slide.shots.forEach((sh) => {
-    const t = setTimeout(() => {
+    em(sh.at, () => {
       trocaTela(sh.tela);
-      setTimeout(() => {
+      depois(sh.tela !== telaAtual ? 260 : 0, () => {
         window.__ultimoShot = sh;
         enquadra(sh.tela, sh.r);
         captxt.innerHTML = sh.cap || '';
         cap.classList.add('on');
         if (sh.click) { pointer.classList.add('on'); } else { pointer.classList.remove('on'); }
-      }, sh.tela !== telaAtual ? 260 : 0);
-    }, sh.at);
-    shotsTimers.push(t);
+      });
+    });
   });
 }
 
@@ -814,16 +833,16 @@ function rodaCena(slide) {
   if (!slide.falas) return;
   document.querySelector('#cap .tag').textContent = 'narração';
   (slide.revela || []).forEach((r) => {
-    cenaTimers.push(setTimeout(() => {
+    em(r.at, () => {
       const el = box && box.querySelector(`[data-k="${r.k}"]`);
       if (el) el.classList.add('on');
-    }, r.at));
+    });
   });
   slide.falas.forEach((f) => {
-    cenaTimers.push(setTimeout(() => { captxt.innerHTML = f.txt; cap.classList.add('on'); }, f.at));
+    em(f.at, () => { captxt.innerHTML = f.txt; cap.classList.add('on'); });
   });
   if (card && slide.resumoAt != null) {
-    cenaTimers.push(setTimeout(() => { card.classList.add('on'); cap.classList.remove('on'); }, slide.resumoAt));
+    em(slide.resumoAt, () => { card.classList.add('on'); cap.classList.remove('on'); });
   }
 }
 
@@ -837,8 +856,16 @@ function vai(i, forcar) {
   document.getElementById('scrim').className = 'scrim' + (s.semSite ? ' cheio' : ' site');
   document.getElementById('aovivo').classList.toggle('on', QUER_AOVIVO && !s.semSite);
   if (s.semSite) { camera.classList.add('off'); ring.classList.remove('on'); pointer.classList.remove('on'); cap.classList.remove('on'); document.getElementById('luz').classList.remove('on'); }
+  limpaAgenda();
   rodaShots(s);
   rodaCena(s);
+  /* virada automática: o bloco vira sozinho no fim do tempo dele */
+  if (AUTO && s.dur) {
+    em(s.dur * 1000, () => {
+      if (idx < SLIDES.length - 1) prox();
+      else { rodando = false; atualizaHud(); transmiteEstado(); pintaApresentador(); }
+    });
+  }
   document.getElementById('hud-slide').textContent = `${idx + 1} / ${SLIDES.length}`;
   document.getElementById('m-pos').textContent = `${idx + 1} / ${SLIDES.length}`;
   pintaNotas();
@@ -873,7 +900,8 @@ const alternaNotas = () => document.getElementById('notes').classList.toggle('on
 /* ---------- cronômetro ---------- */
 function atualizaHud() {
   const m = Math.floor(relogio / 60), s = Math.floor(relogio % 60);
-  document.getElementById('hud-clock').textContent = `${m}:${String(s).padStart(2, '0')} / 8:00`;
+  document.getElementById('hud-clock').textContent =
+    (rodando ? '' : 'pausado · ') + `${m}:${String(s).padStart(2, '0')} / 8:00`;
   document.getElementById('hud-bar').style.width = Math.min(100, (relogio / TOTAL) * 100) + '%';
   document.getElementById('hud-clock').style.color = relogio > TOTAL ? 'var(--warn)' : 'var(--ink)';
 }
@@ -1042,8 +1070,9 @@ function pintaApresentador() {
   document.getElementById('ap-faixa').style.width = (((s.dur || 0) / TOTAL_AP) * 100) + '%';
   const restBloco = Math.round(apInicio + (s.dur || 0) - relogio);
   const info = document.getElementById('ap-bloco');
+  const quem = !rodando ? 'pausado' : (AUTO ? 'vira sozinho' : 'você vira');
   info.textContent = restBloco >= 0
-    ? `bloco ${idx + 1} de ${SLIDES.length} · restam ${restBloco}s aqui`
+    ? `bloco ${idx + 1} de ${SLIDES.length} · ${quem} em ${restBloco}s`
     : `bloco ${idx + 1} de ${SLIDES.length} · ${-restBloco}s além do tempo`;
   info.classList.toggle('atras', restBloco < 0);
   document.getElementById('ap-pausa').textContent = rodando ? 'pausar' : 'retomar';
