@@ -121,9 +121,20 @@
   .num .v{font-size:clamp(26px,4.6vw,74px); font-weight:700; letter-spacing:-.045em; line-height:1; display:flex; align-items:baseline; gap:.18em}
   .num .v small{font-size:.34em; font-weight:600; color:var(--ink-2); letter-spacing:0}
   .num .k{font-size:clamp(9px,1.02vw,13px); color:var(--muted); margin-top:.7em; letter-spacing:.03em; max-width:22ch; line-height:1.35}
+  /* telas de 16:9 mais baixas (768/800): aperta os números para nada passar da faixa de texto */
+  @media (max-height:820px){
+    .nums{margin:clamp(8px,1.6vw,22px) 0}
+    .num .v{font-size:clamp(22px,4.1vw,58px)}
+    .num .k{margin-top:.5em}
+    .bullets{margin-top:clamp(8px,1.4vw,18px)}
+    .slide:not(.site) h1{font-size:clamp(22px,3.55vw,50px)}
+  }
   .num.acc .v{color:var(--accent-2)}
   .num.warn .v{color:var(--warn)}
   .num.ok .v{color:var(--humano)}
+  .nums.compacto{align-items:flex-start}
+  .nums.compacto .num .v{font-size:clamp(17px,2.15vw,31px); letter-spacing:-.02em}
+  .nums.compacto .num .k{max-width:24ch; font-size:clamp(9px,.95vw,12px); margin-top:.55em}
 
   .pill{display:inline-flex; align-items:center; gap:7px; font-size:clamp(8px,.95vw,12px); font-weight:600;
     letter-spacing:.05em; text-transform:uppercase; padding:.4em .7em; border-radius:8px}
@@ -311,7 +322,7 @@
 </div>
 
 <div id="hud">
-  <b id="hud-slide">1 / 12</b>
+  <b id="hud-slide">1 / 13</b>
   <div class="bar"><i id="hud-bar"></i></div>
   <span class="clock" id="hud-clock">0:00 / 8:00</span>
   <span>N notas · A apresentador · F tela cheia · → avançar</span>
@@ -378,7 +389,7 @@
 
 <div id="mobile">
   <button id="m-prev">‹</button>
-  <span class="meio" id="m-pos">1 / 12</span>
+  <span class="meio" id="m-pos">1 / 13</span>
   <button id="m-notes">Notas</button>
   <button id="m-next">›</button>
 </div>
@@ -451,7 +462,34 @@ const SLIDES = [
     ],
   },
   {
-    id: 'funil', t: '0:30', dur: 35,
+    id: 'oque', t: '0:30', dur: 40, semSite: true,
+    kicker: 'o que é isso, em uma frase',
+    h1: 'Um pedido de desconto chega. <em>Alguém tem que dizer sim.</em>',
+    lead: 'O PropGen decide esse pedido com a regra da empresa e registra quem autorizou.',
+    numsCompacto: true,
+    nums: [
+      { v: 'IA lê', k: 'o caso que o vendedor escreveu', cls: '' },
+      { v: 'Regra decide', k: 'se passa e dentro de qual teto', cls: 'ok' },
+      { v: 'Humano assina', k: 'só o que passa do teto', cls: 'acc' },
+    ],
+    falas: [
+      { at: 300,   txt: 'Um vendedor pede desconto numa proposta. Alguém na empresa tem que dizer sim, e hoje esse sim morre no WhatsApp.' },
+      { at: 10500, txt: 'O PropGen decide esse pedido. A IA lê o caso.' },
+      { at: 14000, txt: 'A regra da empresa diz se passa, e dentro de qual teto.' },
+      { at: 18000, txt: 'O humano só assina o que passa do teto.' },
+      { at: 22500, txt: 'A gente construiu isso funcionando. É diferente porque o concorrente vende o documento; a gente vende a decisão.' },
+      { at: 32000, txt: 'E vale porque a empresa vende na hora, sem a margem vazar no caminho.' },
+    ],
+    revela: [ { at: 10500, k: 'n0' }, { at: 14000, k: 'n1' }, { at: 18000, k: 'n2' } ],
+    notes: [
+      "0:30 — Sem tela. Este slide explica o assunto para quem não conhece o produto.",
+      "Um vendedor pede desconto. Alguém na empresa tem que dizer sim, e hoje esse sim morre no WhatsApp.",
+      "O PropGen decide esse pedido: a IA lê o caso, a regra diz se passa e dentro de qual teto, e o humano só assina o que passa do teto.",
+      "A gente construiu isso funcionando, com banco real e trilha. O concorrente vende o documento; a gente vende a decisão. E vale porque a empresa vende na hora, sem a margem vazar no caminho.",
+    ],
+  },
+  {
+    id: 'funil', t: '1:10', dur: 31,
     kicker: 'o funil inteiro, na tela',
     h1: 'Cento e vinte e uma propostas. <em>R$ 13,79 milhões</em> em jogo.',
     lead: 'Este é o PropGen rodando com os dados do banco agora, não um mock.',
@@ -461,13 +499,13 @@ const SLIDES = [
       { tela: 'painel', r: 'valorBloco', at: 21000, cap: 'A curva é feita com as datas das propostas', click: false },
     ],
     notes: [
-      "0:30 — O site abre sozinho no slide, sem você tocar em nada. A câmera mostra o painel inteiro e fecha no valor em jogo.",
+      "1:10 — O site abre sozinho no slide, sem você tocar em nada. A câmera mostra o painel inteiro e fecha no valor em jogo.",
       "Este é o PropGen rodando. E aqui eu preciso ser direto: este banco é de demonstração. As 121 propostas são fictícias, criadas para o sistema ter o que processar.",
-      "O que não é fictício é o motor: a regra que decide, a IA que lê e a trilha que registra rodam de verdade sobre esses registros. São R$ 13,79 milhões em valor proposto. A curva do cartão é montada com as datas das próprias propostas.",
+      "O que não é fictício é o motor: a regra que decide, a IA que lê e a trilha que registra rodam de verdade sobre esses registros. São R$ 13,79 milhões em valor proposto.",
     ],
   },
   {
-    id: 'sinais', t: '1:05', dur: 45,
+    id: 'sinais', t: '1:41', dur: 40,
     kicker: 'onde o processo trava',
     h1: 'Sessenta e quatro por cento o sistema resolve sozinho. <em>Vinte propostas</em> travam o resto.',
     lead: 'O mesmo painel mostra o que a regra já decidiu e o que está parado esperando gente.',
@@ -477,13 +515,13 @@ const SLIDES = [
       { tela: 'painel', r: 'rec1', at: 25000, cap: 'Desconto, status e tempo parado, linha por linha', click: false },
     ],
     notes: [
-      "1:05 — A câmera fecha na rosca e depois desce para os quatro números. Só fale.",
+      "1:41 — A câmera fecha na rosca e depois desce para os quatro números. Só fale.",
       "64% das propostas o sistema resolve sozinho, porque estão dentro da regra. Setenta e sete de cento e vinte e uma nunca precisaram de um humano. Vinte propostas estão paradas há mais de 48 horas. São R$ 2,12 milhões esperando alguém dizer sim.",
-      "Olha o que isso significa: não falta vendedor, falta resposta. Na prática, é isso que o produto devolve: o tempo morto do funil. E tempo morto é margem que não volta.",
+      "Olha o que isso significa: não falta vendedor, falta resposta. E tempo morto é margem que não volta.",
     ],
   },
   {
-    id: 'selos', t: '1:50', dur: 35,
+    id: 'selos', t: '2:21', dur: 30,
     kicker: 'a ideia central',
     h1: 'Toda ação carrega o selo de <em>quem agiu</em>.',
     lead: 'Azul é a IA, que leu e extraiu. Cinza é a regra, que decidiu dentro do banco. Verde é o humano, que assinou. Nunca se confunde.',
@@ -492,13 +530,13 @@ const SLIDES = [
       { tela: 'painel', r: 'menu', at: 9000, cap: 'Oito telas: operação, entrada, custos e governança', click: false },
     ],
     notes: [
-      "1:50 — A câmera fecha na legenda de origem, no canto da tela. Não precisa apontar.",
+      "2:21 — A câmera fecha na legenda de origem, no canto da tela. Não precisa apontar.",
       "Este é o coração do produto. Toda ação carrega o selo de quem agiu. Azul é a IA, que leu e extraiu o caso. Cinza é a regra, que decidiu dentro do banco. Verde é o humano, que assinou.",
-      "Isso importa porque a empresa não quer saber se tem IA. Quer saber quem decidiu. Aqui a resposta está sempre na tela, proposta por proposta, sem ninguém precisar reconstruir história depois.",
+      "Isso importa porque a empresa não quer saber se tem IA. Quer saber quem decidiu. E aqui a resposta está sempre na tela, proposta por proposta.",
     ],
   },
   {
-    id: 'fila', t: '2:25', dur: 40,
+    id: 'fila', t: '2:51', dur: 34,
     kicker: 'demonstração',
     h1: 'A fila inteira, com o tempo parado de cada uma.',
     lead: 'Quem está esperando, quanto vale e há quantas horas. Sem abrir planilha.',
@@ -508,13 +546,13 @@ const SLIDES = [
       { tela: 'fila', r: 'filaResumo', at: 24000, cap: 'O total do filtro, somado na hora' },
     ],
     notes: [
-      "2:25 — A câmera troca sozinha para a fila de propostas.",
-      "A fila inteira, com o tempo parado de cada proposta. Quem está esperando, quanto vale e há quantas horas. Sem abrir planilha, sem perguntar no grupo, sem cobrar no privado.",
+      "2:51 — A câmera troca sozinha para a fila de propostas.",
+      "A fila inteira, com o tempo parado de cada proposta. Quem está esperando, quanto vale e há quantas horas.",
       "Repare que não existe campo de desconto livre. O desconto pedido entra, a regra diz se passa e quem assina. E quando o sistema barra, ele não barra calado: diz qual é o teto e para quem escala. O vendedor não negocia com a regra. Ele negocia com o cliente, que é o trabalho dele.",
     ],
   },
   {
-    id: 'auditoria', t: '3:05', dur: 40,
+    id: 'auditoria', t: '3:25', dur: 28,
     kicker: 'a prova',
     h1: 'Cada decisão tem trilha, na ordem, <em>com hash</em>.',
     lead: 'Alterar uma linha quebra a corrente. É auditoria de verdade, não log de texto.',
@@ -523,13 +561,12 @@ const SLIDES = [
       { tela: 'auditoria', r: 'audEv', at: 8000, cap: 'Evento por evento, com o <b>hash do anterior</b>' },
     ],
     notes: [
-      "3:05 — A câmera troca sozinha para a auditoria.",
-      "Cada decisão tem trilha, na ordem, com o hash do evento anterior. Se alguém alterar uma linha, a corrente quebra. Aqui está o que o banco já registrou: a IA leu o caso, a regra decidiu. O evento humano aparece no momento em que alguém assinar.",
-      "E eu vou ser honesto: hoje essa trilha tem nove eventos de IA e um de regra, e nenhum de humano. O caminho existe, mas ainda não foi percorrido.",
+      "3:25 — A câmera troca sozinha para a auditoria.",
+      "Cada decisão tem trilha, na ordem, com o hash do evento anterior. Se alguém alterar uma linha, a corrente quebra. Aqui está o que o banco já registrou: a IA leu o caso, a regra decidiu. O evento humano aparece quando alguém assinar.",
     ],
   },
   {
-    id: 'aprovacao', t: '3:45', dur: 40,
+    id: 'aprovacao', t: '3:53', dur: 36,
     kicker: 'onde o humano entra',
     h1: 'A alçada não é conferida no formulário. É conferida <em>no banco</em>.',
     lead: 'Gestor tentando aprovar uma exceção recebe 403. Diretor passa. A regra que manda nisso é versionada e tem data de vigência.',
@@ -538,13 +575,13 @@ const SLIDES = [
       { tela: 'aprovacao', r: 'aprovResp', at: 12000, cap: 'O servidor responde com a alçada aplicada', click: false },
     ],
     notes: [
-      "3:45 — A câmera troca sozinha para a aprovação.",
+      "3:53 — A câmera troca sozinha para a aprovação.",
       "A alçada não é conferida no formulário, é conferida no banco. Gestor tentando aprovar uma exceção recebe 403. Diretor passa. E o evento entra na trilha com hash. Isso é o que impede o desconto de virar favor pessoal.",
-      "A regra está no banco, versionada, com data de vigência. Ninguém edita a regra por WhatsApp, ninguém combina desconto no telefone. A política da empresa deixa de ser um documento e passa a ser o sistema.",
+      "A regra está no banco, versionada, com data de vigência. Ninguém edita a regra por WhatsApp. A política da empresa deixa de ser um documento e passa a ser o sistema.",
     ],
   },
   {
-    id: 'custos', t: '4:25', dur: 40,
+    id: 'custos', t: '4:29', dur: 40,
     kicker: 'o custo, medido',
     h1: 'Cada extração custa <em>R$ 0,0002</em>.',
     lead: 'Não é estimativa: sai da tabela de execuções, onde cada chamada ao modelo grava tokens, custo e latência.',
@@ -555,13 +592,13 @@ const SLIDES = [
       { tela: 'custos', r: 'custoInfra', at: 28000, cap: 'Infra separa o que é medido do que é premissa', click: false },
     ],
     notes: [
-      "4:25 — A câmera troca sozinha para os custos.",
+      "4:29 — A câmera troca sozinha para os custos.",
       "Cada extração custa R$ 0,0002. Isso não é estimativa: sai da tabela de execuções, onde cada chamada ao modelo grava tokens, custo e latência.",
       "Em duzentas mil propostas por mês, a IA custa quarenta e um reais. Menos de um décimo de por cento do que a empresa cobra por proposta. O custo nunca foi o problema. O problema é a decisão, e é isso que a gente cobra.",
     ],
   },
   {
-    id: 'admin', t: '5:05', dur: 45,
+    id: 'admin', t: '5:09', dur: 41,
     kicker: 'governança',
     h1: 'Quem manda no sistema não é o vendedor. É a <em>regra versionada</em>.',
     lead: 'Quatro regras com vigência, seis documentos na base, sete guardrails e oito casos de teste que rodam e reprovam o que tem que reprovar.',
@@ -571,16 +608,16 @@ const SLIDES = [
       { tela: 'admin', r: 'admRegras', at: 21000, cap: 'Quem aprova o quê, e desde quando vale', click: false },
     ],
     notes: [
-      "5:05 — A câmera troca sozinha para o admin e percorre as quatro abas.",
+      "5:09 — A câmera troca sozinha para o admin e percorre as quatro abas.",
       "Quem manda no sistema não é o vendedor, é a regra versionada. Quatro regras, com família, teto, alçada e data de vigência. A do ano passado já está expirada, e o sistema sabe disso.",
       "Aqui está a base de conhecimento: seis documentos, dez trechos, cada um com vigência. Documento vencido não aparece na resposta. E aqui embaixo os guardrails: sete regras duras e oito casos de teste.",
-      "O eval roda e reprova o que tem que reprovar. Ontem eu sabotei um caso de propósito, e ele reprovou o caso certo. É assim que a gente sabe que o sistema não está só concordando com a gente.",
+      "O eval roda e reprova o que tem que reprovar. Ontem eu sabotei um caso de propósito, e ele reprovou o caso certo.",
     ],
   },
   {
     id: 'negocio', t: '5:50', dur: 45, semSite: true,
     kicker: 'o negócio',
-    h1: 'Vinte e um reais por proposta. <em>Quatrocentos</em> de margem numa proposta errada.',
+    h1: 'Vinte e um reais por proposta. <em>Quatrocentos</em> de margem na proposta errada.',
     lead: 'O concorrente vende o documento. A gente vende a decisão que autoriza o documento.',
     nums: [
       { v: 'R$ 21', k: 'por proposta, contra R$ 400 de margem queimada em 1% de desconto indevido', cls: 'acc' },
@@ -727,7 +764,7 @@ function montaSlides() {
         ${s.h1 ? `<h1>${s.h1}</h1>` : ''}
         ${s.h2 ? `<h2>${s.h2}</h2>` : ''}
         ${s.lead ? `<p class="lead">${s.lead}</p>` : ''}
-        ${s.nums ? `<div class="nums">${s.nums.map((n, j) => `
+        ${s.nums ? `<div class="nums${s.numsCompacto ? ' compacto' : ''}">${s.nums.map((n, j) => `
           <div class="num ${n.cls || ''}${cls('n' + j)}" data-k="n${j}"><div class="v">${n.v}</div><div class="k">${n.k}</div></div>`).join('')}</div>` : ''}
         ${s.bullets ? `<ul>${s.bullets.map((b, j) => `<li class="${cls('b' + j).trim()}" data-k="b${j}"><span>${b.t}</span></li>`).join('')}</ul>` : ''}
         ${s.qr ? `<div class="qrcopy">teste agora: <b>${s.qr.url}</b></div>` : ''}
