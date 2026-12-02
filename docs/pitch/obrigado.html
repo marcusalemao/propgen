@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupo 5 · muito obrigado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234F7CFF'/%3E%3Ctext x='16' y='22' font-family='Helvetica' font-size='16' font-weight='700' fill='%23070A0F' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#07090D; --ink:#F4F6FA; --ink-2:#AEB6C6; --muted:#6C7484;
+    --accent:#4F7CFF; --accent-2:#8FAEFF; --line:rgba(255,255,255,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    font-family:Inter,system-ui,-apple-system,sans-serif; -webkit-font-smoothing:antialiased;
+    display:flex; align-items:center; justify-content:center;
+    padding:clamp(24px,5vh,64px) clamp(20px,5vw,72px); position:relative; overflow-x:hidden;
+  }
+  /* brilho azul de fundo, mesma gramática do deck */
+  body::before{
+    content:''; position:fixed; inset:-20% -10% auto -10%; height:70vh; pointer-events:none;
+    background:radial-gradient(60% 60% at 30% 20%, rgba(79,124,255,.22), transparent 70%),
+               radial-gradient(50% 50% at 80% 0%, rgba(143,174,255,.13), transparent 72%);
+  }
+  .wrap{position:relative; width:min(1280px,100%);
+    display:grid; grid-template-columns:minmax(0,1.1fr) minmax(300px,.72fr);
+    gap:clamp(32px,5vw,84px); align-items:center}
+  .mono{font-family:'IBM Plex Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums}
+  .lbl{font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px; letter-spacing:.17em;
+    text-transform:uppercase; color:var(--accent-2)}
+  h1{margin:clamp(14px,2vh,22px) 0 0; font-size:clamp(40px,6.6vw,92px); line-height:.96;
+    letter-spacing:-.035em; font-weight:700}
+  h1 em{font-style:normal; color:var(--accent-2)}
+  .sub{margin:clamp(14px,2.2vh,22px) 0 0; max-width:34ch; font-size:clamp(14px,1.25vw,17px);
+    line-height:1.55; color:var(--ink-2)}
+  .nomes{display:grid; grid-template-columns:1fr 1fr; gap:0 clamp(20px,3vw,44px);
+    margin-top:clamp(26px,4vh,44px)}
+  .pessoa{border-top:1px solid var(--line); padding:clamp(11px,1.6vh,16px) 0 clamp(12px,1.8vh,18px)}
+  .pessoa b{display:block; font-size:clamp(16px,1.5vw,20px); font-weight:600; letter-spacing:-.01em}
+  .pessoa span{display:block; margin-top:4px; font-family:'IBM Plex Mono',ui-monospace,monospace;
+    font-size:11px; letter-spacing:.04em; color:var(--muted)}
+  .pessoa a{color:var(--accent-2); text-decoration:none}
+  .pessoa a:hover{text-decoration:underline}
+
+  .qrcard{background:#fff; border-radius:clamp(18px,2vw,26px); padding:clamp(18px,2.2vw,30px);
+    box-shadow:0 40px 120px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08)}
+  .qrcard svg{display:block; width:100%; height:auto}
+  .qrinfo{margin-top:clamp(12px,1.6vh,18px); text-align:center}
+  .qrinfo b{display:block; font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:clamp(11px,1.05vw,13px);
+    color:#0B0D11; font-weight:500; letter-spacing:-.01em; word-break:break-all}
+  .qrinfo span{display:block; margin-top:6px; font-family:'IBM Plex Mono',ui-monospace,monospace;
+    font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#7A8290}
+  .qrabove{display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    margin-bottom:clamp(10px,1.4vh,14px)}
+  .qrabove .k{font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10.5px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--accent-2)}
+  .qrabove .n{font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10.5px; color:var(--muted)}
+  .rodape{position:relative; grid-column:1/-1; display:flex; flex-wrap:wrap; gap:10px 26px;
+    justify-content:space-between; align-items:baseline; border-top:1px solid var(--line);
+    padding-top:clamp(12px,1.8vh,18px); margin-top:clamp(10px,2vh,26px);
+    font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px; color:var(--muted); letter-spacing:.03em}
+  .rodape a{color:var(--ink-2); text-decoration:none}
+  .rodape a:hover{color:var(--ink)}
+
+  @media (max-width:900px){
+    body{align-items:flex-start}
+    .wrap{grid-template-columns:1fr; gap:clamp(26px,5vw,40px)}
+    .qrcard{order:-1; max-width:320px; margin:0 auto}
+    .nomes{grid-template-columns:1fr}
+    h1{font-size:clamp(38px,11vw,58px)}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <section>
+    <p class="lbl">Grupo 5 · AI Product Leaders · Tera</p>
+    <h1>Muito <em>obrigado</em>.</h1>
+    <p class="sub">PropGen é a aprovação comercial que resolve sozinha o que está dentro da regra e mostra na cara o que está parado esperando gente.</p>
+
+    <div class="nomes">
+      <div class="pessoa"><b>Bianca Guimarães</b></div>
+      <div class="pessoa"><b>Felipe Moura</b></div>
+      <div class="pessoa"><b>Marcus Magalhães</b></div>
+      <div class="pessoa"><b>Marilis Monique</b></div>
+      <div class="pessoa"><b>Matheus Rocha</b></div>
+      <div class="pessoa"><b>Romancini Leite</b></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="qrabove"><span class="k">teste o protótipo</span><span class="n">aponte a câmera</span></div>
+    <div class="qrcard">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41"><path stroke="#0b0d11" d="M4 4.5h7m3 0h1m4 0h1m2 0h1m2 0h1m4 0h7m-33 1h1m5 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m4 0h1m3 0h4m1 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h3m3 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h3m1 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m3 0h2m1 0h3m4 0h4m2 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m3 0h1m1 0h3m2 0h2m1 0h2m-23 1h1m1 0h4m1 0h2m1 0h5m1 0h1m1 0h1m5 0h2m1 0h2m1 0h1m-32 1h1m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m1 0h6m4 0h4m-31 1h2m3 0h1m1 0h1m1 0h1m2 0h2m1 0h3m3 0h2m1 0h1m2 0h5m-33 1h1m2 0h1m5 0h2m1 0h1m3 0h2m1 0h2m1 0h1m1 0h4m2 0h1m-29 1h2m2 0h1m1 0h2m2 0h3m2 0h2m1 0h1m1 0h3m1 0h2m3 0h1m-32 1h6m1 0h1m2 0h1m1 0h1m1 0h4m1 0h1m3 0h1m5 0h2m-30 1h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m4 0h2m1 0h1m1 0h1m2 0h2m-30 1h2m2 0h1m3 0h1m3 0h7m4 0h2m1 0h1m1 0h2m1 0h1m-33 1h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m3 0h4m1 0h8m-30 1h2m2 0h1m2 0h2m1 0h1m1 0h5m1 0h5m3 0h1m1 0h1m1 0h1m1 0h1m-33 1h4m1 0h2m2 0h1m1 0h1m2 0h2m2 0h2m3 0h5m1 0h2m1 0h1m-31 1h1m1 0h1m2 0h1m2 0h3m2 0h6m1 0h5m1 0h5m-33 1h2m4 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h5m4 0h1m1 0h1m-30 1h3m4 0h4m2 0h2m1 0h1m3 0h4m1 0h1m1 0h2m1 0h1m-31 1h1m4 0h3m3 0h1m9 0h3m1 0h1m3 0h1m1 0h2m-33 1h1m2 0h2m2 0h2m7 0h1m5 0h1m2 0h1m3 0h4m-33 1h2m1 0h2m1 0h2m2 0h1m2 0h1m1 0h2m1 0h3m3 0h6m2 0h1m-25 1h2m1 0h7m5 0h2m3 0h1m1 0h1m-31 1h7m3 0h1m3 0h2m2 0h7m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h2m1 0h1m2 0h1m1 0h3m3 0h3m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h3m1 0h6m-29 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m4 0h1m-33 1h1m1 0h3m1 0h1m3 0h3m4 0h1m2 0h2m1 0h3m1 0h3m1 0h2m-33 1h1m5 0h1m1 0h2m1 0h2m9 0h1m2 0h8m-33 1h7m2 0h1m1 0h2m3 0h2m5 0h6"/></svg>
+      <div class="qrinfo">
+        <b>marcusalemao.github.io/propgen</b>
+        <span>abre no celular</span>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:14px;font-size:12.5px;color:var(--muted);max-width:32ch">
+      O protótipo roda em banco real, com 121 propostas fictícias de demonstração.
+    </p>
+  </aside>
+
+  <footer class="rodape">
+    <span>Grupo 5 · entrega de 03/12/2026</span>
+    <span><a href="./">todos os materiais do pitch</a></span>
+  </footer>
+
+</main>
+</body>
+</html>
