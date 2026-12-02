@@ -81,6 +81,7 @@ ALLOWED_ORIGIN = "https://marcusalemao.github.io"
 
 - **Trigger**: push/merge to `main` touching anything in `worker/**`. The workflow runs `npm ci` → `wrangler deploy --dry-run` (bundle check) → `wrangler deploy`.
 - **Manual run**: Actions → *Deploy Worker (Cloudflare)* → **Run workflow** (`workflow_dispatch`).
+- **Token scope**: adding or editing this workflow file with a personal access token requires the `workflow` scope; without it GitHub rejects the push (`refusing to allow an OAuth App to create or update workflow ... without workflow scope`). Pushing the rest of the code is not affected.
 - **Local fallback** (same account): `cd worker && npx wrangler deploy` after `npx wrangler login`.
 - **URL**: `wrangler` prints `https://propgen-api.<your-subdomain>.workers.dev`; the same URL appears in the job summary.
 
@@ -209,6 +210,7 @@ ALLOWED_ORIGIN = "https://marcusalemao.github.io"
 
 - **Gatilho**: push/merge na `main` que altere algo em `worker/**`. O workflow roda `npm ci` → `wrangler deploy --dry-run` (conferência do bundle) → `wrangler deploy`.
 - **Execução manual**: Actions → *Deploy Worker (Cloudflare)* → **Run workflow** (`workflow_dispatch`).
+- **Escopo do token**: adicionar ou editar este arquivo de workflow com um personal access token exige o escopo `workflow`; sem ele o GitHub recusa o push (`refusing to allow an OAuth App to create or update workflow ... without workflow scope`). O push do restante do código não é afetado.
 - **Alternativa local** (mesma conta): `cd worker && npx wrangler deploy` depois de `npx wrangler login`.
 - **URL**: o `wrangler` imprime `https://propgen-api.<seu-subdominio>.workers.dev`; a mesma URL aparece no resumo do job.
 
