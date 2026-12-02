@@ -47,7 +47,7 @@
 
   /* anel de foco, em coordenadas do iframe (borda compensada pelo zoom) */
   #ring{position:absolute; border-radius:16px; pointer-events:none; opacity:0;
-    box-shadow:0 0 0 9999px rgba(5,7,10,.34), 0 0 90px rgba(79,124,255,.75), 0 0 0 1px rgba(143,174,255,.35);
+    box-shadow:0 0 0 9999px rgba(5,7,10,.5), 0 0 90px rgba(79,124,255,.75), 0 0 0 1px rgba(143,174,255,.35);
     border:2px solid rgba(143,174,255,.85); transition:opacity .5s ease, left .9s cubic-bezier(.16,1,.3,1), top .9s cubic-bezier(.16,1,.3,1), width .9s cubic-bezier(.16,1,.3,1), height .9s cubic-bezier(.16,1,.3,1)}
   #ring.on{opacity:1}
 
@@ -728,7 +728,7 @@ function enquadra(tela, chave, fit = 0.86) {
   const sw = W(), sh = H();
   const alvoW = sw * fit, alvoH = sh * fit;
   let s = Math.min(alvoW / w, alvoH / h);
-  s = Math.min(s, 2.4);
+  s = Math.min(s, 4.2);
   const cheia = w >= 1400;
   if (cheia) s = Math.min(sw / 1440, sh / 900);           /* tela cheia: preenche exato */
 
@@ -743,8 +743,15 @@ function enquadra(tela, chave, fit = 0.86) {
     const menorV = meioV / sh, maiorV = (sh - margem - meioV) / sh;
     cy = Math.min(Math.max(cy, menorV), Math.max(menorV, maiorV));
   }
-  const tx = cx * sw - s * (x + w / 2);
-  const ty = cy * sh - s * (y + h / 2);
+  let tx = cx * sw - s * (x + w / 2);
+  let ty = cy * sh - s * (y + h / 2);
+  /* o bloco enquadrado nunca desce por baixo da faixa de texto */
+  if (!cheia) {
+    const col = document.querySelector('.slide.on .col');
+    const limite = (col ? col.getBoundingClientRect().top : sh) - 6;
+    ty = Math.min(ty, limite - s * (y + h));
+    ty = Math.max(ty, -s * y);
+  }
   camera.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(4)})`;
   camera.dataset.s = s;
   /* tela cheia é visão geral: não tem alvo para destacar */
