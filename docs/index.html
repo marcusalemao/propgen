@@ -173,7 +173,10 @@
   .skeleton{height:12px; border-radius:6px; margin:9px 0;
     background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.09),rgba(255,255,255,.05))}
   .view{display:none} .view.on{display:block}
-  .footnote{margin-top:22px; color:var(--muted); font-size:11.5px; line-height:1.65}
+.footnote{margin-top:22px; color:var(--muted); font-size:11.5px; line-height:1.65}
+  .mini{background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:12px; padding:12px 13px}
+  .mini b{display:block; font-size:12.3px; margin-bottom:5px}
+  .mini p{margin:0; font-size:11.8px; line-height:1.55; color:var(--ink-2)}
   .status{display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:var(--ink-2);
     border:1px solid var(--line); background:var(--card); border-radius:9px; padding:6px 11px}
   .dot{width:6px;height:6px;border-radius:50%;background:var(--humano); box-shadow:0 0 0 3px rgba(67,214,160,.14)}
@@ -818,11 +821,15 @@ async function loadFila() {
     $('#fila-resumo').textContent = d.total + ' propostas · ' + brl(d.propostas.reduce((s, p) => s + Number(p.valor), 0));
     if (!d.propostas.length) { $('#fila-out').innerHTML = '<p class="empty">Nenhuma proposta neste filtro.</p>'; return; }
     $('#fila-out').innerHTML = `
+      <p class="footnote" style="margin:0 0 10px">A regra é escolhida sozinha pela linha do produto. Ninguém digita o teto: ele vem do banco, com versão, fonte e vigência.</p>
       <table><thead><tr>
         <th>Cliente</th><th>Linha</th><th class="num">Valor</th><th class="num">Desconto</th>
-        <th>Status</th><th class="num">Parada</th><th>Regra</th>
+        <th>Status</th><th class="num">Parada</th><th>Regra aplicada</th>
       </tr></thead><tbody>
-      ${d.propostas.map((p) => `
+      ${d.propostas.map((p) => {
+        const teto = p.desconto_maximo;
+        const acima = teto != null && Number(p.desconto_pedido) > Number(teto);
+        return `
         <tr class="row" data-id="${p.id}">
           <td><div class="who"><span class="ini">${initials(p.cliente || 'SC')}</span>${esc(p.cliente || 'sem cliente')}</div></td>
           <td style="color:var(--ink-2)">${esc(p.familia_produto)}</td>
@@ -830,8 +837,11 @@ async function loadFila() {
           <td class="num">${p.desconto_pedido}%</td>
           <td><span class="tag ${p.status}">${p.status}</span></td>
           <td class="num" style="${p.status === 'aguardando' && p.horas_parada > 48 ? 'color:var(--warn)' : ''}">${p.horas_parada}h</td>
-          <td class="mono" style="font-size:11.5px; color:var(--muted)">v${p.regra_versao ?? '—'}</td>
-        </tr>`).join('')}
+          <td>
+            <span class="tag ${acima ? 'aguardando' : 'aprovada'}" style="font-size:10.6px; padding:3px 7px; text-transform:none; letter-spacing:0">${esc(p.familia_produto)} v${p.regra_versao ?? '—'}</span>
+            <div class="mono" style="font-size:10.5px; color:var(--muted); margin-top:3px">teto ${teto != null ? teto + '%' : '—'} · ${acima ? 'acima' : 'dentro'}</div>
+          </td>
+        </tr>`; }).join('')}
       </tbody></table>`;
     document.querySelectorAll('tr.row').forEach((tr) => {
       tr.onclick = () => { location.hash = '#auditoria'; setTimeout(() => { $('#au-proposta').value = tr.dataset.id; loadAuditoria(); }, 80); };
@@ -974,6 +984,24 @@ function renderAdmin() {
         </tr>`).join('')}
       </tbody></table>
       <p class="footnote">Trocar um limite aqui muda a decisão da próxima proposta e não reescreve a trilha das antigas: cada uma guarda a versão da regra que a decidiu.</p>
+    </div>
+    <div class="card" style="margin-top:16px" id="adm-como-regra">
+      <div class="head-row"><h3>Como se cria uma regra</h3><span class="sub" style="margin:0">RevOps · quatro passos, nenhum deles é treinar modelo</span></div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:14px">
+        <div class="mini"><b>1 · Abre uma versão</b><p>RevOps cria a versão nova daquela linha. A antiga não é editada nem apagada.</p></div>
+        <div class="mini"><b>2 · Define quatro números</b><p>Teto de desconto, alçada em reais, papel que aprova acima do teto e vigência.</p></div>
+        <div class="mini"><b>3 · Aponta a fonte</b><p>Escolhe o documento que sustenta a regra. É esse texto que a busca traz para justificar a decisão.</p></div>
+        <div class="mini"><b>4 · Salva</b><p>A próxima proposta já decide com a versão nova. As antigas seguem guardando a versão que as decidiu.</p></div>
+      </div>
+      <table><thead><tr><th>Campo</th><th>O que decide</th><th>Exemplo real (Caminhões v2)</th></tr></thead><tbody>
+        <tr><td class="mono">familia_produto</td><td>qual linha a regra cobre</td><td><b>Caminhões</b></td></tr>
+        <tr><td class="mono">desconto_maximo</td><td>teto que a regra libera sozinha</td><td class="num"><b>12%</b></td></tr>
+        <tr><td class="mono">alcada_valor</td><td>valor até onde o gestor decide</td><td class="num">R$ 500.000</td></tr>
+        <tr><td class="mono">papel_aprovador</td><td>quem assina acima do teto ou da alçada</td><td>gestor → <b>diretor</b> acima de R$ 500 mil</td></tr>
+        <tr><td class="mono">vigencia_inicio / fim</td><td>de quando até quando vale</td><td>01/08/2026 → sem fim <span style="color:var(--muted)">(a v1 de 2025, 20%, está expirada)</span></td></tr>
+        <tr><td class="mono">doc_id</td><td>documento que sustenta a regra</td><td>Tabela de Descontos por Linha de Produto</td></tr>
+      </tbody></table>
+      <p class="footnote">A regra é uma linha no banco comparada por código, não um texto que a IA interpreta: <b>12% é maior ou menor que o pedido</b>, ponto. O vetor serve para achar o documento que justifica a regra, nunca para escolher preço. Sem regra vigente para a linha, o sistema não decide: pede o cadastro.</p>
     </div>`;
 
   /* conhecimento */
