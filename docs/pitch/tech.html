@@ -126,7 +126,7 @@
       <div class="card">
         <span class="pill ia">IA</span>
         <p class="t">Extrai o caso</p>
-        <p class="d">O vendedor escreve em linguagem livre. O <b>gemini-3.5-flash</b> devolve um JSON fechado: família, desconto pedido, valor, cliente, prazo. Qualquer número que venha do modelo é descartado.</p>
+        <p class="d">O vendedor escreve em linguagem livre. O <b>gemini-3.5-flash</b> devolve um JSON fechado: linha, desconto pedido, valor, cliente, prazo. Qualquer número que venha do modelo é descartado.</p>
         <p class="n">json fechado · erro explícito, sem fallback</p>
       </div>
       <div class="card">
@@ -169,7 +169,7 @@
       <thead><tr><th>documento</th><th>versão</th><th>situação</th><th>vigência</th><th>trechos</th></tr></thead>
       <tbody>
         <tr><td>Política Comercial 2026</td><td class="n">v3</td><td><span class="st on">ativo</span></td><td class="n">até 31/12/2026</td><td class="n">4</td></tr>
-        <tr><td>Tabela de Descontos por Família</td><td class="n">v2</td><td><span class="st on">ativo</span></td><td class="n">sem fim</td><td class="n">3</td></tr>
+        <tr><td>Tabela de Descontos por Linha de Produto</td><td class="n">v2</td><td><span class="st on">ativo</span></td><td class="n">sem fim</td><td class="n">3</td></tr>
         <tr><td>Anexo de Condições Especiais — Renovação 2027</td><td class="n">v1</td><td><span class="st on">ativo</span></td><td class="n">até 16/12/2026</td><td class="n">1</td></tr>
         <tr><td>Playbook de Aprovação</td><td class="n">v1</td><td><span class="st on">ativo</span></td><td class="n">sem fim</td><td class="n">1</td></tr>
         <tr><td>Política Comercial 2025</td><td class="n">v2</td><td><span class="st off">aposentado</span></td><td class="n">até 31/12/2025</td><td class="n">1</td></tr>
@@ -179,18 +179,18 @@
 
     <div class="grid g2">
       <div class="teste">
-        <p class="q">› desconto para plano dental com 1.200 vidas</p>
+        <p class="q">› desconto para linha de infraestrutura com 500 unidades</p>
         <ol>
-          <li><span class="s">0,0649</span> Tabela de Descontos · Família Dental, teto de 15%</li>
-          <li><span class="s">0,0591</span> Tabela de Descontos · Família Plano Plus</li>
-          <li><span class="s">0,0387</span> Anexo de Renovação 2027 · clientes acima de 1.000 vidas</li>
+          <li><span class="s">0,2167</span> Linha Infraestrutura, teto de 15%</li>
+          <li><span class="s">0,0950</span> Cláusula 4.1 · desconto padrão e nenhum acordo verbal</li>
+          <li><span class="s">0,0611</span> Cláusula 4.2 · exceção acima do limite exige diretor</li>
         </ol>
       </div>
       <div class="teste">
         <p class="q">› política comercial de 2025, desconto</p>
         <ol>
-          <li><span class="s">0,0623</span> Tabela de Descontos por Família</li>
-          <li><span class="s">0,0537</span> Política Comercial 2026</li>
+          <li><span class="s">0,0623</span> Tabela de Descontos · Linha Caminhões</li>
+          <li><span class="s">0,0537</span> Política Comercial 2026 · cláusula 4.2</li>
         </ol>
         <p class="k" style="margin-top:10px">nenhum trecho de 2025 voltou: o filtro de vigência está na consulta</p>
       </div>

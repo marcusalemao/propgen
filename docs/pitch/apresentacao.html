@@ -460,7 +460,7 @@ const SLIDES = [
     notes: [
       "0:00 — Sem tela. Primeira frase do pitch: diga o nome do produto e o que ele é.",
       "A gente construiu o PropGen: um gestor comercial de propostas e descontos.",
-      "O vendedor manda o caso como quiser. A IA lê e extrai família, desconto, valor e prazo. O RAG busca a regra vigente dentro dos documentos da empresa, não a do ano passado. A regra, no banco, decide se passa e quem assina.",
+      "O vendedor manda o caso como quiser. A IA lê e extrai linha, desconto, valor e prazo. O RAG busca a regra vigente dentro dos documentos da empresa, não a do ano passado. A regra, no banco, decide se passa e quem assina.",
       "A regra é versionada, com fonte e data. O concorrente vende o documento. A gente vende a decisão que autoriza o documento.",
     ],
   },{
@@ -500,7 +500,7 @@ const SLIDES = [
     notes: [
       "1:10 — A câmera abre no painel inteiro, depois fecha no valor em jogo.",
       "Cento e vinte e uma propostas, treze milhões e setecentos e noventa e três mil reais em jogo. Vamos seguir uma delas até o fim.",
-      "Plano Plus, um milhão e quatrocentos e quarenta mil reais, dezoito por cento pedidos, parada desde as quinze horas. Uma proposta dessas decide o trimestre de quem vende.",
+      "Linha Caminhões, um milhão e quatrocentos e quarenta mil reais, dezoito por cento pedidos, parada desde as quinze horas. Uma proposta dessas decide o trimestre de quem vende.",
     ],
   },
   {
@@ -516,7 +516,7 @@ const SLIDES = [
     notes: [
       "1:41 — A câmera percorre a rosca de status e as propostas paradas.",
       "Sessenta e quatro por cento o sistema resolve sozinho: a regra olha o desconto e responde na hora, sem humano no meio.",
-      "A nossa não é uma delas. Dezoito por cento passa do teto do Plano Plus, que é doze. E um milhão e quatrocentos mil passa da alçada do gestor, que é quinhentos mil.",
+      "A nossa não é uma delas. Dezoito por cento passa do teto de Caminhões, que é doze. E um milhão e quatrocentos mil passa da alçada do gestor, que é quinhentos mil.",
       "Então essa proposta tem dois motivos para subir: o desconto e o valor. Quem decide é o diretor, não o gestor.",
     ],
   },
@@ -531,7 +531,7 @@ const SLIDES = [
     ],
     notes: [
       "2:21 — A câmera fecha na legenda de origem, no canto da tela.",
-      "Repare nos selos. Azul é a IA, que leu o texto da vendedora e extraiu família, desconto, valor e urgência.",
+      "Repare nos selos. Azul é a IA, que leu o texto da vendedora e extraiu linha, desconto, valor e urgência.",
       "Cinza é a regra, que rodou no banco e barrou: teto de doze por cento, versão dois, vigente hoje.",
       "Verde é o humano, que assina. Nesta proposta, o diretor. Nunca se confunde quem fez o quê.",
     ],
@@ -549,8 +549,8 @@ const SLIDES = [
     notes: [
       "2:51 — A câmera troca sozinha para a fila de propostas.",
       "A fila é onde o gestor entra. Ele vê o que está esperando, quanto vale e há quantas horas.",
-      "E é aqui que aparecem os tipos de caso: cinco por cento nasce aprovado e ninguém toca. Doze, no teto exato, passa, porque o limite é inclusivo. Quinze no Dental para no gestor. Dezoito em um milhão e quatrocentos vai ao diretor.",
-      "Família sem regra vigente não é decidida: o sistema pede o cadastro em vez de chutar.",
+      "E é aqui que aparecem os tipos de caso: cinco por cento nasce aprovado e ninguém toca. Doze, no teto exato, passa, porque o limite é inclusivo. Quinze em Infraestrutura para no gestor. Dezoito em um milhão e quatrocentos vai ao diretor.",
+      "Linha sem regra vigente não é decidida: o sistema pede o cadastro em vez de chutar.",
     ],
   },
   {
@@ -613,7 +613,7 @@ const SLIDES = [
     ],
     notes: [
       "5:09 — A câmera troca sozinha para o admin e percorre as quatro abas.",
-      "A regra que barrou essa proposta mora aqui: Plano Plus, teto de doze, versão dois, com fonte e vigência. Quando o teto mudar, muda aqui, com versão nova e histórico.",
+      "A regra que barrou essa proposta mora aqui: linha Caminhões, teto de doze, versão dois, com fonte e vigência. Quando o teto mudar, muda aqui, com versão nova e histórico.",
       "Aqui está a base de conhecimento: seis documentos, dez trechos, cada um com vigência. Documento vencido não aparece na resposta. E aqui embaixo os guardrails: sete regras duras e oito casos de teste.",
       "O eval roda e reprova o que tem que reprovar. Ontem eu sabotei um caso de propósito, e ele reprovou o caso certo.",
     ],
