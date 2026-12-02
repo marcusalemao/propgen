@@ -973,7 +973,7 @@ function atualizaHud() {
   document.getElementById('hud-clock').style.color = relogio > TOTAL ? 'var(--warn)' : 'var(--ink)';
 }
 setInterval(() => {
-  if (MODO_AP) return;
+  if (MODO_AP && recebeuEstado) return; // seguidor: quem manda no relógio é o palco
   if (rodando) { relogio += 1; atualizaHud(); transmiteEstado(); }
 }, 1000);
 
