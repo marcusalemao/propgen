@@ -24,3 +24,6 @@ worker/.wrangler/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# entregaveis do pitch sao PDFs de proposito
+!docs/pitch/*.pdf
