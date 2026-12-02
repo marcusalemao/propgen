@@ -216,7 +216,21 @@
     height:100vh;box-sizing:border-box;color:var(--ink)}
   #apres .topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
     font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-2)}
-  #apres .rel{color:var(--ink);font-size:14px;letter-spacing:0}
+  #apres .rel{display:flex;flex-direction:column;align-items:flex-end;gap:1px;letter-spacing:0}
+  #apres .rel b{font-size:20px;font-weight:700;color:var(--ink);font-family:'IBM Plex Mono',monospace;letter-spacing:-.01em}
+  #apres .rel em{font-style:normal;font-size:10.5px;color:var(--muted);font-family:'IBM Plex Mono',monospace}
+  #apres .tempo{margin:0 0 2px}
+  #apres .trilho{position:relative;height:11px;background:#131A22;border:1px solid var(--line);border-radius:99px}
+  #apres .faixa{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.09);border-radius:99px;transition:left .35s,width .35s}
+  #apres .cheio{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#2E6BFF,#5FA8FF);transition:width .9s linear}
+  #apres .pino{position:absolute;top:-4px;bottom:-4px;left:0;width:2px;background:#fff;border-radius:2px;
+    box-shadow:0 0 7px rgba(255,255,255,.75);transition:left .9s linear}
+  #apres .divis i{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.16)}
+  #apres .rotulos{display:flex;justify-content:space-between;align-items:center;margin-top:6px;
+    font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.03em}
+  #apres .rotulos #ap-bloco{color:var(--ink-2);font-size:10.5px}
+  #apres .rotulos #ap-bloco.atras{color:#E0A030}
   #apres .noar .lbl{margin-bottom:4px}
   #apres h2{font-size:17px;line-height:1.3;margin:0;font-weight:600;color:var(--ink-2);opacity:.75}
   #apres .bloco{background:#0F1319;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -287,7 +301,19 @@
 </div>
 
 <div id="apres">
-  <div class="topo"><span id="ap-kicker"></span><span class="rel" id="ap-relogio">0:00 / 8:00</span></div>
+  <div class="topo">
+    <span id="ap-kicker"></span>
+    <span class="rel"><b id="ap-resta">restam 8:00</b><em id="ap-relogio">0:00 de 8:00</em></span>
+  </div>
+  <div class="tempo">
+    <div class="trilho">
+      <div class="faixa" id="ap-faixa"></div>
+      <div class="cheio" id="ap-cheio"></div>
+      <div class="pino" id="ap-pino"></div>
+      <div class="divis" id="ap-divis"></div>
+    </div>
+    <div class="rotulos"><span>0:00</span><span id="ap-bloco"></span><span>8:00</span></div>
+  </div>
   <div class="noar"><div class="lbl">no projetor agora</div><h2 id="ap-titulo"></h2></div>
   <div class="agora"><div class="lbl">agora</div><div id="ap-agora"></div></div>
   <div class="bloco script"><div class="lbl">o que você fala</div><div id="ap-direcao"></div><div id="ap-script"></div></div>
@@ -925,6 +951,7 @@ function abreApresentador() {
 }
 
 const seg = (t) => { const [m, s] = String(t || '0:00').split(':').map(Number); return (m || 0) * 60 + (s || 0); };
+const TOTAL_AP = seg(SLIDES[SLIDES.length - 1].t) + (SLIDES[SLIDES.length - 1].dur || 0);
 let apIdx = -1, apFala = -1, apLinhas = [], apInicio = 0;
 
 function roteiroBloco(s) {
@@ -943,6 +970,11 @@ function roteiroBloco(s) {
     frases.forEach((f, i) => { linhas.push({ t0: (acc / total) * (s.dur || 40), txt: f }); acc += palavras[i]; });
   }
   return { linhas, direcao };
+}
+
+function montaTimeline() {
+  document.getElementById('ap-divis').innerHTML =
+    SLIDES.slice(1).map((s) => `<i style="left:${(seg(s.t) / TOTAL_AP) * 100}%"></i>`).join('');
 }
 
 function renderApresentador() {
@@ -969,7 +1001,21 @@ function pintaApresentador() {
   let atual = -1;
   apLinhas.forEach((l, i) => { if (decorrido >= l.t0) atual = i; });
   if (atual < 0 && apLinhas.length) atual = 0;
-  document.getElementById('ap-relogio').textContent = fmtT(relogio) + ' / 8:00';
+  const s = SLIDES[idx];
+  const resta = Math.max(0, TOTAL_AP - relogio);
+  const pct = Math.min(100, (relogio / TOTAL_AP) * 100);
+  document.getElementById('ap-resta').textContent = 'restam ' + fmtT(resta);
+  document.getElementById('ap-relogio').textContent = fmtT(relogio) + ' de ' + fmtT(TOTAL_AP);
+  document.getElementById('ap-cheio').style.width = pct + '%';
+  document.getElementById('ap-pino').style.left = pct + '%';
+  document.getElementById('ap-faixa').style.left = ((apInicio / TOTAL_AP) * 100) + '%';
+  document.getElementById('ap-faixa').style.width = (((s.dur || 0) / TOTAL_AP) * 100) + '%';
+  const restBloco = Math.round(apInicio + (s.dur || 0) - relogio);
+  const info = document.getElementById('ap-bloco');
+  info.textContent = restBloco >= 0
+    ? `bloco ${idx + 1} de ${SLIDES.length} · restam ${restBloco}s aqui`
+    : `bloco ${idx + 1} de ${SLIDES.length} · ${-restBloco}s além do tempo`;
+  info.classList.toggle('atras', restBloco < 0);
   document.getElementById('ap-pausa').textContent = rodando ? 'pausar' : 'retomar';
   const el = document.querySelectorAll('#ap-script .linha');
   el.forEach((n, i) => { n.classList.toggle('on', i === atual); n.classList.toggle('feita', i < atual); });
@@ -1004,6 +1050,7 @@ const i0 = SLIDES.findIndex(s => s.id === inicial);
 vai(i0 >= 0 ? i0 : 0, true);
 if (MODO_AP) {
   document.body.classList.add('apresentador');
+  montaTimeline();
   pintaApresentador();
   setTimeout(() => canal && canal.postMessage({ tipo: 'pede' }), 600);
 }
