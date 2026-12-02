@@ -682,11 +682,13 @@ async function loadPainel() {
       $('#hero-chip').textContent = (pct >= 0 ? '▲ ' : '▼ ') + Math.abs(pct) + '% no dia';
     }
 
-    const por = { aguardando: 0, aprovada: 0, recusada: 0 };
+    const por = { aguardando: 0, aprovada: 0, enviada: 0, recusada: 0 };
     props.forEach((p) => (por[p.status] = (por[p.status] || 0) + 1));
+    // os quatro status somam o total do funil; nenhum fica de fora da rosca
     $('#donut').innerHTML = donutChart([
       { label: 'Aguardando', n: por.aguardando || 0, cor: '#FF9F6E' },
       { label: 'Aprovadas', n: por.aprovada || 0, cor: '#43D6A0' },
+      { label: 'Enviadas', n: por.enviada || 0, cor: '#6E9BFF' },
       { label: 'Recusadas', n: por.recusada || 0, cor: '#5C6678' },
     ]);
     $('#pct-regra').textContent = d.pct_regra + '%';
@@ -1287,7 +1289,7 @@ const TOUR = [
   { view: 'painel', sel: '#v-painel .hero', title: 'Valor em jogo',
     text: 'A soma de tudo que está no funil. A curva é o valor por dia, montada com as datas das próprias propostas, não com número inventado.' },
   { view: 'painel', sel: '#v-painel .g3 > .card:nth-child(2)', title: 'Status das propostas',
-    text: 'A rosca reparte o funil: quantas aguardam gente, quantas a regra já resolveu e quantas foram recusadas. O número do centro é o total.' },
+    text: 'A rosca reparte o funil inteiro: quantas aguardam gente, quantas a regra já resolveu, quantas estão com o cliente e quantas foram recusadas. O número do centro é o total, igual ao do cartão ao lado.' },
   { view: 'painel', sel: '#kpis', title: 'Quatro números de controle',
     text: 'Em jogo, paradas há mais de 48h, valor médio e o percentual que a regra resolveu sozinha. É o retrato de onde o processo trava.' },
   { view: 'painel', sel: '#v-painel > .card:last-child', title: 'Recentes',
