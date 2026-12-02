@@ -1054,11 +1054,13 @@ try { canal = new BroadcastChannel('propgen-pitch'); } catch (e) { canal = null;
 let aplicando = false;
 const fmtT = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
+let recebeuEstado = false, ultimoEstado = 0;
 function transmiteEstado() {
-  if (!canal || aplicando) return;
+  if (!canal || aplicando || MODO_AP) return; // o painel é seguidor: nunca manda estado
   canal.postMessage({ tipo: 'estado', idx, relogio, rodando });
 }
 function aplicaEstado(m) {
+  recebeuEstado = true; ultimoEstado = Date.now();
   aplicando = true;
   if (m.idx !== idx) vai(m.idx);
   aplicando = false;
@@ -1180,7 +1182,13 @@ if (MODO_AP) {
   document.body.classList.add('apresentador');
   montaTimeline();
   pintaApresentador();
-  setTimeout(() => canal && canal.postMessage({ tipo: 'pede' }), 600);
+  // entra como seguidor: congela até a janela principal dizer onde a apresentação está,
+  // para abrir o painel no meio da fala não reiniciar nada
+  rodando = false;
+  const pede = () => canal && canal.postMessage({ tipo: 'pede' });
+  pede(); setTimeout(pede, 400); setTimeout(pede, 1100); setTimeout(pede, 2000);
+  // se ninguém responder (painel aberto sozinho), assume o controle depois de 3s
+  setTimeout(() => { if (!recebeuEstado) { rodando = true; atualizaHud(); } }, 3000);
 }
 site.src = BASE + '#painel';
 setTimeout(() => document.getElementById('hud').classList.add('on'), 800);
