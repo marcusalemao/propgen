@@ -88,6 +88,20 @@
     color:#C7CEDC}
   .slide.site .kicker{margin-bottom:.7em}
   .col.larga{max-width:min(64ch, 74%)}
+  /* ---------- QR do fecho ---------- */
+  .qrbox{position:absolute; right:6%; top:50%; transform:translateY(-50%); z-index:6;
+    display:flex; flex-direction:column; align-items:center; gap:.7em;
+    background:#fff; border-radius:18px; padding:clamp(10px,1.4vh,17px); box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .qrbox svg{display:block; width:clamp(118px,20vh,196px); height:auto}
+  .qrurl{font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:clamp(9px,.92vw,12px);
+    color:#0B0D11; letter-spacing:-.02em}
+  .qrlbl{font-size:clamp(7px,.72vw,9px); letter-spacing:.14em; text-transform:uppercase; color:#5A6272; margin-top:-.3em}
+  .qrcopy{display:none; margin-top:1.1em; font-size:clamp(11px,1.05vw,14px); color:var(--ink-2)}
+  .qrcopy b{font-family:'IBM Plex Mono',ui-monospace,monospace; color:var(--ink); font-weight:500}
+  @media(max-width:760px){
+    .qrbox{display:none}
+    .qrcopy{display:block}
+  }
   .kicker{display:inline-flex; align-items:center; gap:8px; font-size:clamp(9px,1.05vw,13px); letter-spacing:.16em;
     text-transform:uppercase; color:var(--accent-2); font-weight:600; margin-bottom:clamp(8px,1.4vw,18px)}
   .kicker i{width:6px; height:6px; border-radius:50%; background:var(--accent); box-shadow:0 0 12px var(--accent)}
@@ -392,6 +406,7 @@ const R = {
   admRegras:    [272, 227, 1144, 531],
 };
 
+const QR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41"><path stroke="#0b0d11" d="M4 4.5h7m3 0h1m4 0h1m2 0h1m2 0h1m4 0h7m-33 1h1m5 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m4 0h1m3 0h4m1 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h3m3 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h3m1 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m3 0h2m1 0h3m4 0h4m2 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m3 0h1m1 0h3m2 0h2m1 0h2m-23 1h1m1 0h4m1 0h2m1 0h5m1 0h1m1 0h1m5 0h2m1 0h2m1 0h1m-32 1h1m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m1 0h6m4 0h4m-31 1h2m3 0h1m1 0h1m1 0h1m2 0h2m1 0h3m3 0h2m1 0h1m2 0h5m-33 1h1m2 0h1m5 0h2m1 0h1m3 0h2m1 0h2m1 0h1m1 0h4m2 0h1m-29 1h2m2 0h1m1 0h2m2 0h3m2 0h2m1 0h1m1 0h3m1 0h2m3 0h1m-32 1h6m1 0h1m2 0h1m1 0h1m1 0h4m1 0h1m3 0h1m5 0h2m-30 1h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m4 0h2m1 0h1m1 0h1m2 0h2m-30 1h2m2 0h1m3 0h1m3 0h7m4 0h2m1 0h1m1 0h2m1 0h1m-33 1h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m3 0h4m1 0h8m-30 1h2m2 0h1m2 0h2m1 0h1m1 0h5m1 0h5m3 0h1m1 0h1m1 0h1m1 0h1m-33 1h4m1 0h2m2 0h1m1 0h1m2 0h2m2 0h2m3 0h5m1 0h2m1 0h1m-31 1h1m1 0h1m2 0h1m2 0h3m2 0h6m1 0h5m1 0h5m-33 1h2m4 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h5m4 0h1m1 0h1m-30 1h3m4 0h4m2 0h2m1 0h1m3 0h4m1 0h1m1 0h2m1 0h1m-31 1h1m4 0h3m3 0h1m9 0h3m1 0h1m3 0h1m1 0h2m-33 1h1m2 0h2m2 0h2m7 0h1m5 0h1m2 0h1m3 0h4m-33 1h2m1 0h2m1 0h2m2 0h1m2 0h1m1 0h2m1 0h3m3 0h6m2 0h1m-25 1h2m1 0h7m5 0h2m3 0h1m1 0h1m-31 1h7m3 0h1m3 0h2m2 0h7m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h2m1 0h1m2 0h1m1 0h3m3 0h3m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h3m1 0h6m-29 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m4 0h1m-33 1h1m1 0h3m1 0h1m3 0h3m4 0h1m2 0h2m1 0h3m1 0h3m1 0h2m-33 1h1m5 0h1m1 0h2m1 0h2m9 0h1m2 0h8m-33 1h7m2 0h1m1 0h2m3 0h2m5 0h6"/></svg>`;
 const SLIDES = [
   {
     id: 'gancho', t: '0:00', dur: 30, semSite: true,
@@ -603,6 +618,7 @@ const SLIDES = [
   },
   {
     id: 'fecho', t: '7:20', dur: 40, semSite: true,
+    qr: { url: 'marcusalemao.github.io/propgen', lbl: 'abrir no celular e testar' },
     kicker: 'o pedido',
     h1: 'Vender na hora, com <em>rastro</em>.',
     lead: 'A empresa fecha mais rápido porque a resposta certa chega em segundos, e protege margem porque o desconto passa por uma regra que alguém assinou.',
@@ -697,8 +713,10 @@ function montaSlides() {
         ${s.nums ? `<div class="nums">${s.nums.map((n, j) => `
           <div class="num ${n.cls || ''}${cls('n' + j)}" data-k="n${j}"><div class="v">${n.v}</div><div class="k">${n.k}</div></div>`).join('')}</div>` : ''}
         ${s.bullets ? `<ul>${s.bullets.map((b, j) => `<li class="${cls('b' + j).trim()}" data-k="b${j}"><span>${b.t}</span></li>`).join('')}</ul>` : ''}
+        ${s.qr ? `<div class="qrcopy">teste agora: <b>${s.qr.url}</b></div>` : ''}
       </div>
       ${s.resumo ? `<div class="resumo"><b>Em resumo</b><p>${s.resumo}</p></div>` : ''}
+      ${s.qr ? `<div class="qrbox">${QR_SVG}<div class="qrurl">${s.qr.url}</div><div class="qrlbl">${s.qr.lbl}</div></div>` : ''}
     </section>`; }).join('');
 }
 
