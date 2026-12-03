@@ -515,7 +515,7 @@ const SLIDES = [
     ],
   },
   {
-    id: 'concorrentes', t: '1:34', dur: 26, semSite: true,
+    id: 'concorrentes', t: '1:34', dur: 26, semSite: true, larga: true,
     kicker: 'por que não é o que já existe',
     h1: 'O concorrente vende o documento. <em>A gente vende a decisão.</em>',
     lead: 'PandaDoc e Proposify entregam o PDF bonito. Salesforce CPQ é configuração de TI, cara e lenta. Nenhum responde se aquele desconto podia.',
@@ -725,10 +725,10 @@ const SLIDES = [
     ],
   },
   {
-    id: 'fecho', t: '7:15', dur: 45, semSite: true,
+    id: 'fecho', t: '7:15', dur: 45, semSite: true, larga: true,
     kicker: 'o resultado',
     h1: 'O vendedor fecha na visita. <em>Sem esperar por dias.</em>',
-    lead: 'O PropGen devolve ao vendedor o poder de decidir na hora, porque a regra responde em segundos e o que passa do teto sobe pronto para quem assina.',
+    lead: 'A regra responde em segundos e o que passa do teto sobe pronto para quem assina. O vendedor não espera mais por dias.',
     nums: [
       { v: '64%', k: 'decidido sem humano, medido no banco', cls: 'ok' },
       { v: 'R$ 14,3 mi', k: 'parados há mais de 48h, hoje', cls: 'warn' },
@@ -853,7 +853,7 @@ function montaSlides() {
     const cls = (k) => (oc.has(k) ? ' oculto' : '');
     return `
     <section class="slide ${s.shots ? 'site' : ''}${s.falas ? ' cena' : ''}" data-i="${i}">
-      <div class="col ${s.bullets ? 'larga' : ''}">
+      <div class="col ${(s.bullets || s.larga) ? 'larga' : ''}">
         <div class="kicker"><i></i>${s.kicker}</div>
         ${s.h1 ? `<h1>${s.h1}</h1>` : ''}
         ${s.h2 ? `<h2>${s.h2}</h2>` : ''}
