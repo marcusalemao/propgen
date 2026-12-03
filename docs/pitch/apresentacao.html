@@ -517,22 +517,22 @@ const SLIDES = [
   {
     id: 'concorrentes', t: '1:34', dur: 26, semSite: true, larga: true,
     kicker: 'por que não é o que já existe',
-    h1: 'O concorrente vende o documento. <em>Nós vendemos a decisão.</em>',
-    lead: 'PandaDoc e Proposify entregam a proposta bonita. Salesforce CPQ é configuração de TI, cara e lenta. Nenhum responde se aquele desconto podia.',
+    h1: 'O CPQ decide, mas chega com projeto de TI. <em>Nós chegamos com a regra no banco.</em>',
+    lead: 'Salesforce CPQ e DealHub decidem desconto dentro de um projeto de meses, com preço de enterprise. Fora deles, a decisão mora na planilha, no e-mail e no WhatsApp: sem versão, sem vigência e sem rastro.',
     nums: [
-      { v: 'Documento', k: 'o que o mercado entrega hoje', cls: '' },
-      { v: 'Decisão', k: 'regra, alçada e trilha no mesmo lugar', cls: 'acc' },
+      { v: 'CPQ', k: 'meses de projeto, preço de enterprise', cls: '' },
+      { v: 'Planilha', k: 'o jeito de hoje: sem versão e sem rastro', cls: 'acc' },
     ],
     falas: [
-      { at: 300,   txt: 'PandaDoc e Proposify vendem o documento bonito. O Salesforce CPQ vende configuração de TI, cara e lenta.' },
-      { at: 9000,  txt: 'Nenhum dos três responde a pergunta que importa: esse desconto podia?' },
-      { at: 16000, txt: 'Nós vendemos a decisão que autoriza o documento. É outra categoria, e é por isso que a conta fecha.' },
+      { at: 300,   txt: 'O Salesforce CPQ e o DealHub resolvem desconto dentro de um projeto de meses, com preço de enterprise.' },
+      { at: 9000,  txt: 'Fora deles, a decisão mora na planilha, no e-mail e no WhatsApp: sem versão, sem vigência e sem rastro.' },
+      { at: 16000, txt: 'Nós vendemos a decisão que autoriza o desconto, com a regra no banco. É por isso que a conta fecha.' },
     ],
     revela: [ { at: 300, k: 'n0' }, { at: 9000, k: 'n1' } ],
     notes: [
       "1:34 — Sem tela. Comparação direta, sem desmerecer ninguém.",
-      "PandaDoc e Proposify vendem o documento bonito. O Salesforce CPQ vende configuração de TI, caro e lento. Nenhum dos três responde a pergunta que importa: esse desconto podia?",
-      "Nós vendemos a decisão que autoriza o documento. É outra categoria, e é por isso que a conta fecha.",
+      "O Salesforce CPQ e o DealHub resolvem desconto dentro de um projeto de meses, com preço de enterprise. Fora deles, a decisão mora na planilha, no e-mail e no WhatsApp: sem versão, sem vigência e sem rastro.",
+      "Nós vendemos a decisão que autoriza o desconto, com a regra no banco. É por isso que a conta fecha.",
     ],
   },
   {
@@ -564,7 +564,8 @@ const SLIDES = [
     notes: [
       "2:31 — A câmera percorre a rosca, as propostas paradas e volta ao inteiro.",
       "Sessenta e quatro por cento o sistema resolve sozinho: a regra olha o desconto e responde na hora.",
-      "A nossa não é uma delas. Dezoito por cento passa do teto de Caminhões, que é doze, e um milhão e quatrocentos passa da alçada do gestor.",
+      "A nossa não é uma delas. Dezoito por cento passa do teto da linha, que é doze, e um milhão e quatrocentos passa da alçada do gestor.",
+      "E o teto muda por linha: oito em Equipamentos, quinze em Infraestrutura.",
       "Dois motivos para subir. Quem decide é o diretor.",
     ],
   },
@@ -662,7 +663,7 @@ const SLIDES = [
     ],
     notes: [
       "5:29 — A câmera percorre as abas do admin e volta.",
-      "A regra que barrou essa proposta mora aqui: Caminhões, teto de doze, versão dois, com fonte e vigência.",
+      "A regra que barrou essa proposta mora aqui. E não é uma só: são quatro, uma por linha, cada uma com teto, alçada, versão, fonte e vigência.",
       "A base tem seis documentos e dez trechos, cada um com vigência: documento vencido não aparece na resposta.",
       "Embaixo, sete guardrails e oito casos de teste. Sabotei um caso de propósito e ele reprovou o certo.",
     ],
