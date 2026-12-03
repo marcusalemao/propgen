@@ -814,6 +814,36 @@ function preparaCamera() {
   });
 }
 preparaCamera();
+window.addEventListener('resize', () => { ajustaSlides(); });
+
+/* ---------- nenhum slide corta texto ----------
+   O tamanho do texto vem de vw, e o palco é 16:9 encaixado na janela: em telas
+   mais altas (1440x900, 1536x864) o conteúdo crescia mais que a altura e o
+   último item ficava cortado. Aqui, depois de montar, cada coluna que não cabe
+   encolhe o suficiente para caber inteira. */
+function ajustaSlides() {
+  document.querySelectorAll('.slide').forEach((sl) => {
+    const col = sl.querySelector('.col');
+    if (!col) return;
+    col.style.transform = '';
+    col.style.transformOrigin = '';
+    const cs = getComputedStyle(sl);
+    const padTop = parseFloat(cs.paddingTop) || 0;
+    const padBot = parseFloat(cs.paddingBottom) || 0;
+    const altura = sl.clientHeight;
+    if (!altura || !col.offsetHeight) return;
+    const site = sl.classList.contains('site');
+    /* nos slides com site a coluna é ancorada embaixo e cresce para cima */
+    const excesso = site
+      ? padTop - col.offsetTop
+      : (col.offsetTop + col.offsetHeight) - (altura - padBot);
+    if (excesso > 1) {
+      const k = Math.max(0.62, (col.offsetHeight - excesso) / col.offsetHeight);
+      col.style.transformOrigin = site ? 'left bottom' : 'left top';
+      col.style.transform = `scale(${k.toFixed(3)})`;
+    }
+  });
+}
 
 /* ---------- monta os slides ---------- */
 function montaSlides() {
@@ -1144,6 +1174,7 @@ function vai(i, forcar) {
       else { rodando = false; atualizaHud(); transmiteEstado(); pintaApresentador(); }
     });
   }
+  requestAnimationFrame(ajustaSlides);
   document.getElementById('hud-slide').textContent = `${idx + 1} / ${SLIDES.length}`;
   document.getElementById('m-pos').textContent = `${idx + 1} / ${SLIDES.length}`;
   pintaNotas();
@@ -1387,6 +1418,7 @@ document.getElementById('ap-reinicia').onclick = () => enviaComando('reinicia');
 /* ---------- inicia ---------- */
 if (new URLSearchParams(location.search).get('legenda') === 'off') document.body.classList.add('sem-legenda');
 montaSlides();
+ajustaSlides();
 pintaNotas();
 const inicial = location.hash.replace('#', '');
 const i0 = SLIDES.findIndex(s => s.id === inicial);
