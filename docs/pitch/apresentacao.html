@@ -1575,6 +1575,8 @@ function inicia() {
 
 function reinicia() {
   paraContagem();          /* se estava contando, a contagem morre aqui */
+  rodando = false;         /* para o relógio antes de calar a voz: nada de publicar 'tocando' */
+  comecou = false;
   paraVozPalco();
   if (typeof paraLeitura === 'function') paraLeitura();
   /* microfone desligado na mão: nada de comando, para não voltar a tocar só */
@@ -1846,7 +1848,7 @@ function anotaOrigem(m) {
       avisoOrigemEm = Date.now();
       avisaEscuta('2 palcos nesta sala · feche a aba antiga do deck', true);
     }
-  } else if (avisoOrigemEm && /2 palcos/.test(avisoEscuta.textContent || '')) {
+  } else if (avisoOrigemEm && /2 palcos/.test((avisoEscuta && avisoEscuta.textContent) || '')) {
     avisoOrigemEm = 0; avisaEscuta('');
   }
 }
@@ -1854,7 +1856,7 @@ function aplicaEstado(m) {
   if (!m || typeof m.relogio !== 'number' || typeof m.rodando !== 'boolean') return;
   /* estado de uma versão antiga da página não manda no painel */
   if (!('conta' in m) || !('voz' in m)) return;
-  if (m.origem && m.origem === origemEstado && m.ms && m.ms <= ultimoMsEstado) return;  /* chegou atrasado */
+  if (m.origem && m.origem === origemEstado && m.ms && m.ms < ultimoMsEstado) return;   /* chegou atrasado */
   if (m.origem) origemEstado = m.origem;
   if (m.ms) ultimoMsEstado = m.ms;
   anotaOrigem(m);
