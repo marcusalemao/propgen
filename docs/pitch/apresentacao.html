@@ -1292,7 +1292,9 @@ function enquadra(tela, chave, fit = 0.86) {
     const col = document.querySelector('.slide.on .col');
     const st2 = document.getElementById('stage').getBoundingClientRect().top;
     const limite = (col ? col.getBoundingClientRect().top - st2 : sh) - 6;
-    ty = Math.min(ty, limite - s * (y + h));
+    /* o anel é desenhado 8px maior que o retângulo: o respiro dele também
+       precisa caber acima da legenda, senão a borda de baixo some na faixa */
+    ty = Math.min(ty, limite - s * (y + h) - 8 * s);
     ty = Math.max(ty, -s * y);
   }
   camera.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${s.toFixed(4)})`;
@@ -1454,9 +1456,15 @@ let AUTO = new URLSearchParams(location.search).get('auto') !== 'off';
 function limpaAgenda() { agenda = []; agendaT = 0; }
 function em(ms, fn, tag) { agenda.push({ at: ms, fn, feito: false, tag }); }
 function depois(ms, fn) { em(agendaT + ms, fn); }
+let tiqueMs = 0;                 /* âncora do tique em tempo real */
 setInterval(() => {
-  if (!rodando) return;
-  agendaT += 100;
+  if (!rodando) { tiqueMs = 0; return; }
+  const agora = performance.now();
+  if (!tiqueMs) tiqueMs = agora - 100;
+  let passo = agora - tiqueMs;
+  tiqueMs = agora;
+  if (passo > 1200) passo = 1200;  /* aba congelada: não pula um bloco inteiro */
+  agendaT += passo;
   const lista = agenda;
   for (const it of lista) {
     if (it.feito || agendaT < it.at) continue;
@@ -1757,9 +1765,16 @@ function atualizaHud() {
   if (pinoHud) pinoHud.style.left = pctHud + '%';
   document.getElementById('hud-clock').style.color = relogio > TOTAL ? 'var(--warn)' : 'var(--ink)';
 }
+let segundoMs = 0;               /* mesma ideia no relógio de 1s */
 setInterval(() => {
   if (MODO_AP && recebeuEstado) return; // seguidor: quem manda no relógio é o palco
-  if (rodando && !audioNoComando()) { relogio += 1; atualizaHud(); transmiteEstado(); }
+  if (!rodando || audioNoComando()) { segundoMs = 0; return; }
+  const agora = performance.now();
+  if (!segundoMs) segundoMs = agora - 1000;
+  const passos = Math.floor((agora - segundoMs) / 1000);
+  if (passos <= 0) return;
+  segundoMs += passos * 1000;
+  relogio += passos; atualizaHud(); transmiteEstado();
 }, 1000);
 
 /* ---------- teclado ---------- */
