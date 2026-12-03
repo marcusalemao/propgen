@@ -908,7 +908,7 @@ function enquadra(tela, chave, fit = 0.86) {
   /* a faixa de texto ocupa o rodapé: o bloco enquadrado só pode usar o que sobra acima dela */
   const colOn = document.querySelector('.slide.on .col');
   const livre = cheia ? sh : Math.max(180, (colOn ? colOn.getBoundingClientRect().top : sh * 0.62) - 14);
-  const alvoW = sw * fit, alvoH = Math.min(sh * fit, livre - 16);
+  const alvoW = sw * fit, alvoH = Math.min(sh * fit, (livre - 16) * 0.92);
   let s = Math.min(alvoW / w, alvoH / h);
   s = Math.min(s, 4.2);
   if (cheia) s = Math.min(sw / 1440, sh / 900);           /* tela cheia: preenche exato */
