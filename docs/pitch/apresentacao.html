@@ -1822,13 +1822,45 @@ let aplicando = false;
 const fmtT = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 let recebeuEstado = false, ultimoEstado = 0;
+/* cada janela se identifica: assim o painel sabe de quem é o estado e descarta
+   o que chega atrasado ou de uma aba antiga aberta na mesma sala */
+const ORIGEM = Math.random().toString(36).slice(2, 8);
 function transmiteEstado(forca) {
   if (!canal || aplicando || MODO_AP) return; // o painel é seguidor: nunca manda estado
-  canal.postMessage({ tipo: 'estado', idx, relogio, rodando, conta, voz: vozPalco ? vozPalco.id : null, vozBloqueada });
+  canal.postMessage({ tipo: 'estado', origem: ORIGEM, ms: Date.now(),
+    idx, relogio, rodando, conta, voz: vozPalco ? vozPalco.id : null, vozBloqueada });
   publicaEstado(!!forca);
 }
 let estadoAnterior = { relogio: 0, rodando: false };
+let ultimoMsEstado = 0, origemEstado = null, reinicioEm = 0;
+/* duas abas do deck abertas na mesma sala brigam pelo relógio: quando isso
+   acontece, o painel avisa em vez de deixar o tempo pular sozinho */
+const origens = new Map();
+let avisoOrigemEm = 0;
+function anotaOrigem(m) {
+  if (!m || !m.origem) return;
+  origens.set(m.origem, Date.now());
+  for (const [o, quando] of origens) if (Date.now() - quando > 8000) origens.delete(o);
+  if (origens.size > 1) {
+    if (Date.now() - avisoOrigemEm > 6000) {
+      avisoOrigemEm = Date.now();
+      avisaEscuta('2 palcos nesta sala · feche a aba antiga do deck', true);
+    }
+  } else if (avisoOrigemEm && /2 palcos/.test(avisoEscuta.textContent || '')) {
+    avisoOrigemEm = 0; avisaEscuta('');
+  }
+}
 function aplicaEstado(m) {
+  if (!m || typeof m.relogio !== 'number' || typeof m.rodando !== 'boolean') return;
+  /* estado de uma versão antiga da página não manda no painel */
+  if (!('conta' in m) || !('voz' in m)) return;
+  if (m.origem && m.origem === origemEstado && m.ms && m.ms <= ultimoMsEstado) return;  /* chegou atrasado */
+  if (m.origem) origemEstado = m.origem;
+  if (m.ms) ultimoMsEstado = m.ms;
+  anotaOrigem(m);
+  /* recém reiniciado ou pausado: um estado que saiu antes do comando não pode
+     dar play no painel, senão parece que o deck começou sozinho */
+  if (m.rodando && Date.now() - reinicioEm < 1500) return;
   recebeuEstado = true; ultimoEstado = Date.now();
   /* voltou ao zero parado: é recomeço, mesmo vindo de outro aparelho */
   if (m.relogio === 0 && !m.rodando && !m.conta &&
@@ -1860,7 +1892,9 @@ function aplicaEstado(m) {
   aplicando = true;
   if (m.idx !== idx) vai(m.idx);
   aplicando = false;
-  if (!narrando) relogio = m.relogio;   /* com a voz tocando, quem manda é o áudio */
+  /* o relógio do painel é o do palco, menos quando é o próprio celular que
+     está tocando (voz local) ou ouvindo pelo microfone: aí quem manda é ele */
+  if (!vozLocal && !escutando) relogio = m.relogio;
   rodando = m.rodando;
   atualizaHud(); pintaApresentador();
 }
@@ -1870,6 +1904,7 @@ function aplicaEstado(m) {
 let ultimaChave = '', ultimaQuando = 0;
 function executaComando(m) {
   if (!m) return;
+  marcaAtivo();                        /* quem recebe comando está apresentando */
   const { tipo, ...semTipo } = m;      /* a sala e a janela ao lado marcam diferente */
   const chave = JSON.stringify(semTipo);
   const agora = Date.now();
@@ -1936,7 +1971,12 @@ function ligaRemoto() {
       if (MODO_AP) { aplicaEstado(payload); pintaSala(); }
     });
     remoto.on('broadcast', { event: 'comando' }, ({ payload }) => { if (!MODO_AP) executaComando(payload); });
-    remoto.on('broadcast', { event: 'pede' }, () => { ultimoPede = Date.now(); if (!MODO_AP) publicaEstado(true); });
+    remoto.on('broadcast', { event: 'pede' }, () => {
+      ultimoPede = Date.now();
+      if (MODO_AP) return;
+      if (Date.now() < ativoAte) marcaAtivo();   /* pedido só acorda palco em uso */
+      publicaEstado(true);
+    });
     remoto.subscribe((st) => {
       remotoOk = st === 'SUBSCRIBED';
       pintaSala();
@@ -1949,7 +1989,12 @@ function ligaRemoto() {
 }
 
 let interagiu = false;
-['keydown', 'pointerdown'].forEach((t) => addEventListener(t, () => { interagiu = true; }, { passive: true }));
+/* palco ativo = abriu agora, recebeu comando ou foi tocado há pouco. Aba velha
+   esquecida numa sala não publica mais nada, então não arrasta o relógio de quem
+   está apresentando. */
+let ativoAte = Date.now() + 5 * 60 * 1000;
+const marcaAtivo = () => { ativoAte = Date.now() + 5 * 60 * 1000; };
+['keydown', 'pointerdown'].forEach((t) => addEventListener(t, () => { interagiu = true; marcaAtivo(); }, { passive: true }));
 
 let ultimoPede = 0;
 function publicaEstado(forca) {
@@ -1957,11 +2002,14 @@ function publicaEstado(forca) {
   /* sem interação o palco fica quieto para não arrastar a sala, mas se alguém
      abriu o painel e está pedindo estado, ele responde por dois minutos */
   if (document.hidden) return;
+  if (rodando) marcaAtivo();                    /* tocando é sinal de que está em uso */
+  if (Date.now() > ativoAte) return;
   if (!interagiu && Date.now() - ultimoPede > 120000) return;
   const agora = Date.now();
   if (!forca && agora - ultimoRemoto < 550) return;
   ultimoRemoto = agora;
-  remoto.send({ type: 'broadcast', event: 'estado', payload: { idx, relogio, rodando, conta, voz: vozPalco ? vozPalco.id : null, vozBloqueada } });
+  remoto.send({ type: 'broadcast', event: 'estado', payload: { origem: ORIGEM, ms: agora,
+    idx, relogio, rodando, conta, voz: vozPalco ? vozPalco.id : null, vozBloqueada } });
 }
 
 /* O microfone e a voz moram no aparelho de quem apresenta, não no palco. Quando
@@ -1986,7 +2034,7 @@ function paraAparelho() {
 }
 
 function mandaComando(m) {
-  if (MODO_AP && (m.dir === 'reinicia' || m.dir === 'pausa')) paraAparelho();
+  if (MODO_AP && (m.dir === 'reinicia' || m.dir === 'pausa')) { paraAparelho(); reinicioEm = Date.now(); }
   if (canal) canal.postMessage({ tipo: 'comando', ...m });
   if (MODO_AP && PODE_CONTROLAR && remoto && remotoOk) {
     remoto.send({ type: 'broadcast', event: 'comando', payload: m });
@@ -2527,8 +2575,9 @@ function usaVoz(id) {
   pintaChips();
   desligaEscutaLocal();                    /* microfone e voz não andam juntos */
   vozPendente = id;
-  if (rodando && !conta) { aplicaVozPendente(); return; }
-  if (!conta) { if (relogio === 0) enviaComando('inicia'); else enviaComando('pausa'); }
+  /* com o deck andando, a voz entra na hora. Parado, escolher voz é só escolher:
+     quem dá o play é o botão começar, com a contagem de 5. */
+  if (rodando && !conta) aplicaVozPendente();
 }
 
 function pintaListaVozes() {
