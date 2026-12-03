@@ -305,6 +305,10 @@
     background:rgba(255,255,255,.1);overflow:hidden}
   #apres .linha .p i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s linear}
   #apres .linha.feita .p{opacity:.25}
+  /* passou do tempo da frase: fica laranja, com o quanto passou */
+  #apres .linha.atraso,#apres .linha.on.atraso{box-shadow:inset 0 0 0 1px rgba(224,160,48,.55)}
+  #apres .linha.atraso .dur{color:#F2B23C;background:rgba(224,160,48,.22)}
+  #apres .linha.atraso .p i{background:#E0A030}
   #apres .linha.feita{opacity:.18}
   #apres .linha.on{opacity:1;font-weight:700;color:#fff;background:rgba(56,132,255,.18);
     box-shadow:inset 0 0 0 1px rgba(56,132,255,.5)}
@@ -1657,20 +1661,28 @@ function pintaApresentador() {
   el.forEach((n, i) => {
     n.classList.toggle('on', i === atual);
     n.classList.toggle('feita', i < atual);
-    const barra = n.querySelector('.p i');
-    if (barra) {
-      const d = apLinhas[i] ? apLinhas[i].dur : 0;
-      const usado = decorrido - (apLinhas[i] ? apLinhas[i].t0 : 0);
-      const pctFala = i < atual ? 100
-        : (i === atual ? (escutando ? Math.round(coberturaAtual * 100) : (d > 0 ? Math.min(100, (usado / d) * 100) : 0)) : 0);
-      barra.style.width = pctFala + '%';
+    const d = apLinhas[i] ? apLinhas[i].dur : 0;
+    let usado = 0;
+    if (i < atual) usado = d;
+    else if (i === atual) {
+      /* no modo escuta o relógio do palco fica parado: o tempo da frase é medido
+         no relógio de parede, senão a barra e o atraso nunca andariam */
+      usado = escutando ? (Date.now() - apFalaDesde) / 1000
+                        : decorrido - (apLinhas[i] ? apLinhas[i].t0 : 0);
     }
+    const passou = i === atual && d > 0 && usado > d;
+    n.classList.toggle('atraso', passou);
+    const barra = n.querySelector('.p i');
+    if (barra) barra.style.width = (i < atual ? 100 : Math.min(100, d > 0 ? (usado / d) * 100 : 0)) + '%';
+    const chip = n.querySelector('.dur');
+    if (chip) chip.textContent = passou ? '+' + Math.round(usado - d) + 's' : d + 's';
   });
   const txt = apLinhas[atual] ? apLinhas[atual].txt : '';
   const ag = document.getElementById('ap-agora');
   if (ag.textContent !== txt) ag.textContent = txt;
   if (atual !== apFala) {
     apFala = atual;
+    apFalaDesde = Date.now();
     if (el[atual]) el[atual].scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 }
@@ -1760,6 +1772,11 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const btnEscuta = document.getElementById('ap-escuta');
 const avisoEscuta = document.getElementById('ap-escuta-aviso');
 let rec = null, escutando = false, ultimas = [], desdeAvanco = 0, coberturaAtual = 0;
+let apFalaDesde = Date.now();
+
+/* escutando, o palco fica congelado: o painel se repinta para a barra e o
+   atraso da frase andarem no relógio de parede */
+setInterval(() => { if (escutando) pintaApresentador(); }, 500);
 
 const semAcento = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const palavrasDe = (s) => semAcento(s).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 3);
