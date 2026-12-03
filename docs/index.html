@@ -577,9 +577,7 @@
     </div>
     <div class="corpo" id="gaveta-corpo"><div class="skeleton"></div><div class="skeleton"></div></div>
     <div class="pe">
-      <div class="pwa-linha"><b id="pwa-estado">Alertas no celular: verificando…</b></div>
-      <button id="btn-push" style="width:100%">Ativar alertas no celular</button>
-      <p class="footnote" style="margin:0; font-size:10.8px" id="pwa-dica"></p>
+      <p class="footnote" style="margin:0; font-size:10.8px">O aviso chega para quem está logado com o perfil que assina. A aprovação acontece aqui, com ator, hora e canal na trilha.</p>
     </div>
   </div>
 </div>
@@ -1038,15 +1036,15 @@ function renderAdmin() {
     <div class="card" style="margin-top:16px" id="adm-alertas">
       <div class="head-row"><h3>Alerta de urgência para quem assina</h3><span class="sub" style="margin:0">política versionada · 3 degraus</span></div>
       <p class="sub" style="margin:0 0 12px; color:var(--ink-2); line-height:1.6">
-        Proposta acima do teto que fica parada vira aviso dentro do app (sino) e push no celular de quem tem o PropGen instalado.
+        Proposta acima do teto que fica parada vira aviso no sino de quem está logado com o perfil que assina — o gestor não precisa estar na mesa.
         O aviso carrega o caso pronto: cliente, valor, desconto contra teto e há quantas horas está parada. A aprovação acontece no app, com ator, hora e canal na trilha.
       </p>
-      <table><thead><tr><th>Degrau</th><th class="num">Depois de</th><th>Vai para</th><th>Canal</th></tr></thead><tbody>
-        <tr><td><b>1 · aviso</b></td><td class="num">2h</td><td>quem a regra manda assinar <span style="color:var(--muted)">(sobe para diretor quando o valor passa da alçada)</span></td><td>sino + push</td></tr>
-        <tr><td><b>2 · escalada</b></td><td class="num">8h</td><td>um papel acima de quem recebeu o degrau 1</td><td>sino + push</td></tr>
-        <tr><td><b>3 · crítico</b></td><td class="num">24h</td><td>RevOps, que vê o processo travado</td><td>sino + push</td></tr>
+      <table><thead><tr><th>Degrau</th><th class="num">Depois de</th><th>Vai para</th><th>Onde aparece</th></tr></thead><tbody>
+        <tr><td><b>1 · aviso</b></td><td class="num">2h</td><td>quem a regra manda assinar <span style="color:var(--muted)">(sobe para diretor quando o valor passa da alçada)</span></td><td>sino do app</td></tr>
+        <tr><td><b>2 · escalada</b></td><td class="num">8h</td><td>um papel acima de quem recebeu o degrau 1</td><td>sino do app</td></tr>
+        <tr><td><b>3 · crítico</b></td><td class="num">24h</td><td>RevOps, que vê o processo travado</td><td>sino do app</td></tr>
       </tbody></table>
-      <p class="footnote">Sem inscrição de push, o aviso fica só no sino e não conta como enviado: quando a pessoa instala o app e ativa os alertas, o que estava esperando chega. Quem não tem o app instalado não recebe push, e é por isso que instalar o app é parte do processo, não um extra.</p>
+      <p class="footnote">Hoje o aviso vive dentro do app, para o perfil que está logado. Para venda de verdade, o mesmo aviso sai como push no celular de quem assina: o envio já está escrito no Worker, falta só ligar a chave.</p>
     </div>
     <div class="card" style="margin-top:16px">
       <div class="head-row"><h3>Regras versionadas por linha</h3><span class="sub" style="margin:0">${d.regras.length} linhas</span></div>
@@ -1671,29 +1669,8 @@ async function ativarPush() {
     btn.disabled = false;
   }
 }
-$('#btn-push').onclick = ativarPush;
-
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  promptInstalar = e;
-  pintaPWA('Instale o PropGen no celular', 'Com o app instalado, o alerta chega como notificação, mesmo com a aba fechada.');
-  const btn = $('#btn-push');
-  btn.textContent = 'Instalar app no celular';
-  btn.onclick = async () => { promptInstalar.prompt(); promptInstalar = null; };
-});
-
-(async function preparaPWA() {
-  if ('serviceWorker' in navigator) {
-    try { await navigator.serviceWorker.register('sw.js', { scope: './' }); } catch (e) {}
-  }
-  if (instalado) {
-    pintaPWA('App instalado neste aparelho', 'Ative os alertas para receber o aviso de urgência fora do app.');
-  } else if (ehIOS) {
-    pintaPWA('No iPhone: instale para receber push', 'Compartilhar → Adicionar à Tela de Início. O push do iOS só funciona com o app instalado (iOS 16.4+).');
-  } else if (!promptInstalar) {
-    pintaPWA('Alertas no celular', 'No Android, use o menu do Chrome → Instalar app. O aviso chega como notificação.');
-  }
-})();
+/* push no celular fica fora do escopo agora: quando for venda de verdade, o mesmo aviso
+   sai por Web Push (código em worker/src/push.ts). Aqui o aviso é dentro do app. */
 
 loadAlertas();
 setInterval(() => { if (!document.hidden) loadAlertas(); }, 120000);
