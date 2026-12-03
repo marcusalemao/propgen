@@ -348,6 +348,25 @@
     margin-top:6px;letter-spacing:.02em}
   #apres .sala.on{display:block}
   #apres .sala b{color:#cfe0ff;font-weight:600}
+  /* o mesmo link serve no celular e no notebook: em tela larga o painel vira uma
+     coluna centrada com tipo grande, que é o que se lê de longe */
+  #apres .dica-teclado{display:none;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    color:var(--muted);letter-spacing:.02em;margin-top:-6px}
+  #apres .dica-teclado b{color:#cfe0ff;font-weight:600}
+  @media (min-width:900px){
+    #apres{max-width:980px;margin:0 auto;padding:32px 40px 30px;gap:18px}
+    #apres .topo{font-size:12px}
+    #apres .rel b{font-size:26px}
+    #apres .rel em{font-size:11.5px}
+    #apres .noar h2{font-size:22px}
+    #apres .agora{padding:16px 20px 17px}
+    #apres .agora #ap-agora{font-size:26px;line-height:1.34}
+    #apres #ap-script .linha{font-size:18px;line-height:1.42;padding:11px 14px 12px}
+    #apres #ap-script .linha.on{font-size:20px}
+    #apres #ap-script .linha .dur{font-size:12px}
+    body.sem-teclado #apres .dica-teclado{display:none}
+    #apres .dica-teclado{display:block}
+  }
 </style>
 </head>
 <body>
@@ -429,6 +448,7 @@
     </div>
     <span id="ap-busca-fim">8:00</span>
   </div>
+  <div class="dica-teclado" id="ap-dica">teclado: <b>→</b> avança · <b>←</b> volta · <b>espaço</b> avança · <b>P</b> pausa · <b>R</b> reinicia · arraste o trilho para pular</div>
   <div class="controles">
     <button id="ap-ant">‹</button>
     <button id="ap-pausa">pausar</button>
@@ -1945,6 +1965,8 @@ document.getElementById('ap-reinicia').onclick = () => enviaComando('reinicia');
 
 /* ---------- inicia ---------- */
 if (new URLSearchParams(location.search).get('legenda') === 'off') document.body.classList.add('sem-legenda');
+/* dedo em vez de teclado: a dica de atalhos não serve no celular */
+if (!matchMedia('(pointer:fine)').matches && navigator.maxTouchPoints > 0) document.body.classList.add('sem-teclado');
 montaSlides();
 ajustaSlides();
 pintaNotas();
