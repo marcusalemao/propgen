@@ -81,3 +81,23 @@ curl -X POST https://propgen-api.<subdominio>.workers.dev/alertas/disparar
 - **iPhone (Safari 16.4+):** Compartilhar → *Adicionar à Tela de Início*, e abrir pelo ícone. O push do iOS
   só funciona com o app instalado; no navegador a opção nem aparece.
 - A assinatura fica em `push_subs`. Endpoint que devolve 404/410 é removido sozinho no disparo seguinte.
+
+## 6. Criar regra pela tela (e o interpretador em linguagem humana)
+
+A tela de admin cria regra de verdade: a pessoa escreve a política como falaria ("caminhões 14%, acima de
+700 mil é o diretor"), a IA preenche os campos e o banco grava a versão nova. A versão anterior não é
+editada: ela ganha `vigencia_fim` na véspera e continua na trilha (`regra_eventos`).
+
+Três peças:
+
+1. **Postgres** — `criar_regra()` é a única porta de escrita em `regras`. Valida teto (0 a 60), alçada,
+   papel, documento existente e impede versão que comece antes da atual. `simular_regra()` responde o que
+   a regra vigente faria com um valor e um desconto, sem gravar nada.
+2. **Função `propgenRegras`** (Base44, `functions/propgenRegras.ts`) — lê a frase com o Gemini, preenche os
+   campos e chama as funções do banco. A chave de IA fica no servidor; o navegador nunca a vê.
+   Ações: `interpretar`, `criar`, `simular`, `listar`.
+3. **Site** — cartão "Criar uma regra" na aba de papéis do admin.
+
+Enquanto o Worker não estiver publicado, é essa função que o site chama. Para produção, o caminho é a
+mesma lógica no Worker, atrás de login: hoje `criar_regra` está liberada para a chave anon porque os dados
+são fictícios e o protótipo precisa funcionar no link público.

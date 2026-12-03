@@ -306,6 +306,39 @@
     .card table{min-width:520px}
     .donut{flex-wrap:wrap}
   }
+
+/* criar regra */
+.cr-passo{border-top:1px solid var(--line-2); padding:14px 0 4px}
+.cr-passo:first-of-type{border-top:0; padding-top:4px}
+.cr-rot{font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:650; margin-bottom:8px}
+#cr-texto{width:100%; border:1px solid var(--line); border-radius:10px; padding:11px 12px; font:inherit; font-size:12.8px; color:var(--ink); background:var(--panel); resize:vertical; line-height:1.5; box-sizing:border-box}
+#cr-texto:focus{outline:none; border-color:var(--acc); box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.cr-linha{display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap}
+.cr-btn{font:inherit; font-size:12.2px; font-weight:600; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer}
+.cr-btn:hover{border-color:var(--acc)}
+.cr-btn.primario{background:var(--acc); border-color:var(--acc); color:#fff}
+.cr-btn:disabled{opacity:.55; cursor:default}
+.cr-status{font-size:11.4px; color:var(--muted); line-height:1.5; max-width:560px}
+.cr-chips{display:flex; gap:7px; flex-wrap:wrap; margin-top:9px}
+.cr-chip{font:inherit; font-size:11px; padding:5px 10px; border-radius:99px; border:1px dashed var(--line); background:transparent; color:var(--ink-2); cursor:pointer}
+.cr-chip:hover{border-style:solid; border-color:var(--acc); color:var(--ink)}
+.cr-leitura{margin-top:11px; padding:11px 13px; border-radius:10px; background:rgba(59,130,246,.08); border:1px solid rgba(59,130,246,.22); font-size:12.3px; line-height:1.55}
+.cr-meta{margin-top:5px; font-size:10.8px; color:var(--muted)}
+.cr-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:10px}
+.cr-grid label{display:flex; flex-direction:column; gap:5px; font-size:10.8px; color:var(--muted); letter-spacing:.02em}
+.cr-grid input,.cr-grid select{font:inherit; font-size:12.4px; padding:8px 9px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--ink); width:100%; box-sizing:border-box}
+.cr-ok{margin-top:14px; padding:13px 15px; border-radius:11px; background:rgba(34,197,94,.09); border:1px solid rgba(34,197,94,.3)}
+.cr-ok-tit{font-size:13px; margin-bottom:4px}
+.cr-ok-lin{font-size:12px; color:var(--ink-2); line-height:1.55}
+.cr-ok-sim{margin-top:9px; padding-top:9px; border-top:1px solid rgba(34,197,94,.25); font-size:12px; line-height:1.55}
+.cr-trilha{margin-top:6px}
+.cr-ev{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; padding:7px 0; border-top:1px solid var(--line-2); font-size:11.8px; color:var(--ink-2)}
+.cr-ev-acao{font-size:10px; text-transform:uppercase; letter-spacing:.05em; padding:2px 7px; border-radius:99px; background:rgba(148,163,184,.18); color:var(--ink-2)}
+.cr-ev-acao.ok{background:rgba(34,197,94,.16); color:var(--ok)}
+.cr-ev-hora{margin-left:auto; color:var(--muted); font-size:10.6px}
+.cr-ev-txt{flex-basis:100%; font-size:11.4px; color:var(--muted); font-style:italic; line-height:1.5}
+.cr-mais summary{cursor:pointer; font-size:11.8px; color:var(--ink-2); margin-top:14px}
+.cr-mais summary:hover{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1048,7 +1081,7 @@ function renderAdmin() {
     </div>
     <div class="card" style="margin-top:16px">
       <div class="head-row"><h3>Regras versionadas por linha</h3><span class="sub" style="margin:0">${d.regras.length} linhas</span></div>
-      <table><thead><tr><th>Linha</th><th class="num">Desconto máx.</th><th class="num">Alçada</th><th>Aprova</th><th>Fonte</th><th class="num">Versão</th><th>Vigência</th></tr></thead><tbody>
+      <table><thead><tr><th>Linha</th><th class="num">Desconto máx.</th><th class="num">Alçada</th><th>Aprova</th><th>Fonte</th><th class="num">Versão</th><th>Vigência</th></tr></thead><tbody id="adm-regras-corpo">
       ${d.regras.map((r) => `
         <tr>
           <td><b>${esc(r.familia_produto)}</b></td>
@@ -1064,23 +1097,58 @@ function renderAdmin() {
       <p class="footnote">Trocar um limite aqui muda a decisão da próxima proposta e não reescreve a trilha das antigas: cada uma guarda a versão da regra que a decidiu.</p>
     </div>
     <div class="card" style="margin-top:16px" id="adm-como-regra">
-      <div class="head-row"><h3>Como se cria uma regra</h3><span class="sub" style="margin:0">RevOps · quatro passos, nenhum deles é treinar modelo</span></div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-bottom:14px">
-        <div class="mini"><b>1 · Abre uma versão</b><p>RevOps cria a versão nova daquela linha. A antiga não é editada nem apagada.</p></div>
-        <div class="mini"><b>2 · Define quatro números</b><p>Teto de desconto, alçada em reais, papel que aprova acima do teto e vigência.</p></div>
-        <div class="mini"><b>3 · Aponta a fonte</b><p>Escolhe o documento que sustenta a regra. É esse texto que a busca traz para justificar a decisão.</p></div>
-        <div class="mini"><b>4 · Salva</b><p>A próxima proposta já decide com a versão nova. As antigas seguem guardando a versão que as decidiu.</p></div>
+      <div class="head-row"><h3>Criar uma regra</h3><span class="sub" style="margin:0">RevOps · a versão antiga não é editada nem apagada</span></div>
+
+      <div class="cr-passo">
+        <div class="cr-rot">1 · descreva a regra como você falaria</div>
+        <textarea id="cr-texto" rows="2" placeholder="Ex.: para caminhões o vendedor pode dar até 14% sem ninguém assinar, e acima de 700 mil reais quem aprova é o diretor"></textarea>
+        <div class="cr-linha">
+          <button id="cr-interpretar" class="cr-btn">Interpretar com IA</button>
+          <span id="cr-status" class="cr-status">a IA lê a frase e preenche os campos. Ela não decide desconto: quem decide é a regra no banco.</span>
+        </div>
+        <div class="cr-chips">
+          <button class="cr-chip" data-t="Para caminhões o vendedor pode dar até 14% sem ninguém assinar. Acima de 700 mil reais quem aprova é o diretor.">caminhões: 14% e diretor acima de 700 mil</button>
+          <button class="cr-chip" data-t="Infraestrutura sobe o teto para 18% e a alçada do gestor para 900 mil a partir de hoje.">infraestrutura: 18% e alçada de 900 mil</button>
+          <button class="cr-chip" data-t="Equipamentos: desconto máximo de 10% e o gestor aprova até 2 milhões.">equipamentos: 10% e alçada de 2 milhões</button>
+        </div>
+        <div id="cr-leitura" class="cr-leitura" hidden></div>
       </div>
-      <table><thead><tr><th>Campo</th><th>O que decide</th><th>Exemplo real (Caminhões v2)</th></tr></thead><tbody>
-        <tr><td class="mono">familia_produto</td><td>qual linha a regra cobre</td><td><b>Caminhões</b></td></tr>
-        <tr><td class="mono">desconto_maximo</td><td>teto que a regra libera sozinha</td><td class="num"><b>12%</b></td></tr>
-        <tr><td class="mono">alcada_valor</td><td>valor até onde o gestor decide</td><td class="num">R$ 500.000</td></tr>
-        <tr><td class="mono">papel_aprovador</td><td>quem assina acima do teto ou da alçada</td><td>gestor → <b>diretor</b> acima de R$ 500 mil</td></tr>
-        <tr><td class="mono">vigencia_inicio / fim</td><td>de quando até quando vale</td><td>01/08/2026 → sem fim <span style="color:var(--muted)">(a v1 de 2025, 20%, está expirada)</span></td></tr>
-        <tr><td class="mono">doc_id</td><td>documento que sustenta a regra</td><td>Tabela de Descontos por Linha de Produto</td></tr>
-      </tbody></table>
-      <p class="footnote">A regra é uma linha no banco comparada por código, não um texto que a IA interpreta: <b>12% é maior ou menor que o pedido</b>, ponto. O vetor serve para achar o documento que justifica a regra, nunca para escolher preço. Sem regra vigente para a linha, o sistema não decide: pede o cadastro.</p>
-    </div>`;
+
+      <div class="cr-passo">
+        <div class="cr-rot">2 · confira os campos e crie a versão</div>
+        <div class="cr-grid">
+          <label>Linha de produto<input id="cr-familia" list="cr-linhas" placeholder="Caminhões"><datalist id="cr-linhas"></datalist></label>
+          <label>Teto de desconto (%)<input id="cr-teto" type="number" step="0.5" min="0" max="60" placeholder="14"></label>
+          <label>Alçada do gestor (R$)<input id="cr-alcada" type="number" step="1000" min="0" placeholder="700000"></label>
+          <label>Aprova acima do teto<select id="cr-papel">
+            <option value="gestor">gestor</option><option value="diretor">diretor</option>
+            <option value="revops">revops</option><option value="vendedor">vendedor</option></select></label>
+          <label>Vigência começa<input id="cr-inicio" type="date"></label>
+          <label>Documento que sustenta<select id="cr-doc"><option value="">sem documento</option></select></label>
+        </div>
+        <div class="cr-linha">
+          <button id="cr-criar" class="cr-btn primario">Criar versão nova</button>
+          <span id="cr-save" class="cr-status"></span>
+        </div>
+      </div>
+
+      <div id="cr-resultado" hidden></div>
+      <div id="cr-trilha" class="cr-trilha"></div>
+
+      <details class="cr-mais">
+        <summary>o que cada campo decide, com o exemplo da Caminhões v2</summary>
+        <table style="margin-top:10px"><thead><tr><th>Campo</th><th>O que decide</th><th>Exemplo real (Caminhões v2)</th></tr></thead><tbody>
+          <tr><td class="mono">familia_produto</td><td>qual linha a regra cobre</td><td><b>Caminhões</b></td></tr>
+          <tr><td class="mono">desconto_maximo</td><td>teto que a regra libera sozinha</td><td class="num"><b>12%</b></td></tr>
+          <tr><td class="mono">alcada_valor</td><td>valor até onde o gestor decide</td><td class="num">R$ 500.000</td></tr>
+          <tr><td class="mono">papel_aprovador</td><td>quem assina acima do teto ou da alçada</td><td>gestor → <b>diretor</b> acima de R$ 500 mil</td></tr>
+          <tr><td class="mono">vigencia_inicio / fim</td><td>de quando até quando vale</td><td>01/08/2026 → sem fim <span style="color:var(--muted)">(a v1 de 2025, 20%, está expirada)</span></td></tr>
+          <tr><td class="mono">doc_id</td><td>documento que sustenta a regra</td><td>Tabela de Descontos por Linha de Produto</td></tr>
+        </tbody></table>
+        <p class="footnote">A regra é uma linha no banco comparada por código, não um texto que a IA interpreta: <b>12% é maior ou menor que o pedido</b>, ponto. O vetor serve para achar o documento que justifica a regra, nunca para escolher preço. Sem regra vigente para a linha, o sistema não decide: pede o cadastro.</p>
+      </details>
+    </div>
+`;
 
   /* conhecimento */
   $('#adm-conhecimento').innerHTML = `
@@ -1210,6 +1278,159 @@ function renderAdmin() {
           </div>`).join('')}
       </div>
     </div>`;
+
+  ligaCriarRegra();
+}
+
+/* ---------- criar regra (funciona no site publicado) ---------- */
+
+const REGRAS_API = 'https://facecontext-10a8c066.base44.app/functions/propgenRegras';
+let CR_ESTADO = null;
+
+async function regrasApi(action, extra = {}) {
+  const res = await fetch(REGRAS_API, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ action, ...extra }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || body.ok === false) throw new Error(body.erro || ('HTTP ' + res.status));
+  return body;
+}
+
+function linhaRegra(r) {
+  return `<tr>
+    <td><b>${esc(r.familia_produto)}</b></td>
+    <td class="num">${Number(r.desconto_maximo)}%</td>
+    <td class="num">${brl(r.alcada_valor)}</td>
+    <td><span class="tag">${esc(r.papel_aprovador)}</span></td>
+    <td style="color:var(--ink-2); font-size:12.3px">${esc(r.doc || 'sem documento')}</td>
+    <td class="num">v${r.versao}</td>
+    <td style="font-size:12px; color:${r.vigencia_fim && r.vigencia_fim < new Date().toISOString().slice(0, 10) ? 'var(--warn)' : 'var(--ink-2)'}">
+      ${esc(r.vigencia_inicio)} → ${r.vigencia_fim ? esc(r.vigencia_fim) : 'sem fim'}</td>
+  </tr>`;
+}
+
+function pintaTrilha(eventos) {
+  const box = $('#cr-trilha');
+  if (!box) return;
+  if (!eventos || !eventos.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `
+    <div class="cr-rot" style="margin-top:16px">trilha da regra</div>
+    ${eventos.slice(0, 5).map((e) => `
+      <div class="cr-ev">
+        <span class="cr-ev-acao ${e.acao === 'criada' ? 'ok' : ''}">${esc(e.acao)}</span>
+        <span><b>${esc(e.familia_produto)} v${e.versao}</b> · ${esc(e.autor || 'sem autor')} · ${esc(e.origem || 'formulario')}</span>
+        <span class="cr-ev-hora">${stamp(e.criado_em)}</span>
+        ${e.texto_origem ? `<div class="cr-ev-txt">“${esc(e.texto_origem)}”</div>` : ''}
+      </div>`).join('')}`;
+}
+
+function ligaCriarRegra() {
+  const campo = (id) => document.getElementById(id);
+  if (!campo('cr-texto')) return;
+
+  const hoje = new Date().toISOString().slice(0, 10);
+  campo('cr-inicio').value = hoje;
+
+  const preenche = (x) => {
+    CR_ESTADO = x;
+    const linhas = campo('cr-linhas');
+    linhas.innerHTML = [...new Set((x.regras || []).map((r) => r.familia_produto))]
+      .map((f) => `<option value="${esc(f)}">`).join('');
+    campo('cr-doc').innerHTML = '<option value="">sem documento</option>' +
+      (x.docs || []).map((d) => `<option value="${esc(d.id)}">${esc(d.titulo)}</option>`).join('');
+    pintaTrilha(x.eventos);
+  };
+
+  regrasApi('listar').then(preenche).catch(() => {});
+
+  document.querySelectorAll('.cr-chip').forEach((b) => {
+    b.onclick = () => { campo('cr-texto').value = b.dataset.t; campo('cr-texto').focus(); };
+  });
+
+  campo('cr-interpretar').onclick = async () => {
+    const texto = campo('cr-texto').value.trim();
+    const btn = campo('cr-interpretar');
+    if (texto.length < 8) { campo('cr-status').textContent = 'escreva a regra com um pouco mais de detalhe.'; return; }
+    btn.disabled = true;
+    campo('cr-status').textContent = 'lendo a frase com a IA…';
+    try {
+      const r = await regrasApi('interpretar', { texto });
+      const c = r.campos || {};
+      if (c.familia_produto) campo('cr-familia').value = c.familia_produto;
+      if (c.desconto_maximo != null) campo('cr-teto').value = c.desconto_maximo;
+      if (c.alcada_valor != null) campo('cr-alcada').value = c.alcada_valor;
+      if (c.papel_aprovador) campo('cr-papel').value = c.papel_aprovador;
+      if (c.vigencia_inicio) campo('cr-inicio').value = c.vigencia_inicio;
+      campo('cr-doc').value = c.doc_id || '';
+      const falta = (r.faltando || []).filter((f) => f !== 'doc_id');
+      const leitura = campo('cr-leitura');
+      leitura.hidden = false;
+      leitura.innerHTML = `<b>Entendi:</b> ${esc(r.entendimento || '')}
+        <div class="cr-meta">${r.modelo} · ${Math.round((r.confianca || 0) * 100)}% de confiança · ${(r.latencia_ms / 1000).toFixed(1)}s
+        ${falta.length ? ' · <span style="color:var(--warn)">a frase não disse: ' + falta.map(esc).join(', ') + '</span>' : ''}
+        ${c.doc_titulo ? ' · documento: ' + esc(c.doc_titulo) : ''}</div>`;
+      campo('cr-status').textContent = 'campos preenchidos. Confira e crie a versão.';
+    } catch (e) {
+      campo('cr-status').textContent = 'não consegui interpretar: ' + e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  campo('cr-criar').onclick = async () => {
+    const btn = campo('cr-criar');
+    const campos = {
+      familia_produto: campo('cr-familia').value.trim(),
+      desconto_maximo: Number(campo('cr-teto').value),
+      alcada_valor: Number(campo('cr-alcada').value),
+      papel_aprovador: campo('cr-papel').value,
+      vigencia_inicio: campo('cr-inicio').value || hoje,
+      doc_id: campo('cr-doc').value || null,
+      origem: campo('cr-texto').value.trim() ? 'interpretador' : 'formulario',
+      texto_origem: campo('cr-texto').value.trim() || null,
+    };
+    if (!campos.familia_produto || !campo('cr-teto').value || !campo('cr-alcada').value) {
+      campo('cr-save').textContent = 'preencha a linha, o teto e a alçada antes de criar.';
+      return;
+    }
+    btn.disabled = true;
+    campo('cr-save').textContent = 'gravando a versão nova…';
+    try {
+      const r = await regrasApi('criar', { campos });
+      const g = r.regra || {};
+      const simulacao = await regrasApi('simular', {
+        familia_produto: campos.familia_produto, valor: 1440000, desconto: 18,
+      }).then((x) => x.simulacao).catch(() => null);
+      const box = campo('cr-resultado');
+      box.hidden = false;
+      box.innerHTML = `<div class="cr-ok">
+        <div class="cr-ok-tit"><b>${esc(g.familia_produto)} v${g.versao} criada e valendo</b></div>
+        <div class="cr-ok-lin">teto ${Number(g.desconto_maximo)}% · alçada ${brl(g.alcada_valor)} · ${esc(g.papel_aprovador)} aprova acima do teto · desde ${esc(g.vigencia_inicio)}</div>
+        ${g.substituiu_versao ? `<div class="cr-ok-lin">a v${g.substituiu_versao} deixou de valer em ${esc(g.substituiu_ate)} e continua na trilha, sem edição.</div>` : ''}
+        ${simulacao && !simulacao.erro ? `<div class="cr-ok-sim">
+          <b>Teste com a proposta real do caso:</b> R$ 1,44 mi com 18% em ${esc(campos.familia_produto)} → ${
+            simulacao.permitido
+              ? '<span style="color:var(--ok)">agora passa pela regra, sem humano</span>'
+              : '<span style="color:var(--warn)">continua exigindo ' + esc(simulacao.papel_aprovador) + '</span>'
+          }. Regra v${simulacao.regra_versao}, teto ${Number(simulacao.desconto_maximo)}%, ${Number(simulacao.excedente_pct)} pontos acima do teto = ${brl(simulacao.valor_em_risco)} em jogo.
+        </div>` : ''}
+      </div>`;
+      campo('cr-save').textContent = 'versão criada no banco.';
+      const lista = await regrasApi('listar').catch(() => null);
+      if (lista) {
+        if (document.getElementById('adm-regras-corpo')) {
+          document.getElementById('adm-regras-corpo').innerHTML = (lista.regras || []).map(linhaRegra).join('');
+        }
+        preenche(lista);
+      }
+    } catch (e) {
+      campo('cr-save').textContent = 'o banco recusou: ' + e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  };
 }
 
 /* ---------- custos ---------- */
