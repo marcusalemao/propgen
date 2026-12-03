@@ -190,10 +190,20 @@
     padding:9px 14px; font-size:11.5px; color:var(--muted); background:linear-gradient(0deg, rgba(5,7,10,.9), transparent);
     opacity:0; transition:.3s; z-index:40}
   #hud.on{opacity:1}
-  #hud .bar{flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,.1); overflow:hidden}
-  #hud .bar i{display:block; height:100%; width:0; background:var(--accent); transition:width .3s}
+  #hud .bar{flex:1; height:16px; position:relative; display:flex; align-items:center;
+    cursor:pointer; touch-action:none}
+  #hud .bar::before{content:''; position:absolute; left:0; right:0; height:3px; border-radius:2px;
+    background:rgba(255,255,255,.12)}
+  #hud .bar i{position:relative; display:block; height:3px; width:0; background:var(--accent);
+    transition:width .25s; pointer-events:none}
+  #hud .bar b{position:absolute; left:0; top:50%; width:11px; height:11px; margin-left:-5.5px;
+    margin-top:-5.5px; border-radius:50%; background:#fff; box-shadow:0 0 0 3px rgba(61,132,255,.35);
+    opacity:0; transition:opacity .2s; pointer-events:none}
+  #hud.on .bar:hover b, #hud.arrastando .bar b{opacity:1}
+  #hud.arrastando{opacity:1}
   #hud b{color:var(--ink-2); font-weight:600}
-  #hud .clock{font-family:'IBM Plex Mono',monospace; color:var(--ink); font-size:12px}
+  #hud .clock{font-family:'IBM Plex Mono',monospace; color:var(--ink); font-size:12px;
+    flex:0 0 152px; text-align:right}
 
   /* notas */
   #notes{position:fixed; inset:auto 0 0 0; max-height:52vh; overflow:auto; z-index:50;
@@ -258,7 +268,8 @@
   #apres .ler{display:flex;gap:12px;flex:1;min-height:0;margin-top:8px}
   #apres .rail{flex:0 0 30px;display:flex;flex-direction:column;align-items:center;gap:4px}
   #apres .rail .rot{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.02em}
-  #apres .trilho-v{position:relative;flex:1;min-height:70px;width:3px;background:#131A22;border:1px solid var(--line);border-radius:99px}
+  #apres .trilho-v{position:relative;flex:1;min-height:70px;width:3px;background:#131A22;border:1px solid var(--line);border-radius:99px;cursor:pointer;touch-action:none}
+  #apres .trilho-v::after{content:'';position:absolute;left:-10px;right:-10px;top:-6px;bottom:-6px}
   #apres .faixa-v{position:absolute;left:0;right:0;background:rgba(255,255,255,.1);border-radius:99px;
     transition:top .35s,height .35s}
   #apres .cheio-v{position:absolute;left:0;right:0;top:0;height:0;border-radius:99px;
@@ -334,9 +345,9 @@
 
 <div id="hud">
   <b id="hud-slide">1 / 13</b>
-  <div class="bar"><i id="hud-bar"></i></div>
+  <div class="bar" id="hud-track"><i id="hud-bar"></i><b id="hud-knob"></b></div>
   <span class="clock" id="hud-clock">0:00 / 8:00</span>
-  <span>N notas · A apresentador · F tela cheia · → avançar</span>
+  <span>N notas · A apresentador · F tela cheia · arraste a barra para pular</span>
 </div>
 
 <div id="notes">
@@ -392,6 +403,7 @@
       <dt>A</dt><dd>janela do apresentador (notas na sua tela)</dd>
       <dt>L</dt><dd>esconder / mostrar a legenda do rodapé</dd>
       <dt>R</dt><dd>reiniciar: volta ao slide 1 e zera o cronômetro</dd>
+      <dt>arrastar</dt><dd>a barra do rodapé (ou o trilho do apresentador) pula direto para qualquer segundo, com a câmera e os itens do bloco já no ponto certo</dd>
       <dt>?</dt><dd>esta ajuda</dd>
     </dl>
     <p class="fechar">Esc fecha. No celular, arraste para o lado ou use a barra de baixo.</p>
@@ -1092,7 +1104,7 @@ function prepara(tela) {
 let agenda = [], agendaT = 0;
 const AUTO = new URLSearchParams(location.search).get('auto') !== 'off';
 function limpaAgenda() { agenda = []; agendaT = 0; }
-function em(ms, fn) { agenda.push({ at: ms, fn, feito: false }); }
+function em(ms, fn, tag) { agenda.push({ at: ms, fn, feito: false, tag }); }
 function depois(ms, fn) { em(agendaT + ms, fn); }
 setInterval(() => {
   if (!rodando) return;
@@ -1122,7 +1134,7 @@ function rodaShots(slide) {
         cap.classList.add('on');
         if (sh.click) { pointer.classList.add('on'); } else { pointer.classList.remove('on'); }
       });
-    });
+    }, 'shot');
   });
 }
 
@@ -1179,7 +1191,7 @@ function vai(i, forcar) {
     em(s.dur * 1000, () => {
       if (idx < SLIDES.length - 1) prox();
       else { rodando = false; atualizaHud(); transmiteEstado(); pintaApresentador(); }
-    });
+    }, 'virada');
   }
   requestAnimationFrame(ajustaSlides);
   document.getElementById('hud-slide').textContent = `${idx + 1} / ${SLIDES.length}`;
@@ -1203,6 +1215,72 @@ function reinicia() {
 }
 const ant = () => vai(idx - 1);
 
+/* ---------- pular para um ponto do tempo ----------
+   A barra do rodapé e o trilho do apresentador chamam isto: entra no bloco certo
+   e aplica de uma vez tudo o que já deveria ter acontecido dentro dele (câmera,
+   itens que acendem, legenda), deixando a virada automática no tempo que resta. */
+function busca(t, duranteArrasto) {
+  t = Math.max(0, Math.min(TOTAL_AP, t));
+  let i = 0;
+  for (let k = 0; k < SLIDES.length; k++) if (seg(SLIDES[k].t) <= t + 0.001) i = k;
+  const off = Math.max(0, (t - seg(SLIDES[i].t)) * 1000);
+  vai(i, true);                 /* monta o bloco do zero e agenda tudo */
+  agendaT = off;                /* posiciona a agulha dentro do bloco */
+  /* vários enquadramentos no mesmo bloco: só o último interessa */
+  let ultimo = null;
+  for (const it of agenda) if (it.tag === 'shot' && !it.feito && it.at <= off) ultimo = it;
+  for (const it of agenda) if (it.tag === 'shot' && it !== ultimo) it.feito = true;
+  /* pausado não tem tique para assentar a câmera: aplica na hora */
+  const limite = rodando ? off : off + 700;
+  for (let guarda = 0; guarda < 80; guarda++) {
+    let alvo = null;
+    for (const it of agenda) {
+      if (it.feito || it.tag === 'virada' || it.at > limite) continue;
+      if (!alvo || it.at < alvo.at) alvo = it;
+    }
+    if (!alvo) break;
+    alvo.feito = true;
+    try { alvo.fn(); } catch (e) {}
+  }
+  relogio = Math.round(t);
+  atualizaHud(); transmiteEstado(); pintaApresentador();
+  if (!duranteArrasto) document.getElementById('hud').classList.add('on');
+}
+
+/* ---------- arrastar a barra do rodapé ---------- */
+let arrastando = false, rodandoAntes = true, tBusca = 0;
+const hudTrack = document.getElementById('hud-track');
+function tNoTrilho(e) {
+  const r = hudTrack.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  return p * TOTAL_AP;
+}
+hudTrack.addEventListener('pointerdown', (e) => {
+  if (MODO_AP) return;
+  e.preventDefault();
+  arrastando = true; rodandoAntes = rodando; rodando = false;
+  document.getElementById('hud').classList.add('on', 'arrastando');
+  try { hudTrack.setPointerCapture(e.pointerId); } catch (err) {}
+  tBusca = 0; busca(tNoTrilho(e), true);
+});
+hudTrack.addEventListener('pointermove', (e) => {
+  if (!arrastando) return;
+  const agora = Date.now();
+  if (agora - tBusca < 90) return;
+  tBusca = agora;
+  busca(tNoTrilho(e), true);
+});
+function soltaBarra(e) {
+  if (!arrastando) return;
+  arrastando = false;
+  document.getElementById('hud').classList.remove('arrastando');
+  busca(tNoTrilho(e), false);
+  rodando = rodandoAntes;
+  atualizaHud(); transmiteEstado(); pintaApresentador();
+}
+hudTrack.addEventListener('pointerup', soltaBarra);
+hudTrack.addEventListener('pointercancel', soltaBarra);
+
 /* ---------- notas ---------- */
 function pintaNotas() {
   const s = SLIDES[idx];
@@ -1218,7 +1296,10 @@ function atualizaHud() {
   const m = Math.floor(relogio / 60), s = Math.floor(relogio % 60);
   document.getElementById('hud-clock').textContent =
     (rodando ? '' : 'pausado · ') + `${m}:${String(s).padStart(2, '0')} / 8:00`;
-  document.getElementById('hud-bar').style.width = Math.min(100, (relogio / TOTAL) * 100) + '%';
+  const pctHud = Math.min(100, (relogio / TOTAL) * 100);
+  document.getElementById('hud-bar').style.width = pctHud + '%';
+  const pinoHud = document.getElementById('hud-knob');
+  if (pinoHud) pinoHud.style.left = pctHud + '%';
   document.getElementById('hud-clock').style.color = relogio > TOTAL ? 'var(--warn)' : 'var(--ink)';
 }
 setInterval(() => {
@@ -1415,8 +1496,41 @@ if (canal) canal.onmessage = (ev) => {
     else if (m.dir === 'ant') ant();
     else if (m.dir === 'pausa') { rodando = !rodando; atualizaHud(); transmiteEstado(); pintaApresentador(); }
     else if (m.dir === 'reinicia') { reinicia(); }
+    else if (m.dir === 'busca') { busca(m.t); }
   } else if (m.tipo === 'pede' && !MODO_AP) transmiteEstado();
 };
+/* arrastar o trilho do apresentador manda o palco pular para aquele segundo */
+const apTrilho = document.querySelector('#apres .trilho-v');
+let apArrastando = false, apT = 0;
+function tNoTrilhoV(e) {
+  const r = apTrilho.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+  return p * TOTAL_AP;
+}
+if (apTrilho) {
+  apTrilho.title = 'arraste para pular de tempo';
+  apTrilho.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    apArrastando = true; apT = 0;
+    try { apTrilho.setPointerCapture(e.pointerId); } catch (err) {}
+    if (canal) canal.postMessage({ tipo: 'comando', dir: 'busca', t: tNoTrilhoV(e) });
+  });
+  apTrilho.addEventListener('pointermove', (e) => {
+    if (!apArrastando) return;
+    const agora = Date.now();
+    if (agora - apT < 90) return;
+    apT = agora;
+    if (canal) canal.postMessage({ tipo: 'comando', dir: 'busca', t: tNoTrilhoV(e) });
+  });
+  const soltaV = (e) => {
+    if (!apArrastando) return;
+    apArrastando = false;
+    if (canal) canal.postMessage({ tipo: 'comando', dir: 'busca', t: tNoTrilhoV(e) });
+  };
+  apTrilho.addEventListener('pointerup', soltaV);
+  apTrilho.addEventListener('pointercancel', soltaV);
+}
+
 document.getElementById('ap-ant').onclick = () => enviaComando('ant');
 document.getElementById('ap-next').onclick = () => enviaComando('prox');
 document.getElementById('ap-pausa').onclick = () => enviaComando('pausa');
