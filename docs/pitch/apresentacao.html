@@ -2498,10 +2498,13 @@ if (btnTela) {
 const apCheio = document.getElementById('ap-convite');
 if (apCheio) {
   const noApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  /* o convite é só do celular: no computador ele passaria por cima da
+     apresentação e não faz sentido, porque a barra do navegador não atrapalha */
+  const ehCelular = !matchMedia('(pointer:fine)').matches && navigator.maxTouchPoints > 0;
   let pediu = false;
   try { pediu = localStorage.getItem('propgen-cheio') === '1'; } catch (e) {}
   const olhaCheio = () => {
-    apCheio.hidden = pediu || noApp || emTelaCheia();
+    apCheio.hidden = !ehCelular || pediu || noApp || emTelaCheia();
   };
   const fechaCheio = () => {
     pediu = true;
