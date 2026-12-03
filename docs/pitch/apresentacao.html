@@ -2315,7 +2315,7 @@ function pintaListaVozes() {
   if (!lista) return;
   const temMinha = true;   /* os 15 blocos da voz gravada estão no site */
   const itens = [
-    { id: 'minha', nome: 'Minha voz (ElevenLabs)', marca: 'gravada', off: !temMinha },
+    { id: 'minha', nome: 'ElevenLabs - Marcus', marca: 'gravada', off: !temMinha },
     ...VOZES_GENERICAS.map((g) => ({ id: g.id, nome: g.nome, marca: g.marca, off: !!g.off })),
   ];
   lista.innerHTML = itens.map((i) =>
