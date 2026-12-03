@@ -251,6 +251,9 @@
   @keyframes pula{0%{transform:scale(.72);opacity:.25}45%{transform:scale(1);opacity:1}100%{transform:scale(1.04);opacity:.9}}
   #contagem span{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.18em;
     text-transform:uppercase;color:var(--accent-2)}
+  /* a contagem é só do apresentador: no palco ela não aparece, porque a tela já
+     está projetada e a plateia veria 5, 4, 3, 2, 1 sem entender nada */
+  body:not(.apresentador) #contagem{display:none!important}
   /* no painel o teleprompter continua à vista durante a contagem: a pessoa lê a
      primeira frase enquanto o número corre */
   body.apresentador #contagem{inset:0 0 auto 0;height:min(34vh,232px);padding:0 0 8px;
