@@ -231,6 +231,11 @@
     text-transform:uppercase;color:var(--accent-2);margin-bottom:10px}
   #start h2{font-size:26px;line-height:1.25;margin:0 0 6px;color:var(--ink);font-weight:700}
   #start p{font-size:14.5px;line-height:1.6;color:var(--ink-2);margin:0 0 20px}
+  #start .abre{margin:0 0 20px;padding:14px 16px 15px;background:rgba(56,132,255,.08);
+    border:1px solid rgba(56,132,255,.28);border-radius:12px;text-align:left}
+  #start .abre .rot2{display:block;font-family:'IBM Plex Mono',monospace;font-size:9.5px;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2);margin-bottom:7px}
+  #start .abre p{margin:0;font-size:16.5px;line-height:1.45;color:#fff;font-weight:600}
   #start button{font-family:inherit;font-size:16px;font-weight:700;color:#fff;background:var(--accent);
     border:0;border-radius:12px;padding:15px 42px;cursor:pointer;letter-spacing:.01em}
   #start button:hover{background:#2f74ff}
@@ -246,6 +251,13 @@
   @keyframes pula{0%{transform:scale(.72);opacity:.25}45%{transform:scale(1);opacity:1}100%{transform:scale(1.04);opacity:.9}}
   #contagem span{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.18em;
     text-transform:uppercase;color:var(--accent-2)}
+  /* no painel o teleprompter continua à vista durante a contagem: a pessoa lê a
+     primeira frase enquanto o número corre */
+  body.apresentador #contagem{inset:0 0 auto 0;height:min(34vh,232px);padding:0 0 8px;
+    justify-content:center;gap:2px;
+    background:linear-gradient(180deg,rgba(6,9,13,.97) 0%,rgba(6,9,13,.92) 74%,rgba(6,9,13,0) 100%)}
+  body.apresentador #contagem b{font-size:min(20vh,150px);text-shadow:0 0 34px rgba(56,132,255,.5)}
+  body.apresentador #contagem span{font-size:10.5px}
   #apres{display:none}
   /* o painel ocupa exatamente a tela visível e rola por dentro: nada de arrastar a página */
   body.apresentador{overflow:hidden}
@@ -452,6 +464,10 @@
     <div class="rot">propgen · pitch de 8 minutos</div>
     <h2>O cronômetro só começa quando você mandar.</h2>
     <p>São 8:00 divididos em 16 blocos, com virada automática no fim de cada um. Ao começar, o relógio, a câmera e o teleprompter andam juntos.</p>
+    <div class="abre">
+      <span class="rot2">você abre com</span>
+      <p id="start-abre"></p>
+    </div>
     <button id="start-botao">começar</button>
     <span class="dica">ou aperte espaço</span>
   </div>
@@ -2165,6 +2181,13 @@ if (btnEscuta) {
 }
 
 document.getElementById('start-botao').onclick = () => contaAte(5);
+/* a frase de abertura fica à vista antes do start: dá tempo de preparar e decorar */
+(function preencheAbertura() {
+  const alvo = document.getElementById('start-abre');
+  if (!alvo) return;
+  const r = roteiroBloco(SLIDES[0]);
+  alvo.textContent = (r.linhas[0] && r.linhas[0].txt) || '';
+})();
 mostraStart(!MODO_AP && !comecou);
 if (!MODO_AP) atualizaHud();
 
