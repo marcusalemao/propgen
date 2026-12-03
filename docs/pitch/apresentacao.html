@@ -1852,7 +1852,7 @@ if (apTrilho) {
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const btnEscuta = document.getElementById('ap-escuta');
 const avisoEscuta = document.getElementById('ap-escuta-aviso');
-let rec = null, escutando = false, ultimas = [], desdeAvanco = 0, coberturaAtual = 0;
+let rec = null, escutando = false, ultimas = [], desdeAvanco = 0, coberturaAtual = 0, falhasRede = 0;
 let apFalaDesde = Date.now();
 
 /* escutando, o palco fica congelado: o painel se repinta para a barra e o
@@ -1893,13 +1893,50 @@ function avaliaFala() {
   const c1 = nx ? cobertura(nx.txt) : 0;
   if (c1 >= 0.55 || c0 >= 0.82) { coberturaAtual = 0; avancaPorFala(); }
 }
-function ligaEscuta(on) {
+/* app instalado na tela inicial roda sem a barra do Chrome, e ali o microfone
+   costuma voltar bloqueado: o aviso precisa dizer isso com todas as letras */
+const APP_INSTALADO = (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
+
+function desligaEscuta() {
+  escutando = false;
+  btnEscuta.classList.remove('on');
+  btnEscuta.textContent = 'ouvir';
+  if (rec) { try { rec.stop(); } catch (e) {} rec = null; }
+  mandaComando({ dir: 'rodando', on: true });
+  mandaComando({ dir: 'auto', on: true });
+}
+
+async function ligaEscuta(on) {
   if (!SR) { avisaEscuta('Este navegador não deixa ouvir pelo microfone. Use Chrome ou Edge.', true); return; }
-  escutando = on;
-  btnEscuta.classList.toggle('on', on);
-  btnEscuta.textContent = on ? 'escutando' : 'ouvir';
-  if (on) {
-    ultimas = []; desdeAvanco = 0;
+  if (!on) { desligaEscuta(); avisaEscuta(''); return; }
+
+  /* pede o microfone antes de ligar o reconhecimento: assim o erro certo aparece
+     na tela (bloqueado, sem aparelho, sem permissão) em vez de um 'não deu' */
+  avisaEscuta('pedindo o microfone...');
+  let bloqueado = false;
+  try {
+    const fluxo = await navigator.mediaDevices.getUserMedia({ audio: true });
+    fluxo.getTracks().forEach((t) => t.stop());
+  } catch (err) {
+    bloqueado = ['NotAllowedError', 'SecurityError', 'PermissionDeniedError'].includes(err && err.name);
+    const msg = bloqueado
+      ? (APP_INSTALADO
+          ? 'O microfone não abre no app instalado. Abra o link no Chrome: marcusalemao.github.io/propgen/pitch/ap.html'
+          : 'Microfone bloqueado. Toque no cadeado da barra, Permissões, Microfone, Permitir, e recarregue.')
+      : (err && ['NotFoundError', 'DevicesNotFoundError'].includes(err.name)
+          ? 'Não achei microfone neste aparelho.'
+          : err && err.name === 'NotReadableError'
+            ? 'O microfone está ocupado por outro app. Feche-o e tente de novo.'
+            : 'Não consegui abrir o microfone' + (err && err.name ? ' (' + err.name + ')' : '') + '.');
+    avisaEscuta(msg, true);
+    desligaEscuta();
+    return;
+  }
+  escutando = true;
+  btnEscuta.classList.add('on');
+  btnEscuta.textContent = 'escutando';
+  {
+    ultimas = []; desdeAvanco = 0; falhasRede = 0;
     mandaComando({ dir: 'auto', on: false });
     mandaComando({ dir: 'rodando', on: false });
     rec = new SR();
@@ -1912,11 +1949,25 @@ function ligaEscuta(on) {
       avaliaFala();
     };
     rec.onerror = (e) => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        avisaEscuta('O navegador bloqueou o microfone. Libere no ícone de cadeado e tente de novo.', true);
-        ligaEscuta(false);
-      } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
-        avisaEscuta('Não consegui ouvir: ' + e.error, true);
+      const erro = e.error;
+      if (erro === 'no-speech' || erro === 'aborted') return;
+      if (erro === 'not-allowed' || erro === 'service-not-allowed') {
+        avisaEscuta(APP_INSTALADO
+          ? 'O microfone não abre no app instalado. Abra o link no Chrome: marcusalemao.github.io/propgen/pitch/ap.html'
+          : 'O navegador bloqueou o microfone. Toque no cadeado, Permissões, Microfone, Permitir.', true);
+        desligaEscuta();
+      } else if (erro === 'audio-capture') {
+        avisaEscuta('Não achei o microfone do aparelho. Confira se outro app não está usando ele.', true);
+        desligaEscuta();
+      } else if (erro === 'network') {
+        falhasRede++;
+        avisaEscuta('Sem conexão para reconhecer a fala (tentativa ' + falhasRede + ' de 3).', true);
+        if (falhasRede >= 3) { avisaEscuta('Sem conexão para reconhecer a fala. Use os botões ou volte quando a internet melhorar.', true); desligaEscuta(); }
+      } else if (erro === 'language-not-supported') {
+        avisaEscuta('Este navegador não reconhece português. Use o Chrome.', true);
+        desligaEscuta();
+      } else {
+        avisaEscuta('Não consegui ouvir (' + erro + ').', true);
       }
     };
     rec.onend = () => { if (escutando && rec) { try { rec.start(); } catch (err) {} } };
@@ -1924,19 +1975,22 @@ function ligaEscuta(on) {
       rec.start();
       avisaEscuta('escutando · a frase só avança quando você fala');
     } catch (err) {
-      avisaEscuta('Não consegui abrir o microfone.', true);
-      ligaEscuta(false);
+      avisaEscuta('Não consegui abrir o microfone' + (APP_INSTALADO ? '. No app instalado ele costuma ficar bloqueado: abra o link no Chrome.' : '.'), true);
+      desligaEscuta();
     }
-  } else {
-    if (rec) { try { rec.stop(); } catch (e) {} rec = null; }
-    avisaEscuta('');
-    mandaComando({ dir: 'rodando', on: true });
-    mandaComando({ dir: 'auto', on: true });
   }
 }
 if (btnEscuta) {
   btnEscuta.onclick = () => ligaEscuta(!escutando);
-  if (!SR) { btnEscuta.disabled = true; btnEscuta.title = 'Só funciona no Chrome ou Edge'; }
+  if (!SR) {
+    btnEscuta.disabled = true;
+    btnEscuta.title = 'Só funciona no Chrome ou Edge';
+    /* no app instalado o reconhecimento de fala não é exposto: melhor dizer
+       isso na cara do que deixar o botão apagado sem explicação */
+    avisaEscuta(APP_INSTALADO
+      ? 'App instalado não escuta. Abra marcusalemao.github.io/propgen/pitch/ap.html no Chrome.'
+      : 'Este navegador não escuta pelo microfone. Use o Chrome.', true);
+  }
 }
 
 document.getElementById('ap-ant').onclick = () => enviaComando('ant');
