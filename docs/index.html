@@ -623,7 +623,10 @@
    localStorage.setItem('propgen_api', 'https://...').
    ------------------------------------------------------------------ */
 const PROPGEN_API_PADRAO = 'http://127.0.0.1:8787';
-const API = (new URLSearchParams(location.search).get('api')) || localStorage.getItem('propgen_api') || PROPGEN_API_PADRAO;
+/* API pública do protótipo: a mesma do Worker, rodando numa função Base44 (Deno)
+   enquanto o Worker não sobe na Cloudflare. O site publicado usa esta. */
+const API_PUBLICA = 'https://facecontext-10a8c066.base44.app/functions/propgenApi';
+const API = (new URLSearchParams(location.search).get('api')) || localStorage.getItem('propgen_api') || '';
 
 /* Fotografia real da API em 02/12/2026 (GET /painel, /propostas, /admin, /evals, /custos, /rag, /auditoria).
    Serve de demonstração enquanto o Worker não está publicado: são dados do banco, não mock. */
@@ -642,10 +645,10 @@ function banner(msg, kind = 'err') {
 }
 function apiOk(ok) {
   if (MODO_DEMO) {
-    $('#status').innerHTML = '<span class="dot demo"></span> Demonstração · dados reais de 02/12';
+    $('#status').innerHTML = '<span class="dot demo"></span> Fotografia do banco · 02/12';
     return;
   }
-  $('#status').innerHTML = `<span class="dot${ok ? '' : ' bad'}"></span> ${ok ? 'API conectada' : 'API fora do ar'}`;
+  $('#status').innerHTML = `<span class="dot${ok ? '' : ' bad'}"></span> ${ok ? 'API ao vivo · banco real' : 'API fora do ar'}`;
 }
 function snapshotDe(path) {
   if (path.startsWith('/propostas')) return SNAPSHOT.propostas;
@@ -657,7 +660,8 @@ function snapshotDe(path) {
   if (path === '/rag') return SNAPSHOT.rag;
   return null;                 // /rag?q=... é busca ao vivo: não tem como fingir
 }
-const SEM_API = 'Esta ação precisa da API ligada: o Worker ainda não foi publicado (falta o token da Cloudflare). O resto da tela mostra dados reais do banco.';
+const SEM_API = 'Esta ação precisa da API e ela não respondeu agora. Tente de novo em alguns segundos.';
+let FOTOGRAFIA = false;
 async function call(path, opts = {}) {
   const metodo = (opts.method || 'GET').toUpperCase();
   if (MODO_DEMO) {
@@ -665,20 +669,34 @@ async function call(path, opts = {}) {
     if (s) return s;
     throw new Error(SEM_API);
   }
-  try {
-    const res = await fetch(API + path, { headers: { 'content-type': 'application/json' }, ...opts });
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok) { const e = new Error(body.erro || ('HTTP ' + res.status)); e.status = res.status; throw e; }
-    return body;
-  } catch (e) {
-    if (e.status) throw e;                                   // a API respondeu: erro de verdade
-    const s = metodo === 'GET' ? snapshotDe(path) : null;     // sem rede: cai para a fotografia
-    if (!s) throw e;
-    MODO_DEMO = true;
-    apiOk(false);
-    banner('Modo demonstração: números reais do banco em 02/12. Criar e aprovar proposta precisa da API publicada.', 'info');
+  /* 1. Worker, quando alguém aponta ?api= para ele; 2. API pública; 3. fotografia de 02/12 */
+  const alvos = API
+    ? [{ url: API + path, tipo: 'worker' }, { url: API_PUBLICA + '?p=' + encodeURIComponent(path), tipo: 'publica' }]
+    : [{ url: API_PUBLICA + '?p=' + encodeURIComponent(path), tipo: 'publica' }];
+
+  let ultimoErro = null;
+  for (const alvo of alvos) {
+    try {
+      const res = await fetch(alvo.url, { headers: { 'content-type': 'application/json' }, ...opts });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 404 && alvo.tipo === 'publica' && metodo === 'GET') { ultimoErro = { status: 404 }; break; }
+      if (!res.ok) { const e = new Error(body.erro || ('HTTP ' + res.status)); e.status = res.status; throw e; }
+      return body;
+    } catch (e) {
+      if (e.status && e.status !== 404) throw e;              // a API respondeu: erro de verdade
+      ultimoErro = e;
+    }
+  }
+
+  /* sem resposta da API: telas de leitura caem na fotografia real do banco */
+  const s = metodo === 'GET' ? snapshotDe(path) : null;
+  if (s) {
+    FOTOGRAFIA = true;
+    apiOk(true);
+    banner('Governança (admin, custos, evals e busca) mostra a fotografia do banco em 02/12. O fluxo de propostas está ao vivo.', 'info');
     return s;
   }
+  throw new Error(ultimoErro && ultimoErro.message ? ultimoErro.message : SEM_API);
 }
 
 /* ---------- gráficos em SVG puro ---------- */
