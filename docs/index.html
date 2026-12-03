@@ -644,8 +644,8 @@ function banner(msg, kind = 'err') {
   clearTimeout(banner._t); banner._t = setTimeout(() => (b.className = 'banner'), 7000);
 }
 function apiOk(ok) {
-  if (MODO_DEMO) {
-    $('#status').innerHTML = '<span class="dot demo"></span> Fotografia do banco · 02/12';
+  if (MODO_DEMO || FOTOGRAFIA) {
+    $('#status').innerHTML = '<span class="dot demo"></span> Ao vivo no fluxo · relatórios de 02/12';
     return;
   }
   $('#status').innerHTML = `<span class="dot${ok ? '' : ' bad'}"></span> ${ok ? 'API ao vivo · banco real' : 'API fora do ar'}`;

@@ -101,3 +101,22 @@ Três peças:
 Enquanto o Worker não estiver publicado, é essa função que o site chama. Para produção, o caminho é a
 mesma lógica no Worker, atrás de login: hoje `criar_regra` está liberada para a chave anon porque os dados
 são fictícios e o protótipo precisa funcionar no link público.
+
+## 7. API pública enquanto o Worker não sobe
+
+O site publicado precisa de uma API de verdade: criar proposta, ler caso, aprovar e escrever trilha são
+escritas no banco. Como o Worker ainda não foi publicado (falta o token da Cloudflare com Workers Scripts),
+a mesma API roda numa **função Base44** (`functions/propgenApi.ts`):
+
+- `POST /caso`, `POST /proposta`, `POST /aprovacao`, `POST /notificacoes/lida`
+- `GET /propostas`, `GET /painel`, `GET /auditoria/:id`, `GET /notificacoes`
+
+O site chama essa função (o caminho da API vai em `?p=/rota`, porque a função não recebe subcaminho). A
+lógica é a mesma do Worker: o modelo lê o caso, `decidir_desconto` decide no Postgres, `registrar_auditoria`
+grava o hash. A diferença é a credencial: aqui é a chave pública do projeto, e as permissões do demo estão
+nas funções do Postgres (`security definer`, ver `supabase/008_api_publica.sql`), não numa chave de serviço.
+
+Telas de governança (admin, custos, evals e busca do RAG) ainda vêm da fotografia do banco de 02/12 e a
+tela avisa isso no rodapé. Quando o Worker subir, `?api=https://...` passa tudo para ele sem mexer no site.
+
+`decidir_desconto` resolve o nome da linha: "caminhões basculantes" cai em Caminhões antes de comparar teto.
