@@ -73,7 +73,9 @@
   }
   .search{flex:1; max-width:420px; display:flex; align-items:center; gap:9px; background:var(--card);
     border:1px solid var(--line); border-radius:11px; padding:9px 12px; color:var(--muted); font-size:13px}
-  .search svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .search svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7; flex:none}
+  .search input::placeholder{color:var(--muted)}
+  .search:focus-within{border-color:var(--accent)}
   .iconbtn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line); background:var(--card);
     display:grid;place-items:center; color:var(--ink-2); cursor:pointer}
   .iconbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7}
@@ -400,7 +402,9 @@
     <div class="topbar">
       <div class="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        Buscar proposta, cliente ou ID
+        <input id="q" placeholder="Buscar proposta, cliente ou ID" autocomplete="off"
+          style="flex:1; background:none; border:0; outline:none; color:var(--ink); font:inherit; font-size:13px">
+        <button class="ghost" id="q-limpar" title="Limpar busca" style="display:none; padding:2px 7px; font-size:11px">×</button>
       </div>
       <div style="margin-left:auto; display:flex; align-items:center; gap:10px">
         <div class="status" id="status"><span class="dot"></span> API conectada</div>
@@ -626,6 +630,7 @@ const PROPGEN_API_PADRAO = 'http://127.0.0.1:8787';
 /* API pública do protótipo: a mesma do Worker, rodando numa função Base44 (Deno)
    enquanto o Worker não sobe na Cloudflare. O site publicado usa esta. */
 const API_PUBLICA = 'https://facecontext-10a8c066.base44.app/functions/propgenApi';
+const RAG_PUBLICA = 'https://facecontext-10a8c066.base44.app/functions/propgenRag';
 const API = (new URLSearchParams(location.search).get('api')) || localStorage.getItem('propgen_api') || '';
 
 /* Fotografia real da API em 02/12/2026 (GET /painel, /propostas, /admin, /evals, /custos, /rag, /auditoria).
@@ -670,9 +675,10 @@ async function call(path, opts = {}) {
     throw new Error(SEM_API);
   }
   /* 1. Worker, quando alguém aponta ?api= para ele; 2. API pública; 3. fotografia de 02/12 */
+  const fn = path.startsWith('/rag') ? RAG_PUBLICA : API_PUBLICA;
   const alvos = API
-    ? [{ url: API + path, tipo: 'worker' }, { url: API_PUBLICA + '?p=' + encodeURIComponent(path), tipo: 'publica' }]
-    : [{ url: API_PUBLICA + '?p=' + encodeURIComponent(path), tipo: 'publica' }];
+    ? [{ url: API + path, tipo: 'worker' }, { url: fn + '?p=' + encodeURIComponent(path), tipo: 'publica' }]
+    : [{ url: fn + '?p=' + encodeURIComponent(path), tipo: 'publica' }];
 
   let ultimoErro = null;
   for (const alvo of alvos) {
@@ -925,6 +931,9 @@ $('#btn-proposta').onclick = async () => {
 };
 
 /* ---------- fila ---------- */
+let BUSCA = '';
+const semAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 async function loadFila() {
   const st = $('#f-status').value, fam = $('#f-familia').value;
   const qs = new URLSearchParams({ limite: '60' });
@@ -934,15 +943,24 @@ async function loadFila() {
   try {
     const d = await call('/propostas?' + qs);
     apiOk(true);
-    $('#fila-resumo').textContent = d.total + ' propostas · ' + brl(d.propostas.reduce((s, p) => s + Number(p.valor), 0));
-    if (!d.propostas.length) { $('#fila-out').innerHTML = '<p class="empty">Nenhuma proposta neste filtro.</p>'; return; }
+    const termo = semAcento(BUSCA.trim());
+    const lista = termo
+      ? d.propostas.filter((p) => [p.cliente, p.familia_produto, p.status, p.id, brl(p.valor)]
+          .some((campo) => semAcento(campo).includes(termo)))
+      : d.propostas;
+    $('#fila-resumo').textContent = (termo ? lista.length + ' de ' + d.total : d.total) + ' propostas · '
+      + brl(lista.reduce((s, p) => s + Number(p.valor), 0)) + (termo ? ' · busca: "' + BUSCA.trim() + '"' : '');
+    if (!lista.length) {
+      $('#fila-out').innerHTML = `<p class="empty">Nenhuma proposta ${termo ? 'para "' + esc(BUSCA.trim()) + '"' : 'neste filtro'}.</p>`;
+      return;
+    }
     $('#fila-out').innerHTML = `
       <p class="footnote" style="margin:0 0 10px">A regra é escolhida sozinha pela linha do produto. Ninguém digita o teto: ele vem do banco, com versão, fonte e vigência.</p>
       <table><thead><tr>
         <th>Cliente</th><th>Linha</th><th class="num">Valor</th><th class="num">Desconto</th>
         <th>Status</th><th class="num">Parada</th><th>Regra aplicada</th>
       </tr></thead><tbody>
-      ${d.propostas.map((p) => {
+      ${lista.map((p) => {
         const teto = p.desconto_maximo;
         const acima = teto != null && Number(p.desconto_pedido) > Number(teto);
         return `
@@ -968,6 +986,25 @@ async function loadFila() {
   }
 }
 $('#btn-fila').onclick = loadFila;
+
+/* busca do topo: filtra a fila por cliente, linha, status, valor ou ID */
+function aplicarBusca(termo) {
+  BUSCA = termo;
+  const limpar = $('#q-limpar');
+  if (limpar) limpar.style.display = termo ? 'block' : 'none';
+  if (location.hash !== '#fila') location.hash = '#fila';
+  loadFila();
+}
+const campoBusca = $('#q');
+campoBusca.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); aplicarBusca(campoBusca.value); }
+  if (e.key === 'Escape') { campoBusca.value = ''; aplicarBusca(''); campoBusca.blur(); }
+});
+campoBusca.addEventListener('input', () => {
+  if (campoBusca.value.trim().length >= 3 && location.hash === '#fila') aplicarBusca(campoBusca.value);
+  if (!campoBusca.value.trim()) aplicarBusca('');
+});
+$('#q-limpar').onclick = () => { campoBusca.value = ''; aplicarBusca(''); };
 $('#f-status').onchange = loadFila;
 $('#f-familia').onchange = loadFila;
 
