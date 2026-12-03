@@ -255,9 +255,41 @@
   <p class="secnota">O bastidor que sustenta o pitch. Não vai para o palco, mas é o que responde de onde veio cada afirmação.</p>
   <div class="cards">
 
-    <a class="card" href="discovery.pdf">
+    <a class="card" href="fluxo-1-ingestao.png">
       <div class="row">
         <div class="num">08</div>
+        <div style="flex:1">
+          <p class="t">Fluxo 1 · Ingestão de dados no Supabase</p>
+          <p class="d">Do documento ao trecho buscável: o corte em trechos, as duas marcas (tsv em português gerado pelo Postgres e o embedding de 1024 do gemini-embedding-001), os índices gin e ivfflat, e a condição de ativo e vigente que o banco exige. Mostra também o que já está de pé e o que falta: a tela de ingestão e a vetorização dos dez trechos.</p>
+          <div class="meta">
+            <span class="tag">imagem 1600×872</span>
+            <span class="tag">docs + chunks</span>
+            <span class="tag">gin + ivfflat</span>
+          </div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+    <a class="card" href="fluxo-2-recuperacao.png">
+      <div class="row">
+        <div class="num">09</div>
+        <div style="flex:1">
+          <p class="t">Fluxo 2 · Recuperação de dados com RAG</p>
+          <p class="d">O caminho da pergunta: vira vetor, entra no buscar_chunks() com a conta 0,6 léxico + 0,4 vetor, passa pelo filtro de vigência dentro da função, corta em score acima de 0,02 e volta com até 5 trechos citando o documento de origem. Fecha dizendo o que o RAG não faz e o que acontece quando o vetor falta.</p>
+          <div class="meta">
+            <span class="tag">imagem 1600×872</span>
+            <span class="tag">buscar_chunks</span>
+            <span class="tag">top 5 com citação</span>
+          </div>
+        </div>
+        <div class="arrow">→</div>
+      </div>
+    </a>
+
+    <a class="card" href="discovery.pdf">
+      <div class="row">
+        <div class="num">10</div>
         <div style="flex:1">
           <p class="t">Pacote de discovery</p>
           <p class="d">O documento completo: contexto, personas, o que o protótipo faz e não faz, curadoria do RAG, IA no fluxo, matriz de aprovação, valor, e-mails do produto e critérios de avaliação.</p>
@@ -273,7 +305,7 @@
 
     <a class="card" href="proto-personas.pdf">
       <div class="row">
-        <div class="num">09</div>
+        <div class="num">11</div>
         <div style="flex:1">
           <p class="t">Proto-personas</p>
           <p class="d">Camila, a vendedora; Rogério, o gestor; e Beatriz, a RevOps. Dores, jobs-to-be-done, objeções e o que faria cada uma abandonar a ferramenta.</p>
@@ -289,7 +321,7 @@
 
     <a class="card" href="valor-pricing.pdf">
       <div class="row">
-        <div class="num">10</div>
+        <div class="num">12</div>
         <div style="flex:1">
           <p class="t">Por que pagar · valor e pricing</p>
           <p class="d">Benchmark dos concorrentes, o espaço vazio do mercado, os diferenciais defensáveis e o ROI com as premissas explícitas.</p>
@@ -305,7 +337,7 @@
 
     <a class="card" href="tech.html">
       <div class="row">
-        <div class="num">11</div>
+        <div class="num">13</div>
         <div style="flex:1">
           <p class="t">Tecnologia · IA, RAG, escala e conta</p>
           <p class="d">A versão atualizada da parte técnica, em página viva: onde a IA entra e onde é barrada (o modelo nunca escolhe preço), o RAG com filtro de vigência e os dois testes reais de busca feitos hoje, os três regimes de volume com o custo medido por extração, os 8 casos de eval e os 7 guardrails, as rotas da API com as chaves só no servidor, e a conta de R$ 21 contra R$ 400. Cada número vem marcado como medido, premissa ou implementado e não ligado.</p>
@@ -327,7 +359,7 @@
 
     <a class="card" href="arquitetura.pdf">
       <div class="row">
-        <div class="num">12</div>
+        <div class="num">14</div>
         <div style="flex:1">
           <p class="t">Arquitetura real · PDF antigo</p>
           <p class="d">O documento anterior da parte técnica, feito antes do admin, do RAG com vigência, dos evals e do painel de custos. Serve só de histórico: o que vale hoje é a página de Tecnologia.</p>
@@ -343,7 +375,7 @@
 
     <a class="card" href="onepage-v4.pdf">
       <div class="row">
-        <div class="num">13</div>
+        <div class="num">15</div>
         <div style="flex:1">
           <p class="t">OnePage v4</p>
           <p class="d">A versão anterior do resumo, em quatro páginas, com benefícios, riscos e tese preenchidos.</p>
@@ -355,7 +387,7 @@
 
     <a class="card" href="roteiro-8min.pdf">
       <div class="row">
-        <div class="num">14</div>
+        <div class="num">16</div>
         <div style="flex:1">
           <p class="t">Roteiro do pitch · 8 minutos</p>
           <p class="d">O texto falado, com plano B sem vídeo e o caminho de volta para 6 minutos.</p>
@@ -367,7 +399,7 @@
 
     <a class="card" href="roteiro-6min.pdf">
       <div class="row">
-        <div class="num">15</div>
+        <div class="num">17</div>
         <div style="flex:1">
           <p class="t">Roteiro do pitch · 6 minutos</p>
           <p class="d">A primeira versão, quando a apresentação era mais curta.</p>
@@ -379,7 +411,7 @@
 
     <a class="card" href="deck-8min.pdf">
       <div class="row">
-        <div class="num">16</div>
+        <div class="num">18</div>
         <div style="flex:1">
           <p class="t">Deck de 12 slides · impresso</p>
           <p class="d">A estrutura dos slides em papel, para levar na mão caso a tela falhe.</p>
