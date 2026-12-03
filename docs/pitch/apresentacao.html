@@ -256,6 +256,18 @@
     cursor:pointer;font-family:inherit;touch-action:manipulation}
   #apres #ap-tela:active{border-color:var(--accent-2)}
   #apres #ap-tela[hidden]{display:none}
+  /* convite de tela cheia: uma faixa fina, some no primeiro toque */
+  #apres .cheio-aviso{display:flex;align-items:center;gap:7px;flex:0 0 auto;
+    padding:5px 8px;border-radius:9px;border:1px solid rgba(56,132,255,.42);
+    background:rgba(56,132,255,.13);font-size:11.5px;color:var(--ink);
+    white-space:nowrap;overflow:hidden}
+  #apres .cheio-aviso[hidden]{display:none}
+  #apres .cheio-aviso span{flex:1;min-width:0;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+  #apres .cheio-aviso button{flex:0 0 auto;font-family:inherit;font-size:11px;font-weight:700;
+    padding:4px 9px;border-radius:7px;border:1px solid var(--accent-2);
+    background:rgba(56,132,255,.3);color:#fff;cursor:pointer;touch-action:manipulation}
+  #apres .cheio-aviso button.x{border-color:transparent;background:transparent;
+    color:var(--muted);font-size:15px;padding:2px 6px}
   /* trilho do tempo na vertical, encostado nas frases: o tempo desce junto com a leitura */
   #apres .rotulos{margin:10px 0 0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
     color:var(--ink-2);letter-spacing:.03em;display:flex;justify-content:space-between;gap:10px}
@@ -276,8 +288,33 @@
   /* no celular o painel é estreito: sem altura mínima o trilho encolhe para 70px
      e arrastar 8 minutos nele fica impossível */
   @media (max-width:520px){
-    #apres .ler{min-height:220px}
-    #apres .trilho-v{min-height:200px}
+    /* celular: margem curta dos dois lados e pouco espaço entre os blocos,
+       porque cada pixel aqui é linha de roteiro */
+    body.apresentador #apres{gap:9px;padding:12px 11px 10px}
+    #apres .rotulos{margin-top:5px}
+    #apres .ler{margin-top:4px;min-height:200px;gap:9px}
+    #apres .rail{flex-basis:22px}
+    #apres .trilho-v{min-height:190px}
+    .vozes-barra{margin-top:6px;gap:5px}
+    .vozes-barra .rot{font-size:9px;letter-spacing:.1em}
+    .vozes-barra .chips-rolagem{gap:5px}
+    .vozes-barra .chip-voz{padding:5px 9px;font-size:11px}
+    #apres .controles button{height:34px;padding:0 6px;font-size:12.5px}
+    #apres .controles{gap:6px}
+    #apres .sala{display:none}         /* endereço da sala é assunto de quem monta, não de quem fala */
+    #apres .busca{margin-top:1px}
+    /* cabeçalho do roteiro enxuto: cada linha economizada é uma frase a mais */
+    #apres .bloco.script > .lbl{font-size:9px;letter-spacing:.1em;margin-bottom:3px}
+    #apres .direcao{font-size:11px;line-height:1.3;padding-left:7px;margin-bottom:5px;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #apres .direcao b{display:inline;margin:0 5px 0 0;font-size:9px;letter-spacing:.08em}
+    #apres .rel em{display:none}      /* o tempo total já aparece na barra de baixo */
+    /* 'a seguir' numa linha: o que vem depois sem gastar uma caixa inteira */
+    #apres .bloco.seguir{padding:7px 11px;border-radius:10px;display:flex;align-items:baseline;gap:7px}
+    #apres .bloco.seguir .lbl{margin:0;flex:0 0 auto}
+    #apres .bloco.seguir .prox{font-size:11.5px;line-height:1.25;white-space:nowrap;
+      overflow:hidden;text-overflow:ellipsis}
+    #apres .bloco{padding:11px 12px}
   }
   @media (max-width:520px){
     #apres #ap-script .linha{font-size:13px;line-height:1.5;padding:8px 11px 11px}
@@ -361,10 +398,16 @@
     #apres #ap-qr{display:none}
   }
   /* folha de vozes do "leia pra mim" */
-  /* as vozes ficam à mão, no rodapé: nada de modal cobrindo o teleprompter */
-  .vozes-barra{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}
-  .vozes-barra .rot{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--muted);margin-right:2px}
+  /* as vozes ficam à mão, no rodapé: nada de modal cobrindo o teleprompter.
+     No celular é uma linha só, que rola na horizontal, para não roubar altura do roteiro. */
+  .vozes-barra{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .vozes-barra .rot{flex:0 0 auto;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);margin-right:1px}
+  .vozes-barra .chips-rolagem{display:flex;align-items:center;gap:6px;flex:1;min-width:0;
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;
+    -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:1px 0}
+  .vozes-barra .chips-rolagem::-webkit-scrollbar{display:none}
+  .vozes-barra .chip-voz{flex:0 0 auto;scroll-snap-align:center}
   .vozes-barra .chip-voz{font-family:inherit;font-size:11.5px;font-weight:600;letter-spacing:.01em;
     padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);
     color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,color .15s;
@@ -415,6 +458,7 @@
   #apres #ap-escuta:disabled{opacity:.45;cursor:not-allowed}
   #apres .escuta-aviso{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);
     margin-top:8px;min-height:13px;line-height:1.4}
+  #apres .escuta-aviso:empty{display:none}      /* sem aviso, sem altura: o roteiro fica com ela */
   #apres .escuta-aviso.erro{color:#E0A030}
   #apres button{background:#131A22;color:var(--ink);border:1px solid var(--line);border-radius:10px;
     height:38px;padding:0 8px;font-size:13px;font-weight:600;letter-spacing:.01em;line-height:1;
@@ -441,6 +485,35 @@
     #apres #ap-script .linha .dur{font-size:12px}
     body.sem-teclado #apres .dica-teclado{display:none}
     #apres .dica-teclado{display:block}
+  }
+  /* ---------- celular: o roteiro manda ----------
+     Tudo aqui é para sobrar linha de texto: margem curta, cabeçalho enxuto,
+     'a seguir' e direção em uma linha só e as vozes em uma fileira que rola. */
+  @media (max-width:520px){
+    body.apresentador #apres{gap:9px;padding:12px 11px 10px}
+    #apres .topo{font-size:10.5px;gap:8px}
+    #apres .rel b{font-size:18px}
+    #apres .rel em{display:none}
+    #apres .bloco{padding:10px 11px}
+    #apres .bloco.script > .lbl{font-size:9px;letter-spacing:.1em;margin-bottom:3px}
+    #apres .direcao{font-size:11px;line-height:1.3;padding-left:7px;margin-bottom:5px;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #apres .direcao b{display:inline;margin:0 5px 0 0;font-size:9px;letter-spacing:.08em}
+    #apres .sala{display:none!important}
+    #apres .rotulos{margin-top:3px}
+    #apres .ler{margin-top:3px;gap:9px;min-height:190px}
+    #apres .rail{flex-basis:22px}
+    #apres .trilho-v{min-height:180px}
+    #apres .bloco.seguir{padding:6px 10px;border-radius:10px;display:flex;align-items:baseline;gap:7px}
+    #apres .bloco.seguir .lbl{margin:0;flex:0 0 auto}
+    #apres .bloco.seguir .prox{font-size:11.5px;line-height:1.25;white-space:nowrap;
+      overflow:hidden;text-overflow:ellipsis}
+    #apres .controles{gap:6px;margin-top:2px}
+    #apres .controles button{height:34px;padding:0 6px;font-size:12.5px}
+    .vozes-barra{margin-top:6px;gap:5px}
+    .vozes-barra .rot{font-size:9px;letter-spacing:.1em}
+    .vozes-barra .chips-rolagem{gap:5px}
+    .vozes-barra .chip-voz{padding:5px 9px;font-size:11px}
   }
 </style>
 </head>
@@ -487,6 +560,11 @@
 </div>
 
 <div id="apres">
+  <div class="cheio-aviso" id="ap-convite" hidden>
+    <span>Em tela cheia o roteiro mostra mais linhas.</span>
+    <button id="ap-cheio-ir">tela cheia</button>
+    <button id="ap-cheio-x" class="x" title="agora não">&#215;</button>
+  </div>
   <div class="topo">
     <span id="ap-kicker"></span>
     <span class="rel"><b id="ap-resta">restam 8:00</b><em id="ap-relogio">0:00 de 8:00</em></span>
@@ -2353,6 +2431,7 @@ if (btnTela) {
   const dica = () => {
     if (emTelaCheia()) return;
     if (avisoEscuta && avisoEscuta.textContent) return;   /* não passa por cima de um aviso importante */
+    if (!matchMedia('(min-width:521px)').matches) return; /* no celular o convite de tela cheia já avisa */
     if (!noApp) avisaEscuta('toque em \u26F6 para tirar a barra do navegador e ganhar a tela inteira');
   };
   document.addEventListener('fullscreenchange', () => { pintaTela(); if (emTelaCheia()) avisaEscuta(''); });
@@ -2364,6 +2443,28 @@ if (btnTela) {
    Se o apresentador travar, a voz escolhida lê a frase atual. A voz dele vem do
    ElevenLabs (faixa embutida); as outras quatro são as vozes do próprio aparelho,
    então qualquer pessoa consegue usar o truque sem gravar nada. */
+/* convite de tela cheia: aparece uma vez no painel do celular, porque no Chrome
+   a barra de endereço come uma faixa do alto e o roteiro perde linhas */
+const apCheio = document.getElementById('ap-convite');
+if (apCheio) {
+  const noApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let pediu = false;
+  try { pediu = localStorage.getItem('propgen-cheio') === '1'; } catch (e) {}
+  const olhaCheio = () => {
+    apCheio.hidden = pediu || noApp || emTelaCheia();
+  };
+  const fechaCheio = () => {
+    pediu = true;
+    try { localStorage.setItem('propgen-cheio', '1'); } catch (e) {}
+    apCheio.hidden = true;
+  };
+  document.getElementById('ap-cheio-ir').onclick = () => { fechaCheio(); alternaTelaCheia(); };
+  document.getElementById('ap-cheio-x').onclick = fechaCheio;
+  document.addEventListener('fullscreenchange', olhaCheio);
+  document.addEventListener('webkitfullscreenchange', olhaCheio);
+  olhaCheio();
+}
+
 const btnLer = document.getElementById('ap-ler');
 let vozAtual = 'minha';
 let lendo = false, lendoIdx = -1;
@@ -2395,9 +2496,9 @@ function pintaChips() {
     { id: 'minha', curto: 'Marcus' },
     ...VOZES_GENERICAS.map((g) => ({ id: g.id, curto: g.curto || g.nome })),
   ];
-  barra.innerHTML = '<span class="rot">ler pra mim</span>' + itens.map((i) =>
+  barra.innerHTML = '<span class="rot">ler pra mim</span><span class="chips-rolagem">' + itens.map((i) =>
     `<button class="chip-voz${i.id === vozAtual ? ' on' : ''}${lendo && i.id === vozAtual ? ' tocando' : ''}"` +
-    ` data-voz="${i.id}">${i.curto}</button>`).join('');
+    ` data-voz="${i.id}">${i.curto}</button>`).join('') + '</span>';
   barra.querySelectorAll('.chip-voz').forEach((b) => { b.onclick = () => usaVoz(b.dataset.voz); });
 }
 
