@@ -984,19 +984,50 @@ function rect(chave) {
 }
 
 /* ---------- câmera ---------- */
+function rolaAte(chave) {
+  /* o site é uma página longa: o alvo pode estar abaixo da dobra do iframe e,
+     sem rolar, a câmera fechava numa tira do cartão (a tabela "oculta") */
+  const d = docSite();
+  if (!d || !chave || chave === 'telaCheia') return;
+  const el = acha(d, chave);
+  if (!el) return;
+  const raiz = d.scrollingElement || d.documentElement;
+  const vh = raiz.clientHeight, vw = raiz.clientWidth;
+  const r = el.getBoundingClientRect();
+  const folga = Math.min(180, vh * 0.22);
+  let alvo = null;
+  if (r.height > vh * 0.9) alvo = raiz.scrollTop + r.top - 40;   /* tabela gigante: mostra o topo */
+  else if (r.top < 60) alvo = raiz.scrollTop + r.top - folga;
+  else if (r.bottom > vh - 30) alvo = raiz.scrollTop + r.bottom - vh + folga;
+  if (r.left < 0 || r.right > vw) {
+    const card = el.closest('.card') || el;
+    const rc = card.getBoundingClientRect();
+    if (rc.left < 0 || rc.right > vw) raiz.scrollLeft = raiz.scrollLeft + rc.left - 24;
+  }
+  if (alvo !== null) raiz.scrollTop = Math.max(0, alvo);
+}
+
 function enquadra(tela, chave, fit = 0.86) {
   /* fit é a fração do palco que o bloco enquadrado pode ocupar */
+  rolaAte(chave);
   const [x, y, w, h] = rect(chave);
   const sw = W(), sh = H();
   const cheia = w >= 1400;
   /* a faixa de texto ocupa o rodapé: o bloco enquadrado só pode usar o que sobra acima dela */
   const colOn = document.querySelector('.slide.on .col');
-  const livre = cheia ? sh : Math.max(180, (colOn ? colOn.getBoundingClientRect().top : sh * 0.62) - 14);
+  /* a faixa de texto é medida na janela; a câmera trabalha em coordenadas do palco */
+  const stTop = document.getElementById('stage').getBoundingClientRect().top;
+  const livre = cheia ? sh : Math.max(180, (colOn ? colOn.getBoundingClientRect().top - stTop : sh * 0.62) - 14);
   const alvoW = sw * fit, alvoH = Math.min(sh * fit, (livre - 16) * 0.92);
   let s = Math.min(alvoW / w, alvoH / h);
   s = Math.min(s, 4.2);
   if (cheia) s = Math.min(sw / 1440, sh / 900);           /* tela cheia: preenche exato */
-  else s = Math.max(1.15, Math.min(s, 2.8));              /* nem minúsculo, nem cartão estourado */
+  else {
+    s = Math.max(1.15, Math.min(s, 2.8));                 /* nem minúsculo, nem cartão estourado */
+    /* o piso de zoom não pode empurrar o bloco para baixo da faixa de texto */
+    const tetoAltura = ((livre - 16) * 0.96) / h;
+    if (s > tetoAltura) s = Math.max(0.5, tetoAltura);
+  }
 
   /* O texto virou faixa de rodapé: o bloco enquadrado sobe para a parte de cima,
      centralizado na horizontal, sem sair do palco. */
@@ -1014,7 +1045,8 @@ function enquadra(tela, chave, fit = 0.86) {
   /* o bloco enquadrado nunca desce por baixo da faixa de texto */
   if (!cheia) {
     const col = document.querySelector('.slide.on .col');
-    const limite = (col ? col.getBoundingClientRect().top : sh) - 6;
+    const st2 = document.getElementById('stage').getBoundingClientRect().top;
+    const limite = (col ? col.getBoundingClientRect().top - st2 : sh) - 6;
     ty = Math.min(ty, limite - s * (y + h));
     ty = Math.max(ty, -s * y);
   }
@@ -1062,6 +1094,60 @@ function trocaTela(tela) {
 function reenquadra() {
   const sh = window.__ultimoShot;
   if (sh && sh.r && sh.r !== 'telaCheia') enquadra(sh.tela, sh.r);
+}
+
+/* a tela pode nascer sem o elemento (aba errada, dado que ainda não chegou):
+   espera o alvo existir antes de enquadrar, em vez de enquadrar o vazio */
+function preparaAdmin(d) {
+  if (cartaoRegras(d)) return true;
+  const abas = [...d.querySelectorAll('#adm-tabs button, #adm-tabs a, #adm-tabs [role=tab]')];
+  const alvo = abas.find((b) => /Papéis/i.test(b.textContent));
+  if (alvo) alvo.click();
+  return false;
+}
+
+function esperaAlvo(tela, chave, cb, ms = 2600) {
+  const t0 = Date.now();
+  let tentouAba = false;
+  const passo = () => {
+    const d = docSite();
+    if (chave === 'telaCheia') { cb(); return; }
+    const el = d && acha(d, chave);
+    if (el && el.getBoundingClientRect().height > 4) { cb(); return; }
+    if (d && tela === 'admin' && !tentouAba) { tentouAba = true; preparaAdmin(d); }
+    if (Date.now() - t0 < ms) setTimeout(passo, 160);
+    else cb();
+  };
+  setTimeout(passo, 60);
+}
+
+/* o site assenta depois do enquadramento (aba que troca, dado que chega):
+   enquanto o alvo mudar de lugar, reenquadra */
+function vigiaAlvo(ms = 3200) {
+  const sh = window.__ultimoShot;
+  if (!sh || !sh.r || sh.r === 'telaCheia') return;
+  const t0 = Date.now();
+  let anterior = null, calmo = 0;
+  const passo = () => {
+    const d = docSite();
+    const el = d && acha(d, sh.r);
+    if (el) {
+      const r = el.getBoundingClientRect();
+      const raiz = d.scrollingElement || d.documentElement;
+      const dentro = r.top >= 0 && r.bottom <= raiz.clientHeight &&
+                     r.left >= -2 && r.right <= raiz.clientWidth + 2;
+      const agora = [r.left, r.top, r.width, r.height].map(v => Math.round(v / 4)).join(',');
+      if (!dentro || (anterior !== null && agora !== anterior)) {
+        /* saiu da área visível ou o conteúdo empurrou: rola e reenquadra */
+        enquadra(sh.tela, sh.r);
+        calmo = 0;
+      } else if (agora === anterior) calmo++;
+      anterior = agora;
+      if (calmo >= 2) return;
+    }
+    if (Date.now() - t0 < ms) setTimeout(passo, 220);
+  };
+  setTimeout(passo, 260);
 }
 
 function preparaAuditoria(d) {
@@ -1146,7 +1232,7 @@ function rodaShots(slide) {
       trocaTela(sh.tela);
       depois(sh.tela !== telaAtual ? 260 : 0, () => {
         window.__ultimoShot = sh;
-        enquadra(sh.tela, sh.r);
+        esperaAlvo(sh.tela, sh.r, () => { enquadra(sh.tela, sh.r); vigiaAlvo(); });
         captxt.innerHTML = sh.cap || '';
         cap.classList.add('on');
         if (sh.click) { pointer.classList.add('on'); } else { pointer.classList.remove('on'); }
@@ -1246,7 +1332,7 @@ function busca(t, duranteArrasto) {
   /* vários enquadramentos no mesmo bloco: só o último interessa */
   let ultimo = null;
   for (const it of agenda) if (it.tag === 'shot' && !it.feito && it.at <= off) ultimo = it;
-  for (const it of agenda) if (it.tag === 'shot' && it !== ultimo) it.feito = true;
+  for (const it of agenda) if (it.tag === 'shot' && it !== ultimo && it.at <= off) it.feito = true;
   /* pausado não tem tique para assentar a câmera: aplica na hora */
   const limite = rodando ? off : off + 700;
   for (let guarda = 0; guarda < 80; guarda++) {
