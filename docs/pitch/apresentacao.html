@@ -261,10 +261,18 @@
     #apres .ler{min-height:220px}
     #apres .trilho-v{min-height:200px}
   }
+  @media (max-width:520px){
+    #apres #ap-script .linha{font-size:13px;line-height:1.5;padding:8px 11px 11px}
+    #apres #ap-script .linha.on{font-size:17px;line-height:1.36;padding:10px 12px 12px}
+  }
   @media (max-width:520px) and (max-height:700px){
+    #apres #ap-script .linha{font-size:12.5px;line-height:1.48;padding:7px 10px 10px}
+    #apres #ap-script .linha.on{font-size:15px;line-height:1.38;padding:9px 11px 11px}
+  }
+  @media (max-width:520px) and (max-height:620px){
+    #apres #ap-script .linha.on{font-size:14px;line-height:1.36}
     #apres .ler{min-height:150px}
     #apres .trilho-v{min-height:130px}
-    #apres .agora{padding:8px 12px 9px}
     #apres .topo{font-size:10.5px}
     #apres .rel b{font-size:17px}
   }
@@ -272,19 +280,16 @@
     #apres{gap:10px;padding:16px 18px 18px}
     #apres .bloco.seguir{display:none}
     #apres h2{font-size:15px}
-    #apres .agora{padding:9px 14px 10px}
   }
   #apres .noar .lbl{margin-bottom:4px}
   #apres h2{font-size:17px;line-height:1.3;margin:0;font-weight:600;color:var(--ink-2);opacity:.75}
   #apres .bloco{background:#0F1319;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
   #apres .bloco.script{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-  #apres .agora{background:#0E1620;border:1px solid var(--accent-2);border-radius:14px;padding:12px 16px 14px}
-  #apres .agora #ap-agora{font-size:19px;line-height:1.45;font-weight:700;color:#fff;min-height:1.45em}
   #apres .direcao{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5;
     border-left:2px solid var(--line);padding-left:9px}
   #apres .direcao b{display:block;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.12em;
     text-transform:uppercase;color:#C08B2E;font-weight:600;margin-bottom:3px}
-  #apres .linha{padding:7px 10px 11px;border-radius:9px;font-size:14.5px;line-height:1.55;
+  #apres .linha{padding:7px 10px 11px;border-radius:9px;font-size:13px;line-height:1.5;
     color:var(--ink-2);opacity:.4;transition:opacity .18s,background .18s;
     position:relative;display:flex;gap:10px;align-items:baseline}
   #apres .linha .t{flex:1}
@@ -301,6 +306,7 @@
   #apres .linha.atraso .p i{background:#E0A030}
   #apres .linha.feita{opacity:.18}
   #apres .linha.on{opacity:1;font-weight:700;color:#fff;background:rgba(56,132,255,.18);
+    font-size:18px;line-height:1.4;
     box-shadow:inset 0 0 0 1px rgba(56,132,255,.5)}
   #apres .lbl{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;
     text-transform:uppercase;color:var(--muted);margin-bottom:8px}
@@ -321,6 +327,9 @@
   /* no celular o QR não faz sentido (o celular já é o celular): o botão sai e os
      cinco que sobram ficam 3 em cima e 2 ocupando a largura toda embaixo */
   @media (max-width:520px){
+    /* no celular o espaço é do roteiro: o título do que está no projetor sai
+       (o kicker já diz o bloco) para a frase grande caber inteira */
+    #apres .noar{display:none}
     #apres .controles{grid-template-columns:repeat(6,1fr)}
     #apres .controles button{grid-column:span 2}
     #apres .controles #ap-reinicia,
@@ -367,10 +376,8 @@
     #apres .rel b{font-size:26px}
     #apres .rel em{font-size:11.5px}
     #apres .noar h2{font-size:22px}
-    #apres .agora{padding:16px 20px 17px}
-    #apres .agora #ap-agora{font-size:26px;line-height:1.34}
-    #apres #ap-script .linha{font-size:18px;line-height:1.42;padding:11px 14px 12px}
-    #apres #ap-script .linha.on{font-size:20px}
+    #apres #ap-script .linha{font-size:15px;line-height:1.45;padding:11px 14px 12px}
+    #apres #ap-script .linha.on{font-size:22px;line-height:1.32}
     #apres #ap-script .linha .dur{font-size:12px}
     body.sem-teclado #apres .dica-teclado{display:none}
     #apres .dica-teclado{display:block}
@@ -424,7 +431,6 @@
     <button id="ap-tela" title="tela cheia: esconde a barra do navegador" aria-label="tela cheia">&#9974;</button>
   </div>
   <div class="noar"><div class="lbl">no projetor agora</div><h2 id="ap-titulo"></h2></div>
-  <div class="agora"><div class="lbl">agora</div><div id="ap-agora"></div></div>
   <div class="bloco script">
     <div class="lbl">o que você fala</div>
     <div id="ap-direcao"></div>
@@ -1792,13 +1798,19 @@ function pintaApresentador() {
     const chip = n.querySelector('.dur');
     if (chip) chip.textContent = passou ? '+' + Math.round(usado - d) + 's' : d + 's';
   });
-  const txt = apLinhas[atual] ? apLinhas[atual].txt : '';
-  const ag = document.getElementById('ap-agora');
-  if (ag.textContent !== txt) ag.textContent = txt;
   if (atual !== apFala) {
     apFala = atual;
     apFalaDesde = Date.now();
-    if (el[atual]) el[atual].scrollIntoView({ block: 'center', behavior: 'smooth' });
+    /* centraliza pela posição real na tela (offsetTop depende do pai posicionado
+       e já errou o alvo): se a frase for maior que a janela, encosta no topo */
+    const caixa = document.querySelector('#apres .texto');
+    if (el[atual] && caixa) {
+      const rc = caixa.getBoundingClientRect(), rl = el[atual].getBoundingClientRect();
+      const sobra = caixa.clientHeight - rl.height;
+      const alvo = caixa.scrollTop + (rl.top - rc.top) - Math.max(0, sobra) / 2;
+      const max = caixa.scrollHeight - caixa.clientHeight;
+      caixa.scrollTo({ top: Math.max(0, Math.min(max, alvo)), behavior: 'smooth' });
+    }
   }
 }
 
