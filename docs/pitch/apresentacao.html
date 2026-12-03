@@ -272,7 +272,7 @@
   #apres .pino-v{position:absolute;left:-5px;right:-5px;top:0;height:2px;background:#fff;border-radius:2px;
     box-shadow:0 0 7px rgba(255,255,255,.75);transition:top .9s linear}
   #apres .divis-v i{position:absolute;left:-3px;right:-3px;height:1px;background:rgba(255,255,255,.18)}
-  #apres .texto{flex:1;min-height:0;overflow:auto;scroll-behavior:smooth}
+  #apres .texto{flex:1;min-height:0;overflow:auto}
   /* no celular o painel é estreito: sem altura mínima o trilho encolhe para 70px
      e arrastar 8 minutos nele fica impossível */
   @media (max-width:520px){
@@ -1490,6 +1490,15 @@ function inicia() {
 function reinicia() {
   paraContagem();          /* se estava contando, a contagem morre aqui */
   if (typeof paraLeitura === 'function') paraLeitura();
+  /* microfone desligado na mão: nada de comando, para não voltar a tocar só */
+  try {
+    if (escutando) {
+      escutando = false;
+      if (btnEscuta) { btnEscuta.classList.remove('on'); btnEscuta.textContent = 'ouvir'; }
+      if (rec) { try { rec.stop(); } catch (e) {} rec = null; }
+      avisaEscuta('');
+    }
+  } catch (e) {}
   comecou = false;
   rodando = false;
   mostraStart(true);
@@ -1733,16 +1742,28 @@ function aplicaEstado(m) {
   relogio = m.relogio; rodando = m.rodando;
   atualizaHud(); pintaApresentador();
 }
+/* O mesmo comando chega por dois caminhos (a janela ao lado e a sala entre
+   aparelhos). Sem esta trava ele rodava duas vezes: pausar virava pausar+contar,
+   e a contagem aparecia do nada. */
+let ultimaChave = '', ultimaQuando = 0;
 function executaComando(m) {
   if (!m) return;
+  const { tipo, ...semTipo } = m;      /* a sala e a janela ao lado marcam diferente */
+  const chave = JSON.stringify(semTipo);
+  const agora = Date.now();
+  if (chave === ultimaChave && agora - ultimaQuando < 400) return;
+  ultimaChave = chave; ultimaQuando = agora;
   if (m.dir === 'prox') prox();
   else if (m.dir === 'ant') ant();
   else if (m.dir === 'inicia') { if (!rodando) contaAte(5); }
   else if (m.dir === 'pausa') {
-    rodando = !rodando;
-    if (!rodando) paraLeitura();
-    if (rodando) { comecou = true; mostraStart(false); }
-    atualizaHud(); transmiteEstado(); pintaApresentador();
+    if (rodando) {                       /* pausar é na hora */
+      rodando = false;
+      paraLeitura();
+      atualizaHud(); transmiteEstado(); pintaApresentador();
+    } else {
+      contaAte(5);                       /* retomar também ganha a contagem */
+    }
   }
   else if (m.dir === 'reinicia') reinicia();
   else if (m.dir === 'busca') busca(m.t);
@@ -1892,6 +1913,27 @@ function renderApresentador() {
   document.getElementById('ap-pos').textContent = `${idx + 1} / ${SLIDES.length}`;
 }
 
+/* Rolagem do teleprompter: um alvo só por frase, medido depois que o navegador
+   arrumou o layout, e aplicado de uma vez. Antes o cálculo usava a posição na
+   tela a cada pinta e pedia rolagem suave toda vez, então as frases subiam e
+   desciam sozinhas. A frase atual fica sempre a 34% do alto do painel, com a
+   anterior inteira à vista em cima. */
+let rolagemAlvo = -1;
+function rolaParaLinha(i) {
+  const caixa = document.querySelector('#apres .texto');
+  const linhas = document.querySelectorAll('#ap-script .linha');
+  if (!caixa || !linhas.length || !linhas[i]) return;
+  requestAnimationFrame(() => {
+    const l = linhas[i];
+    const base = linhas[0].offsetTop;          /* posição da lista, não da tela */
+    const max = Math.max(0, caixa.scrollHeight - caixa.clientHeight);
+    const alvo = Math.max(0, Math.min(max, (l.offsetTop - base) - caixa.clientHeight * 0.34));
+    if (Math.abs(alvo - rolagemAlvo) < 6 && Math.abs(alvo - caixa.scrollTop) < 6) return;
+    rolagemAlvo = alvo;
+    caixa.scrollTop = alvo;                    /* de uma vez: nada de animação brigando */
+  });
+}
+
 function pintaApresentador() {
   if (!MODO_AP) return;
   if (idx !== apIdx) { renderApresentador(); apIdx = idx; }
@@ -1948,23 +1990,7 @@ function pintaApresentador() {
     if (lendo && !narrando && lendoIdx !== atual) paraLeitura();
     apFala = atual;
     apFalaDesde = Date.now();
-    /* centraliza pela posição real na tela (offsetTop depende do pai posicionado
-       e já errou o alvo): se a frase for maior que a janela, encosta no topo */
-    const caixa = document.querySelector('#apres .texto');
-    if (el[atual] && caixa) {
-      const rc = caixa.getBoundingClientRect(), rl = el[atual].getBoundingClientRect();
-      const ant = atual > 0 ? el[atual - 1].getBoundingClientRect() : null;
-      /* se a frase anterior e a atual cabem juntas, centraliza o par: assim a
-         anterior continua à vista mesmo quando o modo ouvir avançou cedo */
-      const topoPar = ant ? Math.min(ant.top - rc.top, rl.top - rc.top) : rl.top - rc.top;
-      const basePar = rl.top - rc.top + rl.height;
-      const alturaPar = basePar - topoPar;
-      const alvo = alturaPar <= caixa.clientHeight
-        ? caixa.scrollTop + topoPar - (caixa.clientHeight - alturaPar) / 2
-        : caixa.scrollTop + (rl.top - rc.top) - Math.max(0, caixa.clientHeight - rl.height) / 2;
-      const max = caixa.scrollHeight - caixa.clientHeight;
-      caixa.scrollTo({ top: Math.max(0, Math.min(max, alvo)), behavior: 'smooth' });
-    }
+    rolaParaLinha(atual);
   }
 }
 
@@ -2094,7 +2120,7 @@ function desligaEscuta() {
   btnEscuta.classList.remove('on');
   btnEscuta.textContent = 'ouvir';
   if (rec) { try { rec.stop(); } catch (e) {} rec = null; }
-  mandaComando({ dir: 'rodando', on: true });
+  /* sair do ouvir NÃO retoma a apresentação: quem manda no play é o botão */
   mandaComando({ dir: 'auto', on: true });
 }
 
