@@ -20,7 +20,7 @@
     --ink:#F2F4F8; --ink-2:#A7AFBF; --muted:#6E7686;
     --accent:#4F7CFF; --accent-2:#7DA0FF; --accent-bg:rgba(79,124,255,.13);
     --ia:#6E9BFF; --ia-bg:rgba(110,155,255,.13);
-    --regra:#B4A98E; --regra-bg:rgba(180,169,142,.12);
+    --regra:#9BA3AE; --regra-bg:rgba(155,163,174,.14);
     --humano:#43D6A0; --humano-bg:rgba(67,214,160,.12);
     --warn:#FF9F6E; --warn-bg:rgba(255,159,110,.12);
     --r:18px;
@@ -1504,7 +1504,7 @@ function ligaCriarRegra() {
 }
 
 /* ---------- custos ---------- */
-const usd = (v) => 'US$ ' + Number(v).toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+const usd = (v) => 'US$ ' + Number(v).toFixed(6).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',');
 const brlFino = (v) => 'R$ ' + Number(v).toFixed(4).replace('.', ',');
 
 async function loadCustos() {
