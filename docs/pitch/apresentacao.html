@@ -221,27 +221,6 @@
   body.apresentador{background:#070A0F;overflow:auto}
   body.apresentador #deck, body.apresentador .stage, body.apresentador #hud, body.apresentador #help,
   body.apresentador #aovivo, body.apresentador #offline{display:none!important}
-  /* nada anda antes do start: a apresentação abre esperando o apresentador */
-  #start{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
-    background:rgba(6,9,13,.86);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-  #start.on{display:flex}
-  #start .caixa{background:#0E1620;border:1px solid var(--line);border-radius:18px;
-    padding:28px 34px 26px;text-align:center;max-width:min(560px,88vw);box-shadow:0 24px 80px rgba(0,0,0,.6)}
-  #start .rot{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.16em;
-    text-transform:uppercase;color:var(--accent-2);margin-bottom:10px}
-  #start h2{font-size:26px;line-height:1.25;margin:0 0 6px;color:var(--ink);font-weight:700}
-  #start p{font-size:14.5px;line-height:1.6;color:var(--ink-2);margin:0 0 20px}
-  #start .abre{margin:0 0 20px;padding:14px 16px 15px;background:rgba(56,132,255,.08);
-    border:1px solid rgba(56,132,255,.28);border-radius:12px;text-align:left}
-  #start .abre .rot2{display:block;font-family:'IBM Plex Mono',monospace;font-size:9.5px;
-    letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2);margin-bottom:7px}
-  #start .abre p{margin:0;font-size:16.5px;line-height:1.45;color:#fff;font-weight:600}
-  #start button{font-family:inherit;font-size:16px;font-weight:700;color:#fff;background:var(--accent);
-    border:0;border-radius:12px;padding:15px 42px;cursor:pointer;letter-spacing:.01em}
-  #start button:hover{background:#2f74ff}
-  #start .dica{display:block;margin-top:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)}
-  body.apresentador #start{display:none!important}
-  /* contagem de 5 a 1 depois do start: o tempo para respirar antes de valer */
   #contagem{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
     background:rgba(6,9,13,.92);flex-direction:column;gap:10px}
   #contagem.on{display:flex}
@@ -253,7 +232,6 @@
     text-transform:uppercase;color:var(--accent-2)}
   /* a contagem é só do apresentador: no palco ela não aparece, porque a tela já
      está projetada e a plateia veria 5, 4, 3, 2, 1 sem entender nada */
-  body:not(.apresentador) #contagem{display:none!important}
   /* no painel o teleprompter continua à vista durante a contagem: a pessoa lê a
      primeira frase enquanto o número corre */
   body.apresentador #contagem{inset:0 0 auto 0;height:min(34vh,232px);padding:0 0 8px;
@@ -459,20 +437,6 @@
       <div class="cap" id="cap"><span class="tag">enquadrando</span><span id="captxt"></span></div>
       <div class="brandmark"><span class="dot"></span>PropGen · Grupo 5</div>
     </div>
-  </div>
-</div>
-
-<div id="start">
-  <div class="caixa">
-    <div class="rot">propgen · pitch de 8 minutos</div>
-    <h2>O cronômetro só começa quando você mandar.</h2>
-    <p>São 8:00 divididos em 16 blocos, com virada automática no fim de cada um. Ao começar, o relógio, a câmera e o teleprompter andam juntos.</p>
-    <div class="abre">
-      <span class="rot2">você abre com</span>
-      <p id="start-abre"></p>
-    </div>
-    <button id="start-botao">começar</button>
-    <span class="dica">ou aperte espaço</span>
   </div>
 </div>
 
@@ -2184,14 +2148,10 @@ if (btnEscuta) {
   }
 }
 
-document.getElementById('start-botao').onclick = () => contaAte(5);
+const botaoStart = document.getElementById('start-botao');
+if (botaoStart) botaoStart.onclick = () => contaAte(5);
 /* a frase de abertura fica à vista antes do start: dá tempo de preparar e decorar */
-(function preencheAbertura() {
-  const alvo = document.getElementById('start-abre');
-  if (!alvo) return;
-  const r = roteiroBloco(SLIDES[0]);
-  alvo.textContent = (r.linhas[0] && r.linhas[0].txt) || '';
-})();
+
 mostraStart(!MODO_AP && !comecou);
 if (!MODO_AP) atualizaHud();
 
