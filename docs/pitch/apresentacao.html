@@ -61,6 +61,11 @@
   @keyframes ripple{0%{transform:scale(.6); opacity:.9} 100%{transform:scale(2.1); opacity:0}}
 
   /* scrim para o texto respirar por cima do site */
+  /* página final (obrigado.html) emendada no fluxo, cobrindo o palco */
+  #pagina{position:absolute; inset:0; width:100%; height:100%; border:0; z-index:10;
+    opacity:0; pointer-events:none; transition:opacity .45s ease; background:#080A0D}
+  #pagina.on{opacity:1; pointer-events:auto}
+  body.pagina-on .foot{opacity:0}
   .scrim{position:absolute; inset:0; pointer-events:none; z-index:3;
     background:linear-gradient(90deg, rgba(5,7,10,.90) 0%, rgba(5,7,10,.66) 30%, rgba(5,7,10,.10) 56%, rgba(5,7,10,0) 70%),
                linear-gradient(0deg, rgba(5,7,10,.80) 0%, rgba(5,7,10,.18) 30%, rgba(5,7,10,0) 52%)}
@@ -300,6 +305,8 @@
       <div id="ring"></div>
       <div id="pointer"></div>
     </div>
+
+    <iframe id="pagina" src="about:blank" title="Obrigado"></iframe>
 
     <div class="scrim" id="scrim"></div>
     <div id="luz"></div>
@@ -745,6 +752,16 @@ const SLIDES = [
       "E o que eu levo daqui é uma pergunta: quanto custa um vendedor que não pode dizer sim? Obrigado.",
     ],
   },
+  {
+    /* página final: entra emendada depois do fecho e fica na tela.
+       Sem tempo, sem câmera, sem legenda: quem manda é a própria página. */
+    id: 'obrigado', t: '8:00', kicker: 'Grupo 5 · obrigado', dur: 0, semSite: true,
+    pagina: 'obrigado.html',
+    notes: [
+      'A apresentação acabou: esta é a página de agradecimento, com o QR para a plateia testar o protótipo.',
+      'Deixe na tela durante as perguntas. R volta ao começo, se precisar repetir.',
+    ],
+  },
 ];
 
 const TOTAL = 480; /* 8:00 em segundos */
@@ -753,6 +770,7 @@ const H = () => document.getElementById('stage').clientHeight;
 
 let idx = 0, relogio = 0, rodando = true, shotsTimers = [], telaAtual = null, siteOk = false;
 const site = document.getElementById('site');
+const pagina = document.getElementById('pagina');
 const camera = document.getElementById('camera');
 const ring = document.getElementById('ring');
 const pointer = document.getElementById('pointer');
@@ -1106,6 +1124,15 @@ function vai(i, forcar) {
   document.getElementById('scrim').className = 'scrim' + (s.semSite ? ' cheio' : ' site');
   document.getElementById('aovivo').classList.toggle('on', QUER_AOVIVO && !s.semSite);
   if (s.semSite) { camera.classList.add('off'); ring.classList.remove('on'); pointer.classList.remove('on'); cap.classList.remove('on'); document.getElementById('luz').classList.remove('on'); }
+  const pag = s.pagina || null;
+  if (pag) {
+    if (pagina.getAttribute('src') !== pag) pagina.src = pag;
+    pagina.classList.add('on');
+    document.body.classList.add('pagina-on');
+  } else {
+    pagina.classList.remove('on');
+    document.body.classList.remove('pagina-on');
+  }
   limpaAgenda();
   rodaShots(s);
   rodaCena(s);
@@ -1142,7 +1169,7 @@ const ant = () => vai(idx - 1);
 function pintaNotas() {
   const s = SLIDES[idx];
   document.getElementById('notes-title').textContent = `${s.kicker} · ${s.t}`;
-  document.getElementById('notes-time').textContent = `${s.dur}s neste bloco`;
+  document.getElementById('notes-time').textContent = s.dur ? `${s.dur}s neste bloco` : 'permanece na tela';
   document.getElementById('notes-body').innerHTML = s.notes.map((p) => `<p>${p}</p>`).join('');
   document.getElementById('notes-map').textContent = SLIDES.map(x => `${x.t} ${x.id}`).join('  ·  ') + '  ·  8:00 fim';
 }
@@ -1301,7 +1328,9 @@ function renderApresentador() {
   document.getElementById('ap-script').innerHTML =
     apLinhas.map((l, i) => `<div class="linha" data-i="${i}">${l.txt}</div>`).join('');
   const nx = SLIDES[idx + 1];
-  document.getElementById('ap-prox').textContent = nx ? `${nx.t} · ${nx.kicker} · ${nx.dur}s neste bloco` : 'fim da apresentação';
+  document.getElementById('ap-prox').textContent = nx
+    ? `${nx.t} · ${nx.kicker}${nx.dur ? ` · ${nx.dur}s neste bloco` : ''}`
+    : 'fim da apresentação';
   document.getElementById('ap-pos').textContent = `${idx + 1} / ${SLIDES.length}`;
 }
 
