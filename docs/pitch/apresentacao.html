@@ -408,31 +408,31 @@ const BASE = new URLSearchParams(location.search).get('site') || 'https://marcus
 /* retângulos reais medidos no site (x, y, w, h) em 1440x900 */
 const R = {
   telaCheia:    [0, 0, 1440, 900],
-  menu:         [10, 80, 226, 440],
+  menu:         [8, 78, 250, 470],
   selos:        [8, 714, 232, 178],
-  valor:        [285, 283, 628, 72],
-  valorBloco:   [285, 250, 628, 132],
-  rosca:        [940, 280, 466, 172],
-  pctRegra:     [1286, 432, 124, 66],
-  kpi1:         [272, 573, 283, 135],
-  kpi2:         [559, 573, 283, 135],
-  kpi4:         [1133, 573, 283, 135],
-  rec1:         [290, 768, 1108, 96],
-  filaFiltros:  [289, 249, 1110, 90],
-  filaTopo:     [299, 373, 1090, 430],
-  filaLinha:    [299, 401, 1090, 132],
-  filaResumo:   [1219, 305, 170, 30],
-  aprovSel:     [285, 238, 545, 76],
-  aprovResp:    [860, 214, 545, 74],
-  audSel:       [285, 208, 432, 76],
-  audEv:        [312, 272, 1090, 206],
-  custoK1:      [272, 173, 283, 135],
-  custoK3:      [846, 173, 283, 135],
-  custoProj:    [272, 312, 570, 317],
-  custoInfra:   [846, 312, 570, 317],
-  admAbas:      [272, 173, 480, 50],
-  admRegra1:    [290, 486, 1108, 70],
-  admRegras:    [272, 227, 1144, 531],
+  valor:        [299, 258, 600, 39],
+  valorBloco:   [278, 197, 642, 325],
+  rosca:        [957, 253, 432, 140],
+  pctRegra:     [957, 411, 432, 58],
+  kpi1:         [278, 538, 271, 123],
+  kpi2:         [565, 538, 271, 123],
+  kpi4:         [1139, 538, 271, 123],
+  rec1:         [299, 733, 1090, 333],
+  filaFiltros:  [299, 218, 1090, 69],
+  filaTopo:     [299, 304, 1090, 560],
+  filaLinha:    [299, 401, 1090, 60],
+  filaResumo:   [1222, 270, 167, 18],
+  aprovSel:     [299, 273, 516, 45],
+  aprovResp:    [873, 249, 516, 35],
+  audSel:       [299, 243, 409, 45],
+  audEv:        [299, 306, 1090, 200],
+  custoK1:      [278, 257, 271, 123],
+  custoK3:      [852, 257, 271, 123],
+  custoProj:    [852, 396, 558, 305],
+  custoInfra:   [278, 717, 1132, 336],
+  admAbas:      [278, 257, 456, 38],
+  admRegra1:    [299, 906, 1090, 60],
+  admRegras:    [278, 851, 1132, 334],
 };
 
 const QR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41"><path stroke="#0b0d11" d="M4 4.5h7m3 0h1m4 0h1m2 0h1m2 0h1m4 0h7m-33 1h1m5 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m4 0h1m3 0h4m1 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h3m3 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h3m1 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m3 0h2m1 0h3m4 0h4m2 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m3 0h1m1 0h3m2 0h2m1 0h2m-23 1h1m1 0h4m1 0h2m1 0h5m1 0h1m1 0h1m5 0h2m1 0h2m1 0h1m-32 1h1m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m1 0h6m4 0h4m-31 1h2m3 0h1m1 0h1m1 0h1m2 0h2m1 0h3m3 0h2m1 0h1m2 0h5m-33 1h1m2 0h1m5 0h2m1 0h1m3 0h2m1 0h2m1 0h1m1 0h4m2 0h1m-29 1h2m2 0h1m1 0h2m2 0h3m2 0h2m1 0h1m1 0h3m1 0h2m3 0h1m-32 1h6m1 0h1m2 0h1m1 0h1m1 0h4m1 0h1m3 0h1m5 0h2m-30 1h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m4 0h2m1 0h1m1 0h1m2 0h2m-30 1h2m2 0h1m3 0h1m3 0h7m4 0h2m1 0h1m1 0h2m1 0h1m-33 1h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m3 0h4m1 0h8m-30 1h2m2 0h1m2 0h2m1 0h1m1 0h5m1 0h5m3 0h1m1 0h1m1 0h1m1 0h1m-33 1h4m1 0h2m2 0h1m1 0h1m2 0h2m2 0h2m3 0h5m1 0h2m1 0h1m-31 1h1m1 0h1m2 0h1m2 0h3m2 0h6m1 0h5m1 0h5m-33 1h2m4 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h5m4 0h1m1 0h1m-30 1h3m4 0h4m2 0h2m1 0h1m3 0h4m1 0h1m1 0h2m1 0h1m-31 1h1m4 0h3m3 0h1m9 0h3m1 0h1m3 0h1m1 0h2m-33 1h1m2 0h2m2 0h2m7 0h1m5 0h1m2 0h1m3 0h4m-33 1h2m1 0h2m1 0h2m2 0h1m2 0h1m1 0h2m1 0h3m3 0h6m2 0h1m-25 1h2m1 0h7m5 0h2m3 0h1m1 0h1m-31 1h7m3 0h1m3 0h2m2 0h7m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h2m1 0h1m2 0h1m1 0h3m3 0h3m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h3m1 0h6m-29 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m4 0h1m-33 1h1m1 0h3m1 0h1m3 0h3m4 0h1m2 0h2m1 0h3m1 0h3m1 0h2m-33 1h1m5 0h1m1 0h2m1 0h2m9 0h1m2 0h8m-33 1h7m2 0h1m1 0h2m3 0h2m5 0h6"/></svg>`;
@@ -820,17 +820,92 @@ function montaSlides() {
     </section>`; }).join('');
 }
 
+/* ---------- onde está o alvo, medido no site ----------
+   Antes a câmera usava coordenadas chumbadas e algumas apontavam para o lugar
+   errado depois que o layout mudou. Agora o deck pergunta ao site onde o
+   elemento está, na hora do enquadramento, e enquadra o retângulo de verdade.
+   O mapa R fica só como reserva para quando o iframe ainda não carregou. */
+function docSite() { try { return siteOk ? site.contentDocument : null; } catch (e) { return null; } }
+
+function cartaoRegras(d) {
+  return [...d.querySelectorAll('#adm-papeis .card')].find((c) => /Regras versionadas/i.test(c.textContent)) || null;
+}
+
+function acha(d, chave) {
+  const q = (s) => d.querySelector(s);
+  switch (chave) {
+    case 'menu':        return q('aside nav');
+    case 'selos':       return q('aside .legend');
+    case 'valor':       return q('#hero-valor');
+    case 'valorBloco':  return q('.card.hero');
+    case 'rosca':       return q('#donut');
+    case 'pctRegra':    return q('#donut') ? q('#donut').parentElement.querySelector('div:last-child') : null;
+    case 'kpi1':        return q('#kpis > .card:nth-child(1)');
+    case 'kpi2':        return q('#kpis > .card:nth-child(2)');
+    case 'kpi4':        return q('#kpis > .card:nth-child(4)');
+    case 'rec1':        return q('#recentes');
+    case 'filaFiltros': return q('#fila-out') ? q('#fila-out').previousElementSibling : null;
+    case 'filaTopo':    return q('#fila-out');
+    case 'filaLinha':   return linhaDoCaso(d);
+    case 'filaResumo':  return q('#fila-resumo');
+    case 'aprovSel':    return q('#a-proposta');
+    case 'aprovResp':   return q('#aprovacao-out');
+    case 'audSel':      return q('#au-proposta');
+    case 'audEv':       return q('#auditoria-out');
+    case 'custoK1':     return q('#custos-box .grid.g4 > .card:nth-child(1)');
+    case 'custoK3':     return q('#custos-box .grid.g4 > .card:nth-child(3)');
+    case 'custoProj':   return q('#custos-box .grid.g2 > .card:nth-child(2)');
+    case 'custoInfra':  return q('#custos-box > .card:nth-child(3)');
+    case 'admAbas':     return q('#adm-tabs');
+    case 'admRegra1':   return linhaRegra(d);
+    case 'admRegras':   return cartaoRegras(d);
+  }
+  return null;
+}
+
+function linhaDoCaso(d) {
+  const linhas = [...d.querySelectorAll('#fila-out tbody tr')];
+  return linhas.find((tr) => /Vale Norte/i.test(tr.textContent) && /1\.4/i.test(tr.textContent))
+      || linhas.find((tr) => /Vale Norte/i.test(tr.textContent)) || linhas[0] || null;
+}
+
+function linhaRegra(d) {
+  const card = cartaoRegras(d);
+  if (!card) return null;
+  const linhas = [...card.querySelectorAll('tbody tr')];
+  return linhas.find((tr) => /Caminhões/i.test(tr.textContent)) || linhas[0] || null;
+}
+
+/* retângulo do alvo em coordenadas do site (1440x900) */
+function rect(chave) {
+  const reserva = R[chave] || R.telaCheia;
+  const d = docSite();
+  if (!d || chave === 'telaCheia') return reserva;
+  const el = acha(d, chave);
+  if (!el) return reserva;
+  const r = el.getBoundingClientRect();
+  if (!r.width || !r.height) return reserva;
+  let x = r.left, y = r.top, w = r.width, h = r.height;
+  if (chave === 'filaTopo') h = Math.min(h, 560);          /* a fila tem 4 mil px de altura */
+  if (chave === 'rec1') h = Math.min(h, 360);
+  if (w < 320 || h < 70) { const px = 26, py = 18; x -= px; y -= py; w += px * 2; h += py * 2; }
+  return [x, y, w, h];
+}
+
 /* ---------- câmera ---------- */
 function enquadra(tela, chave, fit = 0.86) {
   /* fit é a fração do palco que o bloco enquadrado pode ocupar */
-  const r = R[chave] || R.telaCheia;
-  const [x, y, w, h] = r;
+  const [x, y, w, h] = rect(chave);
   const sw = W(), sh = H();
-  const alvoW = sw * fit, alvoH = sh * fit;
+  const cheia = w >= 1400;
+  /* a faixa de texto ocupa o rodapé: o bloco enquadrado só pode usar o que sobra acima dela */
+  const colOn = document.querySelector('.slide.on .col');
+  const livre = cheia ? sh : Math.max(180, (colOn ? colOn.getBoundingClientRect().top : sh * 0.62) - 14);
+  const alvoW = sw * fit, alvoH = Math.min(sh * fit, livre - 16);
   let s = Math.min(alvoW / w, alvoH / h);
   s = Math.min(s, 4.2);
-  const cheia = w >= 1400;
   if (cheia) s = Math.min(sw / 1440, sh / 900);           /* tela cheia: preenche exato */
+  else s = Math.max(1.15, Math.min(s, 2.8));              /* nem minúsculo, nem cartão estourado */
 
   /* O texto virou faixa de rodapé: o bloco enquadrado sobe para a parte de cima,
      centralizado na horizontal, sem sair do palco. */
@@ -885,6 +960,66 @@ function trocaTela(tela) {
   if (telaAtual === tela) return;
   telaAtual = tela;
   if (siteOk) site.src = BASE + '#' + tela;
+  prepara(tela);
+}
+
+/* ---------- preparar a tela antes de enquadrar ----------
+   Algumas telas nascem vazias esperando um clique (a trilha da auditoria, a
+   proposta da aprovação). O deck faz esse clique por você, no iframe, e só
+   enquadra depois que o conteúdo apareceu. Sem isso a câmera fechava num
+   cartão vazio. */
+function reenquadra() {
+  const sh = window.__ultimoShot;
+  if (sh && sh.r && sh.r !== 'telaCheia') enquadra(sh.tela, sh.r);
+}
+
+function preparaAuditoria(d) {
+  const sel = d.querySelector('#au-proposta'), btn = d.querySelector('#btn-auditoria');
+  if (!sel || !btn || sel.options.length < 2) return false;
+  if (sel.dataset.pitch !== 'ok') {
+    const opt = [...sel.options].find((o) => /Vale Norte/i.test(o.textContent) && /1\.4/i.test(o.textContent))
+             || [...sel.options].find((o) => /Vale Norte/i.test(o.textContent)) || sel.options[1];
+    sel.value = opt.value;
+    sel.dataset.pitch = 'ok';
+    btn.click();
+    return false;
+  }
+  return !!d.querySelector('#auditoria-out table');
+}
+
+function preparaAprovacao(d) {
+  const sel = d.querySelector('#a-proposta'), btn = d.querySelector('#btn-aprovacao');
+  if (!sel || !btn || sel.options.length < 2) return false;
+  if (sel.dataset.pitch !== 'ok') {
+    /* só age no caso do pitch, e só como gestor: acima da alçada o servidor
+       responde 403 e nada é gravado. Se o caso não estiver na lista, não clica. */
+    const opt = [...sel.options].find((o) => /Vale Norte/i.test(o.textContent) && /1\.4/i.test(o.textContent));
+    if (!opt) { sel.dataset.pitch = 'sem-caso'; return true; }
+    sel.value = opt.value;
+    sel.dataset.pitch = 'ok';
+    const papel = d.querySelector('#a-papel');
+    if (papel) papel.value = 'gestor';
+    setTimeout(() => btn.click(), 400);
+    return false;
+  }
+  if (sel.dataset.pitch === 'sem-caso') return true;
+  const out = d.querySelector('#aprovacao-out');
+  return !!out && /exige|alçada|diretor|403/i.test(out.textContent);
+}
+
+function prepara(tela) {
+  if (!siteOk || !tela) return;
+  const t0 = Date.now();
+  const tick = () => {
+    const d = docSite();
+    if (!d) { if (Date.now() - t0 < 8000) setTimeout(tick, 200); return; }
+    let pronto = true;
+    if (tela === 'auditoria') pronto = preparaAuditoria(d);
+    else if (tela === 'aprovacao') pronto = preparaAprovacao(d);
+    if (pronto) { reenquadra(); return; }
+    if (Date.now() - t0 < 9000) setTimeout(tick, 220);
+  };
+  tick();
 }
 
 /* ---------- dispara os enquadramentos de um slide ---------- */
@@ -966,6 +1101,7 @@ function vai(i, forcar) {
   limpaAgenda();
   rodaShots(s);
   rodaCena(s);
+  if (s.shots && s.shots.length) prepara(s.shots[0].tela);
   /* virada automática: o bloco vira sozinho no fim do tempo dele */
   if (AUTO && s.dur) {
     em(s.dur * 1000, () => {
