@@ -221,6 +221,21 @@
   body.apresentador{background:#070A0F;overflow:auto}
   body.apresentador #deck, body.apresentador .stage, body.apresentador #hud, body.apresentador #help,
   body.apresentador #aovivo, body.apresentador #offline{display:none!important}
+  /* nada anda antes do start: a apresentação abre esperando o apresentador */
+  #start{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+    background:rgba(6,9,13,.86);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  #start.on{display:flex}
+  #start .caixa{background:#0E1620;border:1px solid var(--line);border-radius:18px;
+    padding:28px 34px 26px;text-align:center;max-width:min(560px,88vw);box-shadow:0 24px 80px rgba(0,0,0,.6)}
+  #start .rot{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--accent-2);margin-bottom:10px}
+  #start h2{font-size:26px;line-height:1.25;margin:0 0 6px;color:var(--ink);font-weight:700}
+  #start p{font-size:14.5px;line-height:1.6;color:var(--ink-2);margin:0 0 20px}
+  #start button{font-family:inherit;font-size:16px;font-weight:700;color:#fff;background:var(--accent);
+    border:0;border-radius:12px;padding:15px 42px;cursor:pointer;letter-spacing:.01em}
+  #start button:hover{background:#2f74ff}
+  #start .dica{display:block;margin-top:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)}
+  body.apresentador #start{display:none!important}
   #apres{display:none}
   /* o painel ocupa exatamente a tela visível e rola por dentro: nada de arrastar a página */
   body.apresentador{overflow:hidden}
@@ -419,6 +434,16 @@
       <div class="cap" id="cap"><span class="tag">enquadrando</span><span id="captxt"></span></div>
       <div class="brandmark"><span class="dot"></span>PropGen · Grupo 5</div>
     </div>
+  </div>
+</div>
+
+<div id="start">
+  <div class="caixa">
+    <div class="rot">propgen · pitch de 8 minutos</div>
+    <h2>O cronômetro só começa quando você mandar.</h2>
+    <p>São 8:00 divididos em 16 blocos, com virada automática no fim de cada um. Ao começar, o relógio, a câmera e o teleprompter andam juntos.</p>
+    <button id="start-botao">começar</button>
+    <span class="dica">ou aperte espaço</span>
   </div>
 </div>
 
@@ -882,7 +907,7 @@ const TOTAL = 480; /* 8:00 em segundos */
 const W = () => document.getElementById('stage').clientWidth;
 const H = () => document.getElementById('stage').clientHeight;
 
-let idx = 0, relogio = 0, rodando = true, shotsTimers = [], telaAtual = null, siteOk = false;
+let idx = 0, relogio = 0, rodando = false, comecou = false, shotsTimers = [], telaAtual = null, siteOk = false;
 const site = document.getElementById('site');
 const pagina = document.getElementById('pagina');
 const camera = document.getElementById('camera');
@@ -1383,8 +1408,26 @@ function vai(i, forcar) {
   pintaApresentador();
 }
 const prox = () => vai(idx + 1);
-function reinicia() {
+/* ---------- start ----------
+   O deck abre parado: nada de relógio, câmera ou teleprompter andando sozinhos
+   antes de quem apresenta dar o sinal. */
+function mostraStart(on) {
+  const el = document.getElementById('start');
+  if (el) el.classList.toggle('on', !!on && !MODO_AP);
+}
+function inicia() {
+  comecou = true;
   rodando = true;
+  mostraStart(false);
+  atualizaHud();
+  transmiteEstado();
+  pintaApresentador();
+}
+
+function reinicia() {
+  comecou = false;
+  rodando = false;
+  mostraStart(true);
   relogio = 0;
   apInicio = 0;
   apFala = -1;
@@ -1521,7 +1564,11 @@ setInterval(() => {
 addEventListener('keydown', (e) => {
   const k = e.key;
   if (MODO_AP) {
-    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); enviaComando('prox'); }
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') {
+      e.preventDefault();
+      if (!rodando && relogio === 0) { mandaComando({ dir: 'rodando', on: true }); return; }
+      enviaComando('prox');
+    }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); enviaComando('ant'); }
     else if (k === 'p' || k === 'P') { enviaComando('pausa'); }
     else if (k === 'r' || k === 'R') { enviaComando('reinicia'); }
@@ -1530,7 +1577,11 @@ addEventListener('keydown', (e) => {
     else if (k === 'Escape') { document.getElementById('qr-palco').classList.remove('on'); }
     return;
   }
-  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); prox(); }
+  if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') {
+    e.preventDefault();
+    if (!comecou) { inicia(); return; }
+    prox();
+  }
   else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); ant(); }
   else if (k === 'f' || k === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
   else if (k === 'p' || k === 'P') { rodando = !rodando; }
@@ -1603,6 +1654,7 @@ function transmiteEstado() {
 }
 function aplicaEstado(m) {
   recebeuEstado = true; ultimoEstado = Date.now();
+  if (m.rodando) { comecou = true; mostraStart(false); }
   aplicando = true;
   if (m.idx !== idx) vai(m.idx);
   aplicando = false;
@@ -1613,12 +1665,20 @@ function executaComando(m) {
   if (!m) return;
   if (m.dir === 'prox') prox();
   else if (m.dir === 'ant') ant();
-  else if (m.dir === 'pausa') { rodando = !rodando; atualizaHud(); transmiteEstado(); pintaApresentador(); }
+  else if (m.dir === 'pausa') {
+    rodando = !rodando;
+    if (rodando) { comecou = true; mostraStart(false); }
+    atualizaHud(); transmiteEstado(); pintaApresentador();
+  }
   else if (m.dir === 'reinicia') reinicia();
   else if (m.dir === 'busca') busca(m.t);
   else if (m.dir === 'relogio') ajustaRelogio(m.t);
   else if (m.dir === 'auto') ligaAuto(m.on);
-  else if (m.dir === 'rodando') { rodando = !!m.on; atualizaHud(); transmiteEstado(); pintaApresentador(); }
+  else if (m.dir === 'rodando') {
+    rodando = !!m.on;
+    if (rodando) { comecou = true; mostraStart(false); }
+    atualizaHud(); transmiteEstado(); pintaApresentador();
+  }
 }
 
 /* ---------- sala remota: teleprompter no celular e nos colegas ----------
@@ -1788,7 +1848,7 @@ function pintaApresentador() {
     ? `bloco ${idx + 1} de ${SLIDES.length} · ${quem} em ${restBloco}s`
     : `bloco ${idx + 1} de ${SLIDES.length} · ${-restBloco}s além do tempo`;
   info.classList.toggle('atras', restBloco < 0);
-  document.getElementById('ap-pausa').textContent = rodando ? 'pausar' : 'retomar';
+  document.getElementById('ap-pausa').textContent = rodando ? 'pausar' : (relogio === 0 ? 'começar' : 'retomar');
   const el = document.querySelectorAll('#ap-script .linha');
   el.forEach((n, i) => {
     n.classList.toggle('on', i === atual);
@@ -2050,6 +2110,10 @@ if (btnEscuta) {
   }
 }
 
+document.getElementById('start-botao').onclick = inicia;
+mostraStart(!MODO_AP && !comecou);
+if (!MODO_AP) atualizaHud();
+
 document.getElementById('ap-ant').onclick = () => enviaComando('ant');
 /* ---------- QR do teleprompter ----------
    O QR carrega a sala atual, então o celular entra exatamente no mesmo palco.
@@ -2150,7 +2214,7 @@ if (MODO_AP) {
      em vez de congelar no último segundo que recebeu */
   setInterval(() => { if (Date.now() - ultimoEstado > 3000) pede(); }, 2500);
   // com sala, quem manda é o palco do outro aparelho: nunca assume sozinho
-  setTimeout(() => { if (!recebeuEstado) { rodando = true; atualizaHud(); } }, SALA ? 6000 : 3000);
+
   if (!PODE_CONTROLAR) {
     const c = document.querySelector('.controles');
     if (c) c.style.display = 'none';
