@@ -1035,6 +1035,19 @@ function renderAdmin() {
         </dl>
       </div>`).join('')}
     </div>
+    <div class="card" style="margin-top:16px" id="adm-alertas">
+      <div class="head-row"><h3>Alerta de urgência para quem assina</h3><span class="sub" style="margin:0">política versionada · 3 degraus</span></div>
+      <p class="sub" style="margin:0 0 12px; color:var(--ink-2); line-height:1.6">
+        Proposta acima do teto que fica parada vira aviso dentro do app (sino) e push no celular de quem tem o PropGen instalado.
+        O aviso carrega o caso pronto: cliente, valor, desconto contra teto e há quantas horas está parada. A aprovação acontece no app, com ator, hora e canal na trilha.
+      </p>
+      <table><thead><tr><th>Degrau</th><th class="num">Depois de</th><th>Vai para</th><th>Canal</th></tr></thead><tbody>
+        <tr><td><b>1 · aviso</b></td><td class="num">2h</td><td>quem a regra manda assinar <span style="color:var(--muted)">(sobe para diretor quando o valor passa da alçada)</span></td><td>sino + push</td></tr>
+        <tr><td><b>2 · escalada</b></td><td class="num">8h</td><td>um papel acima de quem recebeu o degrau 1</td><td>sino + push</td></tr>
+        <tr><td><b>3 · crítico</b></td><td class="num">24h</td><td>RevOps, que vê o processo travado</td><td>sino + push</td></tr>
+      </tbody></table>
+      <p class="footnote">Sem inscrição de push, o aviso fica só no sino e não conta como enviado: quando a pessoa instala o app e ativa os alertas, o que estava esperando chega. Quem não tem o app instalado não recebe push, e é por isso que instalar o app é parte do processo, não um extra.</p>
+    </div>
     <div class="card" style="margin-top:16px">
       <div class="head-row"><h3>Regras versionadas por linha</h3><span class="sub" style="margin:0">${d.regras.length} linhas</span></div>
       <table><thead><tr><th>Linha</th><th class="num">Desconto máx.</th><th class="num">Alçada</th><th>Aprova</th><th>Fonte</th><th class="num">Versão</th><th>Vigência</th></tr></thead><tbody>

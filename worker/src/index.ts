@@ -6,6 +6,8 @@
  * decidir_desconto no Postgres. Qualquer número vindo do modelo é descartado.
  */
 
+import { enviarPush, mensagemDaNotificacao, pushConfigurado } from "./push.js";
+
 export interface Env {
   SUPABASE_URL: string;
   SUPABASE_SERVICE_KEY: string;
@@ -14,6 +16,10 @@ export interface Env {
   DEMO_TENANT_ID: string;
   ALLOWED_ORIGIN: string;
   AI: { run: (model: string, input: unknown) => Promise<any> };
+  /* push do PWA: par de chaves VAPID (base64url). Sem elas, o alerta fica no app. */
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
+  VAPID_SUBJECT?: string;
 }
 
 const json = (data: unknown, status = 200, origin = "*") =>
@@ -165,9 +171,63 @@ const SCHEMA_EXTRACAO = {
 
 /* ---------- rotas ---------- */
 
+/* ---------- disparo dos alertas ---------- */
+
+/** Escala as pendências e envia push para quem ainda não recebeu. */
+async function dispararAlertas(env: Env, tenant: string) {
+  const criadas = await rpc(env, "escalar_pendencias", { p_tenant: tenant });
+
+  const pendentes = (await sb(env,
+    `notificacoes?tenant_id=eq.${tenant}&push_em=is.null&lida_em=is.null&select=id,proposta_id,papel_destino,urgencia,titulo,corpo&order=id.asc&limit=25`,
+  )) as any[];
+
+  const resumo = { criadas, tentadas: 0, entregues: 0, removidas: 0, sem_chave: !pushConfigurado(env), erros: [] as string[] };
+
+  for (const n of pendentes) {
+    const subs = (await sb(env,
+      `push_subs?tenant_id=eq.${tenant}&papel=eq.${n.papel_destino}&select=id,endpoint,p256dh,auth`,
+    )) as any[];
+    let entregou = false;
+    for (const s of subs) {
+      try {
+        const r = await enviarPush(env, s, mensagemDaNotificacao(n));
+        resumo.tentadas++;
+        if (r.ok) {
+          entregou = true;
+          resumo.entregues++;
+        } else if (r.status === 404 || r.status === 410) {
+          // assinatura morta: some do banco em vez de falhar para sempre
+          await sb(env, `push_subs?id=eq.${s.id}`, { method: "DELETE" });
+          resumo.removidas++;
+        } else if (r.motivo) {
+          resumo.erros.push(`${r.status}: ${String(r.motivo).slice(0, 80)}`);
+        }
+      } catch (e: any) {
+        resumo.erros.push(String(e?.message ?? e).slice(0, 80));
+      }
+    }
+    // sem inscrito não conta como enviado: a notificação espera alguém assinar o push
+    if (subs.length) {
+      await sb(env, `notificacoes?id=eq.${n.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ push_em: new Date().toISOString(), push_status: entregou ? "entregue" : "falhou" }),
+      });
+    }
+  }
+
+  return resumo;
+}
+
 export default {
+  /* cron: escala pendências e envia o push (wrangler.toml → [triggers]) */
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(dispararAlertas(env, env.DEMO_TENANT_ID));
+  },
+
   async fetch(request: Request, env: Env): Promise<Response> {
-    const origin = env.ALLOWED_ORIGIN || "*";
+    const permitidas = (env.ALLOWED_ORIGIN || "*").split(",").map((o) => o.trim()).filter(Boolean);
+    const pedida = request.headers.get("origin") || "";
+    const origin = permitidas.includes("*") ? "*" : permitidas.includes(pedida) ? pedida : permitidas[0];
     const url = new URL(request.url);
     const tenant = url.searchParams.get("tenant") || env.DEMO_TENANT_ID;
 
@@ -697,6 +757,60 @@ export default {
               onde_vive: "a definir com o grupo", configurada: false },
           ],
         }, 200, origin);
+      }
+
+      /* -------- alertas de urgência ao aprovador -------- */
+      if (request.method === "GET" && url.pathname === "/notificacoes") {
+        const papel = url.searchParams.get("papel") || "gestor";
+        const abertas = (await rpc(env, "notificacoes_abertas", { p_tenant: tenant, p_papel: papel })) as any[];
+        const politica = (await sb(env,
+          `alerta_politica?tenant_id=eq.${tenant}&ativo=eq.true&select=degrau,horas_limite,versao&order=degrau.asc`,
+        )) as any[];
+        return json({ papel, total: abertas.length, notificacoes: abertas, politica }, 200, origin);
+      }
+
+      if (request.method === "POST" && url.pathname === "/notificacoes/escalar") {
+        const criadas = await rpc(env, "escalar_pendencias", { p_tenant: tenant });
+        return json({ criadas }, 200, origin);
+      }
+
+      if (request.method === "POST" && url.pathname === "/notificacoes/lida") {
+        const { id } = (await request.json()) as { id: string };
+        if (!id) return json({ erro: "id obrigatório" }, 400, origin);
+        const ok = await rpc(env, "marcar_notificacao_lida", { p_id: id });
+        return json({ ok: Boolean(ok) }, 200, origin);
+      }
+
+      /* -------- push do PWA -------- */
+      if (request.method === "GET" && url.pathname === "/push/chave") {
+        return json({ chave: env.VAPID_PUBLIC_KEY ?? null, ativo: Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY) }, 200, origin);
+      }
+
+      if (request.method === "POST" && url.pathname === "/push/assinar") {
+        const { papel, subscription } = (await request.json()) as any;
+        const endpoint = subscription?.endpoint;
+        const p256dh = subscription?.keys?.p256dh;
+        const auth = subscription?.keys?.auth;
+        if (!endpoint || !p256dh || !auth) return json({ erro: "subscription incompleta" }, 400, origin);
+        await sb(env, "push_subs?on_conflict=endpoint", {
+          method: "POST",
+          headers: { prefer: "resolution=merge-duplicates,return=representation" },
+          body: JSON.stringify([{ tenant_id: tenant, papel: papel || "gestor", endpoint, p256dh, auth }]),
+        });
+        const total = (await sb(env, `push_subs?tenant_id=eq.${tenant}&papel=eq.${papel || "gestor"}&select=id`)) as any[];
+        return json({ ok: true, inscritos: total.length }, 200, origin);
+      }
+
+      if (request.method === "POST" && url.pathname === "/push/cancelar") {
+        const { endpoint } = (await request.json()) as { endpoint: string };
+        if (!endpoint) return json({ erro: "endpoint obrigatório" }, 400, origin);
+        await sb(env, `push_subs?endpoint=eq.${encodeURIComponent(endpoint)}`, { method: "DELETE" });
+        return json({ ok: true }, 200, origin);
+      }
+
+      if (request.method === "POST" && url.pathname === "/alertas/disparar") {
+        const resumo = await dispararAlertas(env, tenant);
+        return json(resumo, 200, origin);
       }
 
       /* -------- GET /painel -------- */

@@ -1,6 +1,7 @@
 name = "propgen-api"
 main = "src/index.ts"
 compatibility_date = "2026-05-01"
+compatibility_flags = ["nodejs_compat"]
 
 # Workers AI: embeddings na borda (bge-m3, 1024 dimensões)
 [ai]
@@ -9,12 +10,13 @@ binding = "AI"
 [vars]
 GEMINI_MODEL = "gemini-3.5-flash"
 DEMO_TENANT_ID = "11111111-1111-1111-1111-111111111111"
-# Origem do front (GitHub Pages). CORS usa esquema + host + porta, sem caminho:
-# o site fica em https://marcusalemao.github.io/propgen, a origem é só o host.
-# Se o site for servido em outro domínio, troque aqui (ver DEPLOY.md, passo 5).
-ALLOWED_ORIGIN = "https://marcusalemao.github.io"
+ALLOWED_ORIGIN = "https://marcusalemao.github.io,http://127.0.0.1:8080,http://localhost:8080,http://127.0.0.1:8098"
 
 # Segredos (nunca no arquivo):
 #   wrangler secret put SUPABASE_URL
 #   wrangler secret put SUPABASE_SERVICE_KEY
 #   wrangler secret put GEMINI_API_KEY
+
+# Cron: a cada 10 minutos escala as pendências e dispara o push de urgência.
+[triggers]
+crons = ["*/10 * * * *"]
