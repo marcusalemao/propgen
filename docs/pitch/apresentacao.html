@@ -299,8 +299,9 @@
     .vozes-barra .rot{font-size:9px;letter-spacing:.1em}
     .vozes-barra .chips-rolagem{gap:5px}
     .vozes-barra .chip-voz{padding:5px 9px;font-size:11px}
-    #apres .controles button{height:34px;padding:0 6px;font-size:12.5px}
-    #apres .controles{gap:6px}
+    #apres .controles{gap:7px}
+    #apres .controles button{width:36px;height:36px;padding:0;border-radius:11px}
+    #apres .controles button svg{width:17px;height:17px}
     #apres .sala{display:none}         /* endereço da sala é assunto de quem monta, não de quem fala */
     #apres .busca{margin-top:1px}
     /* cabeçalho do roteiro enxuto: cada linha economizada é uma frase a mais */
@@ -385,16 +386,19 @@
   #apres .busca-cheio{position:relative;height:4px;width:0;border-radius:99px;background:var(--accent)}
   #apres .busca-pino{position:absolute;left:0;top:50%;width:14px;height:14px;margin-left:-7px;
     margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(61,132,255,.35)}
-  #apres .controles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
-  #apres .controles button{font-size:12.5px}
+  /* controle remoto de bolso: botões quadrados, um símbolo em cada, numa fileira só */
+  #apres .controles{display:flex;gap:8px;justify-content:center;align-items:center}
+  #apres .controles button{width:40px;height:40px;padding:0;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;border-radius:12px}
+  #apres .controles button svg{width:19px;height:19px;display:block;pointer-events:none}
+  #apres .controles #ap-pausa{border-color:rgba(61,132,255,.5);background:rgba(56,132,255,.14);color:#fff}
+  #apres .controles #ap-pausa:hover{background:rgba(56,132,255,.26)}
   /* no celular o QR não faz sentido (o celular já é o celular): o botão sai e os
      cinco que sobram ficam 3 em cima e 2 ocupando a largura toda embaixo */
   @media (max-width:520px){
     /* no celular o espaço é do roteiro: o título do que está no projetor sai
        (o kicker já diz o bloco) para a frase grande caber inteira */
     #apres .noar{display:none}
-    #apres .controles{grid-template-columns:repeat(6,minmax(0,1fr))}
-    #apres .controles button{grid-column:span 2}
     #apres #ap-qr{display:none}
   }
   /* folha de vozes do "leia pra mim" */
@@ -508,8 +512,8 @@
     #apres .bloco.seguir .lbl{margin:0;flex:0 0 auto}
     #apres .bloco.seguir .prox{font-size:11.5px;line-height:1.25;white-space:nowrap;
       overflow:hidden;text-overflow:ellipsis}
-    #apres .controles{gap:6px;margin-top:2px}
-    #apres .controles button{height:34px;padding:0 6px;font-size:12.5px}
+    #apres .controles{gap:7px;margin-top:2px}
+    #apres .controles button{width:36px;height:36px;padding:0}
     .vozes-barra{margin-top:6px;gap:5px}
     .vozes-barra .rot{font-size:9px;letter-spacing:.1em}
     .vozes-barra .chips-rolagem{gap:5px}
@@ -601,12 +605,13 @@
   </div>
   <div class="dica-teclado" id="ap-dica">teclado: <b>→</b> avança · <b>←</b> volta · <b>espaço</b> avança · <b>P</b> pausa · <b>R</b> reinicia · arraste o trilho para pular</div>
   <div class="controles">
-    <button id="ap-ant">‹</button>
-    <button id="ap-pausa">pausar</button>
-    <button id="ap-next">›</button>
-    <button id="ap-reinicia">reiniciar</button>
-    <button id="ap-escuta" title="ouvir pelo microfone: a frase só avança quando você fala">ouvir</button>
-    <button id="ap-qr" title="abrir o teleprompter no celular: mostre este QR para o telefone">celular</button>
+    <button id="ap-ant" title="bloco anterior" aria-label="bloco anterior"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6v12l-9-6z" fill="currentColor" stroke="none"/><path d="M6 5v14"/></svg></button>
+    <button id="ap-pausa" title="começar" aria-label="começar"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.1c0-.9 1-1.5 1.8-1l9.1 6.4c.7.5.7 1.5 0 2l-9.1 6.4c-.8.5-1.8-.1-1.8-1z" fill="currentColor"/></svg></button>
+    <button id="ap-stop" title="parar e voltar ao começo" aria-label="parar e voltar ao começo"><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.8" fill="currentColor"/></svg></button>
+    <button id="ap-next" title="próximo bloco" aria-label="próximo bloco"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6v12l9-6z" fill="currentColor" stroke="none"/><path d="M18 5v14"/></svg></button>
+    <button id="ap-reinicia" title="repetir este bloco" aria-label="repetir este bloco"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 12a8.8 8.8 0 1 0 2.6-6.2"/><path d="M3 4.2V10h5.6"/></svg></button>
+    <button id="ap-escuta" title="ouvir pelo microfone: a frase só avança quando você fala" aria-label="ouvir pelo microfone" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="10.4" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.9V21"/><path d="M4 4l16 16"/></svg></button>
+    <button id="ap-qr" title="abrir o teleprompter no celular" aria-label="abrir o teleprompter no celular"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="3.6" width="6.4" height="6.4" rx="1.2"/><rect x="14" y="3.6" width="6.4" height="6.4" rx="1.2"/><rect x="3.6" y="14" width="6.4" height="6.4" rx="1.2"/><path d="M14 14h2.6v2.6H14z" fill="currentColor" stroke="none"/><path d="M20.4 14v2.6M20.4 20.4H18M14 20.4h1.6"/></svg></button>
   </div>
   <div class="vozes-barra" id="ap-vozes"></div>
   <div class="escuta-aviso" id="ap-escuta-aviso"></div>
@@ -688,6 +693,32 @@ const R = {
 };
 
 const QR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41"><path stroke="#0b0d11" d="M4 4.5h7m3 0h1m4 0h1m2 0h1m2 0h1m4 0h7m-33 1h1m5 0h1m1 0h4m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m3 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m4 0h1m3 0h4m1 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h3m3 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h3m1 0h2m4 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m3 0h2m1 0h3m4 0h4m2 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m3 0h1m1 0h3m2 0h2m1 0h2m-23 1h1m1 0h4m1 0h2m1 0h5m1 0h1m1 0h1m5 0h2m1 0h2m1 0h1m-32 1h1m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m1 0h6m4 0h4m-31 1h2m3 0h1m1 0h1m1 0h1m2 0h2m1 0h3m3 0h2m1 0h1m2 0h5m-33 1h1m2 0h1m5 0h2m1 0h1m3 0h2m1 0h2m1 0h1m1 0h4m2 0h1m-29 1h2m2 0h1m1 0h2m2 0h3m2 0h2m1 0h1m1 0h3m1 0h2m3 0h1m-32 1h6m1 0h1m2 0h1m1 0h1m1 0h4m1 0h1m3 0h1m5 0h2m-30 1h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m4 0h2m1 0h1m1 0h1m2 0h2m-30 1h2m2 0h1m3 0h1m3 0h7m4 0h2m1 0h1m1 0h2m1 0h1m-33 1h1m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m3 0h4m1 0h8m-30 1h2m2 0h1m2 0h2m1 0h1m1 0h5m1 0h5m3 0h1m1 0h1m1 0h1m1 0h1m-33 1h4m1 0h2m2 0h1m1 0h1m2 0h2m2 0h2m3 0h5m1 0h2m1 0h1m-31 1h1m1 0h1m2 0h1m2 0h3m2 0h6m1 0h5m1 0h5m-33 1h2m4 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h5m4 0h1m1 0h1m-30 1h3m4 0h4m2 0h2m1 0h1m3 0h4m1 0h1m1 0h2m1 0h1m-31 1h1m4 0h3m3 0h1m9 0h3m1 0h1m3 0h1m1 0h2m-33 1h1m2 0h2m2 0h2m7 0h1m5 0h1m2 0h1m3 0h4m-33 1h2m1 0h2m1 0h2m2 0h1m2 0h1m1 0h2m1 0h3m3 0h6m2 0h1m-25 1h2m1 0h7m5 0h2m3 0h1m1 0h1m-31 1h7m3 0h1m3 0h2m2 0h7m1 0h1m1 0h1m1 0h1m-31 1h1m5 0h1m1 0h2m1 0h1m2 0h1m1 0h3m3 0h3m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m1 0h2m1 0h3m1 0h6m-29 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m4 0h1m-33 1h1m1 0h3m1 0h1m3 0h3m4 0h1m2 0h2m1 0h3m1 0h3m1 0h2m-33 1h1m5 0h1m1 0h2m1 0h2m9 0h1m2 0h8m-33 1h7m2 0h1m1 0h2m3 0h2m5 0h6"/></svg>`;
+/* ---------- ícones do controle remoto ---------- */
+var ICONE = {
+  play: '<svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.1c0-.9 1-1.5 1.8-1l9.1 6.4c.7.5.7 1.5 0 2l-9.1 6.4c-.8.5-1.8-.1-1.8-1z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="4.6" width="3.7" height="14.8" rx="1.5" fill="currentColor"/><rect x="13.3" y="4.6" width="3.7" height="14.8" rx="1.5" fill="currentColor"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="10.4" rx="3" fill="currentColor" stroke="none"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.9V21"/></svg>',
+  micoff: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="10.4" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.9V21"/><path d="M4 4l16 16"/></svg>'
+};
+var _pausaPintada = null;
+function pintaBotaoPausa() {
+  const b = document.getElementById('ap-pausa');
+  if (!b) return;
+  const modo = (rodando || conta) ? 'pause' : 'play';
+  const rot = rodando ? 'pausar' : (relogio === 0 ? 'começar' : 'retomar');
+  if (b.title !== rot) { b.title = rot; b.setAttribute('aria-label', rot); }
+  if (_pausaPintada !== modo) { b.innerHTML = ICONE[modo]; _pausaPintada = modo; }
+}
+function pintaEscuta(on) {
+  const b = document.getElementById('ap-escuta');
+  if (!b) return;
+  b.classList.toggle('on', !!on);
+  b.innerHTML = on ? ICONE.mic : ICONE.micoff;
+  const rot = on ? 'microfone aberto · toque para fechar' : 'ouvir pelo microfone: a frase só avança quando você fala';
+  if (b.title !== rot) { b.title = rot; b.setAttribute('aria-label', on ? 'fechar o microfone' : 'ouvir pelo microfone'); }
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+
 const SLIDES = [
   {
     id: 'oque', t: '0:00', dur: 38, semSite: true,
@@ -1583,7 +1614,7 @@ function reinicia() {
   try {
     if (escutando) {
       escutando = false;
-      if (btnEscuta) { btnEscuta.classList.remove('on'); btnEscuta.textContent = 'ouvir'; }
+      pintaEscuta(false);
       if (rec) { try { rec.stop(); } catch (e) {} rec = null; }
       avisaEscuta('');
     }
@@ -1915,6 +1946,7 @@ function executaComando(m) {
   if (m.dir === 'voz') { if (m.voz) tocaVozPalco(m.voz); else paraVozPalco(); }
   else if (m.dir === 'prox') { paraVozPalco(); prox(); }
   else if (m.dir === 'ant') { paraVozPalco(); ant(); }
+  else if (m.dir === 'bloco') { paraVozPalco(); busca(seg(SLIDES[idx].t)); }   /* meia volta: recomeça o bloco atual */
   else if (m.dir === 'inicia') { if (!rodando) contaAte(5); }
   else if (m.dir === 'pausa') {
     if (rodando) {                       /* pausar é na hora */
@@ -2022,7 +2054,7 @@ function desligaEscutaLocal() {
   try {
     if (!escutando) return;
     escutando = false;
-    if (btnEscuta) { btnEscuta.classList.remove('on'); btnEscuta.textContent = 'ouvir'; }
+    pintaEscuta(false);
     if (rec) { try { rec.stop(); } catch (e) {} rec = null; }
     if (typeof avisaEscuta === 'function') avisaEscuta('');
   } catch (e) {}
@@ -2036,7 +2068,7 @@ function paraAparelho() {
 }
 
 function mandaComando(m) {
-  if (MODO_AP && (m.dir === 'reinicia' || m.dir === 'pausa')) { paraAparelho(); reinicioEm = Date.now(); }
+  if (MODO_AP && (m.dir === 'reinicia' || m.dir === 'pausa' || m.dir === 'bloco')) { paraAparelho(); reinicioEm = Date.now(); }
   if (canal) canal.postMessage({ tipo: 'comando', ...m });
   if (MODO_AP && PODE_CONTROLAR && remoto && remotoOk) {
     remoto.send({ type: 'broadcast', event: 'comando', payload: m });
@@ -2160,7 +2192,7 @@ function pintaApresentador() {
     ? `bloco ${idx + 1} de ${SLIDES.length} · ${quem} em ${restBloco}s`
     : `bloco ${idx + 1} de ${SLIDES.length} · ${-restBloco}s além do tempo`;
   info.classList.toggle('atras', restBloco < 0);
-  document.getElementById('ap-pausa').textContent = rodando ? 'pausar' : (relogio === 0 ? 'começar' : 'retomar');
+  pintaBotaoPausa();
   const el = document.querySelectorAll('#ap-script .linha');
   el.forEach((n, i) => {
     n.classList.toggle('on', i === atual);
@@ -2313,8 +2345,7 @@ const APP_INSTALADO = (matchMedia('(display-mode: standalone)').matches || navig
 
 function desligaEscuta() {
   escutando = false;
-  btnEscuta.classList.remove('on');
-  btnEscuta.textContent = 'ouvir';
+  pintaEscuta(false);
   if (rec) { try { rec.stop(); } catch (e) {} rec = null; }
   /* sair do ouvir NÃO retoma a apresentação: quem manda no play é o botão */
   mandaComando({ dir: 'auto', on: true });
@@ -2352,8 +2383,7 @@ async function ligaEscuta(on) {
     return;
   }
   escutando = true;
-  btnEscuta.classList.add('on');
-  btnEscuta.textContent = 'escutando';
+  pintaEscuta(true);
   {
     ultimas = []; desdeAvanco = 0; falhasRede = 0;
     mandaComando({ dir: 'auto', on: false });
@@ -2791,7 +2821,8 @@ document.getElementById('ap-pausa').onclick = () => {
   if (!rodando && relogio === 0 && !conta) enviaComando('inicia');
   else enviaComando('pausa');
 };
-document.getElementById('ap-reinicia').onclick = () => enviaComando('reinicia');
+document.getElementById('ap-stop').onclick = () => enviaComando('reinicia');
+document.getElementById('ap-reinicia').onclick = () => enviaComando('bloco');
 
 /* ---------- inicia ---------- */
 if (new URLSearchParams(location.search).get('legenda') === 'off') document.body.classList.add('sem-legenda');
