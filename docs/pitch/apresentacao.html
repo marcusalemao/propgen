@@ -1421,7 +1421,7 @@ function vai(i, forcar) {
   /* virada automática: o bloco vira sozinho no fim do tempo dele */
   if (AUTO && s.dur) {
     em(s.dur * 1000, () => {
-      if (narrando) return;            /* quem vira o bloco é a narração */
+      if (narrando || audioNoComando()) return;  /* quem vira o bloco é a narração */
       if (idx < SLIDES.length - 1) prox();
       else { rodando = false; atualizaHud(); transmiteEstado(); pintaApresentador(); }
     }, 'virada');
@@ -1512,10 +1512,18 @@ function reinicia() {
 }
 const ant = () => vai(idx - 1);
 
+/* Enquanto a voz (ou o modo ouvir) está mandando no relógio, o tique de 1s e a
+   virada por tempo ficam quietos. Antes os dois empurravam o tempo ao mesmo
+   tempo: o áudio puxava para frente e o tique puxava para trás, e as frases
+   pulavam de um lado para o outro. */
+let audioManda = 0;
+const audioNoComando = () => Date.now() - audioManda < 1500;
+
 /* ---------- seguir a fala (modo escuta do apresentador) ----------
    O painel manda o segundo em que a fala está: aqui a agulha do bloco anda sem
    remontar nada, e o que ficou para trás (câmera, item, legenda) entra no tique. */
 function ajustaRelogio(t) {
+  audioManda = Date.now();
   t = Math.max(0, Math.min(TOTAL_AP, t));
   let i = 0;
   for (let k = 0; k < SLIDES.length; k++) if (seg(SLIDES[k].t) <= t + 0.001) i = k;
@@ -1631,7 +1639,7 @@ function atualizaHud() {
 }
 setInterval(() => {
   if (MODO_AP && recebeuEstado) return; // seguidor: quem manda no relógio é o palco
-  if (rodando) { relogio += 1; atualizaHud(); transmiteEstado(); }
+  if (rodando && !audioNoComando()) { relogio += 1; atualizaHud(); transmiteEstado(); }
 }, 1000);
 
 /* ---------- teclado ---------- */
@@ -1744,7 +1752,8 @@ function aplicaEstado(m) {
   aplicando = true;
   if (m.idx !== idx) vai(m.idx);
   aplicando = false;
-  relogio = m.relogio; rodando = m.rodando;
+  if (!narrando) relogio = m.relogio;   /* com a voz tocando, quem manda é o áudio */
+  rodando = m.rodando;
   atualizaHud(); pintaApresentador();
 }
 /* O mesmo comando chega por dois caminhos (a janela ao lado e a sala entre
@@ -2434,13 +2443,21 @@ function tocaMinhaVoz(voz) {
     relogio = apInicio + frac * janela;
     atualizaHud();
     pintaApresentador();
-    if (Date.now() - ultimoEnvio > 1000) { ultimoEnvio = Date.now(); transmiteEstado(); }
+    /* o palco precisa saber onde a voz está: é ele que guarda o relógio */
+    if (Date.now() - ultimoEnvio > 240) {
+      ultimoEnvio = Date.now();
+      mandaComando({ dir: 'relogio', t: relogio });
+    }
   };
   som.onended = () => {
     if (!narrando) return;
     if (idx < SLIDES.length - 1) {
       relogio = apInicio + janela;
       prox();
+      /* busca pelo início do bloco novo é idempotente: se o palco já entrou
+         nele pelo tempo do áudio, ele fica onde está em vez de pular dois */
+      const s2 = SLIDES[idx];
+      if (s2) mandaComando({ dir: 'busca', t: seg(s2.t) });
       setTimeout(() => { if (narrando) tocaMinhaVoz(voz); }, 700);
     } else {
       paraLeitura();
