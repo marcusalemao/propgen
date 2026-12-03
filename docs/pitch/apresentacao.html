@@ -223,7 +223,10 @@
   body.apresentador #aovivo, body.apresentador #offline{display:none!important}
   #contagem{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
     background:rgba(6,9,13,.92);flex-direction:column;gap:10px}
-  #contagem.on{display:flex}
+  /* a contagem existe nos dois lados (os 5s seguram o relógio nos dois), mas só
+     aparece no teleprompter: no palco a tela já está projetada */
+  body:not(.apresentador) #contagem{display:none!important}
+  body.apresentador #contagem.on{display:flex}
   #contagem b{font-family:'IBM Plex Mono',monospace;font-size:min(46vh,340px);line-height:.92;
     font-weight:700;color:#fff;letter-spacing:-.04em;text-shadow:0 0 60px rgba(56,132,255,.55)}
   #contagem b.pula{animation:pula .9s ease-out}
