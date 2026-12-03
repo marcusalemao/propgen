@@ -1,0 +1,95 @@
+PROPGEN · GRUPO 5 — narração para o vídeo mudo de 8:00
+Cada bloco abaixo começa no tempo indicado. Ritmo de referência: 120 palavras por minuto.
+
+[0:00] BLOCO 01 · oque · 0:00–0:38 · 38s · 77 palavras
+    0:00  O PropGen é um gestor comercial de propostas e descontos.
+    0:04  A IA lê o caso. A regra da empresa decide se passa e dentro de qual teto. O humano assina só o que passa do teto.
+    0:16  Foi feito para uma coisa só: dar ao vendedor o poder de fechar a venda na visita, sem esperar três dias por um sim.
+    0:29  E está construído, com banco, IA e trilha. A IA lê, a regra decide, o humano assina.
+
+[0:38] BLOCO 02 · gancho · 0:38–1:06 · 28s · 46 palavras
+    0:38  Hoje funciona assim: o vendedor promete o desconto no WhatsApp, na frente do cliente.
+    0:45  A autorização vem três dias depois, num e-mail que ninguém acha.
+    0:53  Ninguém sabe dizer quem aprovou aquele dezoito por cento. Não existe rastro.
+    1:00  E não é culpa do vendedor. É o processo.
+
+[1:06] BLOCO 03 · virada · 1:06–1:34 · 28s · 57 palavras
+    1:06  O que muda é onde a regra mora: sai da cabeça de alguém e vira uma linha no banco, com versão, fonte e vigência.
+    1:16  Com isso a resposta sai em segundos, é igual para todo mundo e fica registrada.
+    1:24  E o humano não sai do processo: ele entra no que passa do teto, com o caso pronto.
+
+[1:34] BLOCO 04 · concorrentes · 1:34–2:00 · 26s · 47 palavras
+    1:34  PandaDoc e Proposify vendem o documento bonito. O Salesforce CPQ vende configuração de TI, cara e lenta.
+    1:43  Nenhum dos três responde a pergunta que importa: esse desconto podia?
+    1:50  Nós vendemos a decisão que autoriza o documento. É outra categoria, e é por isso que a conta fecha.
+
+[2:00] BLOCO 05 · funil · 2:00–2:31 · 31s · 55 palavras
+    (texto corrido do bloco)
+    Cento e vinte e uma propostas, setenta e três milhões e oitocentos e setenta e oito mil reais em jogo. Vamos seguir uma delas até o fim.
+    Linha Caminhões, um milhão e quatrocentos e quarenta mil reais, dezoito por cento pedidos, parada desde as quinze horas. Uma proposta dessas decide o trimestre de quem vende.
+
+[2:31] BLOCO 06 · sinais · 2:31–3:03 · 32s · 54 palavras
+    (texto corrido do bloco)
+    Sessenta e quatro por cento o sistema resolve sozinho: a regra olha o desconto e responde na hora.
+    A nossa não é uma delas. Dezoito por cento passa do teto de Caminhões, que é doze, e um milhão e quatrocentos passa da alçada do gestor.
+    Dois motivos para subir. Quem decide é o diretor.
+
+[3:03] BLOCO 07 · selos · 3:03–3:27 · 24s · 43 palavras
+    (texto corrido do bloco)
+    Repare nos selos. Azul é a IA, que leu o texto e extraiu linha, desconto e valor.
+    Cinza é a regra, que rodou no banco e barrou: teto de doze, versão dois.
+    Verde é o humano. Nunca se confunde quem fez o quê.
+
+[3:27] BLOCO 08 · fila · 3:27–4:01 · 34s · 66 palavras
+    (texto corrido do bloco)
+    A fila é onde o gestor entra: o que espera, quanto vale e há quantas horas.
+    Cada linha mostra a regra escolhida sozinha: Caminhões, versão dois, teto de doze.
+    Cinco por cento nasce aprovado. Doze, no teto, passa. Quinze em Infraestrutura para no gestor. Dezoito em um milhão e quatrocentos vai ao diretor.
+    Ninguém digitou esse teto: é uma linha no banco, com fonte e vigência.
+
+[4:01] BLOCO 09 · auditoria · 4:01–4:29 · 28s · 55 palavras
+    (texto corrido do bloco)
+    Cada uma dessas decisões tem trilha. Desta proposta: a IA leu às quatorze e cinquenta e nove, a regra barrou, o gestor tentou aprovar e não pôde, o diretor aprovou.
+    Cada evento tem hora, autor e o hash do evento anterior. Se alguém mexer numa linha no meio, a corrente quebra e o sistema acusa.
+
+[4:29] BLOCO 10 · aprovacao · 4:29–4:59 · 30s · 51 palavras
+    (texto corrido do bloco)
+    O gestor tenta aprovar e o servidor responde não: a alçada dele é quinhentos mil, e exceção acima do teto não é dele.
+    A conferência está no banco, não no formulário.
+    O diretor aprova com a cláusula na tela, de onde estiver. É isso que deixa o vendedor fechar na visita.
+
+[4:59] BLOCO 11 · custos · 4:59–5:29 · 30s · 48 palavras
+    (texto corrido do bloco)
+    Essa decisão custou R$ 0,0002. Sai da tabela de execuções, onde cada chamada grava tokens, custo e latência.
+    Em duzentas mil propostas por mês a IA custa quarenta e um reais. O custo nunca foi o problema: o problema é a decisão, e é isso que nós cobramos.
+
+[5:29] BLOCO 12 · admin · 5:29–5:57 · 28s · 54 palavras
+    (texto corrido do bloco)
+    A regra que barrou essa proposta mora aqui: Caminhões, teto de doze, versão dois, com fonte e vigência.
+    A base tem seis documentos e dez trechos, cada um com vigência: documento vencido não aparece na resposta.
+    Embaixo, sete guardrails e oito casos de teste. Sabotei um caso de propósito e ele reprovou o certo.
+
+[5:57] BLOCO 13 · negocio · 5:57–6:32 · 35s · 75 palavras
+    5:57  Vinte e um reais por proposta.
+    6:00  Cada ponto de desconto na proposta do caso vale quatorze mil e quatrocentos. Os seis pontos acima do teto são oitenta e seis mil.
+    6:11  O PropGen custa vinte e um reais por proposta. Aquele desconto fora do teto paga mais de dois meses do que nós pedimos.
+    6:23  Sendo honesto: os vinte e um reais são preço declarado. O valor por ponto vem do banco e o custo é medido.
+
+[6:32] BLOCO 14 · riscos · 6:32–7:15 · 43s · 76 palavras
+    6:32  Três coisas que qualquer um aqui vai perguntar. Nós preferimos falar antes.
+    6:38  Primeira: nenhuma decisão humana foi gravada ainda. A tabela de aprovações está vazia; as setenta e sete aprovadas nasceram pela regra.
+    6:50  Segunda: a busca hoje é lexical. Os dez trechos estão no banco, mas nenhum tem vetor gravado.
+    7:02  Terceira: o Worker não está na Cloudflare. A API roda numa função da Base44, com o mesmo código; falta o token para subir no lugar definitivo.
+
+[7:15] BLOCO 15 · fecho · 7:15–8:00 · 45s · 74 palavras
+    7:15  O vendedor fecha na visita.
+    7:19  Ele está na frente do cliente, a resposta chega em segundos e a venda sai ali, sem esperar três dias.
+    7:28  A margem fica protegida porque o desconto passa por uma regra assinada.
+    7:35  Sessenta e quatro por cento o sistema resolve sozinho, e ainda tem quatorze milhões parados.
+    7:42  Nós pedimos quinhentos mil por ano para dar esse poder ao seu vendedor.
+    7:49  Quanto custa um vendedor que não pode dizer sim?
+
+[8:00] BLOCO 16 · obrigado · 8:00 · permanece na tela · 0s · 31 palavras
+    (texto corrido do bloco)
+    A apresentação acabou: esta é a página de agradecimento, com o QR para a plateia testar o protótipo.
+    Deixe na tela durante as perguntas. R volta ao começo, se precisar repetir.
