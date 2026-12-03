@@ -2298,6 +2298,7 @@ let narrando = false, somMinha = null, ultimoEnvio = 0;
 /* quatro vozes do Gemini TTS, geradas frase por frase e servidas como arquivo:
    toca na hora, sem chave no site e sem espera de síntese */
 const VOZES_GENERICAS = [
+  { id: 'raquel', nome: 'ElevenLabs - Raquel', marca: 'natural', pasta: 'voiceover-raquel' },
   { id: 'kore',   nome: 'Feminina · firme',  marca: 'gemini' },
   { id: 'leda',   nome: 'Feminina · leve',   marca: 'gemini' },
   { id: 'charon', nome: 'Masculina · grave', marca: 'gemini' },
@@ -2380,7 +2381,10 @@ function janelaFala() {
 }
 
 function pastaDaVoz(v) {
-  return (!v || v === 'minha') ? 'voiceover' : `voiceover-gemini/${v}`;
+  if (!v || v === 'minha') return 'voiceover';
+  const g = VOZES_GENERICAS.find((x) => x.id === v);
+  if (g && g.pasta) return g.pasta;          /* voz gravada fora do Gemini */
+  return `voiceover-gemini/${v}`;
 }
 
 function tocaMinhaVoz(voz) {
