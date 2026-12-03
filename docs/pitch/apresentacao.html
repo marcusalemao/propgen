@@ -348,19 +348,39 @@
   #apres .busca-cheio{position:relative;height:4px;width:0;border-radius:99px;background:var(--accent)}
   #apres .busca-pino{position:absolute;left:0;top:50%;width:14px;height:14px;margin-left:-7px;
     margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(61,132,255,.35)}
-  #apres .controles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  #apres .controles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+  #apres .controles button{font-size:12.5px}
   /* no celular o QR não faz sentido (o celular já é o celular): o botão sai e os
      cinco que sobram ficam 3 em cima e 2 ocupando a largura toda embaixo */
   @media (max-width:520px){
     /* no celular o espaço é do roteiro: o título do que está no projetor sai
        (o kicker já diz o bloco) para a frase grande caber inteira */
     #apres .noar{display:none}
-    #apres .controles{grid-template-columns:repeat(6,1fr)}
+    #apres .controles{grid-template-columns:repeat(6,minmax(0,1fr))}
     #apres .controles button{grid-column:span 2}
-    #apres .controles #ap-reinicia,
-    #apres .controles #ap-escuta{grid-column:span 3}
     #apres #ap-qr{display:none}
   }
+  /* folha de vozes do "leia pra mim" */
+  #vozes{position:fixed;inset:0;z-index:125;display:none;align-items:center;justify-content:center;
+    background:rgba(4,7,12,.88);backdrop-filter:blur(6px);padding:18px}
+  #vozes.on{display:flex}
+  #vozes .caixa-vozes{background:#0E1620;border:1px solid var(--line);border-radius:18px;
+    padding:20px 20px 16px;max-width:420px;width:100%;color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  #vozes .k{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.15em;
+    text-transform:uppercase;color:var(--accent-2);margin-bottom:6px}
+  #vozes h3{font-size:17px;margin:0 0 4px;font-weight:700}
+  #vozes .sub{font-size:12.5px;line-height:1.45;color:var(--muted);margin:0 0 14px}
+  #vozes .lista{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+  #vozes .voz{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:11px;
+    border:1px solid var(--line);background:#131A22;cursor:pointer;font-family:inherit;
+    color:var(--ink-2);font-size:13.5px;text-align:left;touch-action:manipulation}
+  #vozes .voz.sel{border-color:var(--accent-2);background:rgba(56,132,255,.16);color:#fff}
+  #vozes .voz[disabled]{opacity:.45;cursor:not-allowed}
+  #vozes .voz .marca{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);margin-left:auto;white-space:nowrap}
+  #vozes .voz.sel .marca{color:var(--accent-2)}
+  #vozes #vozes-fecha{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);
+    background:#131A22;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
   /* QR do teleprompter: abre por cima do painel, sem mexer no resto */
   #qr-palco{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
     background:rgba(4,7,12,.86);backdrop-filter:blur(6px);padding:20px}
@@ -494,8 +514,19 @@
     <button id="ap-reinicia">reiniciar</button>
     <button id="ap-escuta" title="ouvir pelo microfone: a frase só avança quando você fala">ouvir</button>
     <button id="ap-qr" title="abrir o teleprompter no celular: mostre este QR para o telefone">celular</button>
+    <button id="ap-ler" title="leia pra mim: a voz escolhida lê a frase atual em voz alta">ler</button>
   </div>
   <div class="escuta-aviso" id="ap-escuta-aviso"></div>
+</div>
+
+<div id="vozes">
+  <div class="caixa-vozes">
+    <div class="k">leia pra mim</div>
+    <h3>Quem lê a frase no seu lugar</h3>
+    <p class="sub">Se você travar, a voz escolhida fala a frase atual. Aperte de novo para calar.</p>
+    <div class="lista" id="vozes-lista"></div>
+    <button id="vozes-fecha">fechar</button>
+  </div>
 </div>
 
 <div id="qr-palco">
@@ -1457,6 +1488,7 @@ function inicia() {
 
 function reinicia() {
   paraContagem();          /* se estava contando, a contagem morre aqui */
+  if (typeof paraLeitura === 'function') paraLeitura();
   comecou = false;
   rodando = false;
   mostraStart(true);
@@ -1624,6 +1656,8 @@ addEventListener('keydown', (e) => {
   else if (k === 'Escape') {
     document.getElementById('help').classList.remove('on');
     document.getElementById('qr-palco').classList.remove('on');
+    if (typeof fechaVozes === 'function') fechaVozes();
+    if (typeof paraLeitura === 'function') paraLeitura();
     if (conta) { paraContagem(); comecou = false; mostraStart(!MODO_AP); transmiteEstado(); }
   }
   document.getElementById('hud').classList.add('on');
@@ -1705,6 +1739,7 @@ function executaComando(m) {
   else if (m.dir === 'inicia') { if (!rodando) contaAte(5); }
   else if (m.dir === 'pausa') {
     rodando = !rodando;
+    if (!rodando) paraLeitura();
     if (rodando) { comecou = true; mostraStart(false); }
     atualizaHud(); transmiteEstado(); pintaApresentador();
   }
@@ -1909,6 +1944,7 @@ function pintaApresentador() {
     if (chip) chip.textContent = passou ? '+' + Math.round(usado - d) + 's' : d + 's';
   });
   if (atual !== apFala) {
+    if (lendo && lendoIdx !== atual) paraLeitura();
     apFala = atual;
     apFalaDesde = Date.now();
     /* centraliza pela posição real na tela (offsetTop depende do pai posicionado
@@ -2222,6 +2258,138 @@ if (btnTela) {
   document.addEventListener('webkitfullscreenchange', () => { pintaTela(); if (emTelaCheia()) avisaEscuta(''); });
   setTimeout(dica, 1200);
 }
+
+/* ---------- leia pra mim ----------
+   Se o apresentador travar, a voz escolhida lê a frase atual. A voz dele vem do
+   ElevenLabs (faixa embutida); as outras quatro são as vozes do próprio aparelho,
+   então qualquer pessoa consegue usar o truque sem gravar nada. */
+const btnLer = document.getElementById('ap-ler');
+let vozAtual = 'minha';
+let lendo = false, lendoIdx = -1;
+
+const VOZES_GENERICAS = [
+  { id: 'f1', nome: 'Feminina · calma',   genero: 'f', rate: 0.94, pitch: 1.02 },
+  { id: 'f2', nome: 'Feminina · firme',   genero: 'f', rate: 1.02, pitch: 0.97 },
+  { id: 'm1', nome: 'Masculina · grave',  genero: 'm', rate: 0.92, pitch: 0.85 },
+  { id: 'm2', nome: 'Masculina · neutra', genero: 'm', rate: 1.0,  pitch: 1.0  },
+];
+
+function vozesDoAparelho() {
+  if (!('speechSynthesis' in window)) return [];
+  const todas = speechSynthesis.getVoices().filter((v) => /^pt/i.test(v.lang));
+  return todas.length ? todas : speechSynthesis.getVoices();
+}
+
+/* distribui as vozes do aparelho entre as quatro opções: se só houver uma voz
+   em português, as quatro ainda funcionam com ritmo e altura diferentes */
+function montaVozes() {
+  const disp = vozesDoAparelho();
+  const fem = disp.filter((v) => /female|femin|zira|luciana|maria|helena|joana|google português/i.test(v.name));
+  const masc = disp.filter((v) => /male|mascul|daniel|felipe|ricardo|antonio/i.test(v.name));
+  const resto = disp.filter((v) => !fem.includes(v) && !masc.includes(v));
+  const femLista = fem.concat(resto), mascLista = masc.concat(resto);
+  const mapa = {};
+  let fi = 0, mi = 0;
+  VOZES_GENERICAS.forEach((g) => {
+    const lista = g.genero === 'f' ? femLista : mascLista;
+    const escolhida = lista[g.genero === 'f' ? fi++ % Math.max(1, lista.length) : mi++ % Math.max(1, lista.length)];
+    mapa[g.id] = escolhida || disp[0] || null;
+  });
+  return mapa;
+}
+
+function vozEscolhida() {
+  if (vozAtual === 'minha') return { minha: true };
+  const mapa = montaVozes();
+  const g = VOZES_GENERICAS.find((x) => x.id === vozAtual) || VOZES_GENERICAS[0];
+  return { voice: mapa[g.id], rate: g.rate, pitch: g.pitch };
+}
+
+function pintaListaVozes() {
+  const lista = document.getElementById('vozes-lista');
+  if (!lista) return;
+  const temMinha = !!document.getElementById('faixa-minha-voz');
+  const itens = [
+    { id: 'minha', nome: 'Minha voz (ElevenLabs)', marca: temMinha ? 'gravada' : 'chega com os MP3s', off: !temMinha },
+    ...VOZES_GENERICAS.map((g) => ({ id: g.id, nome: g.nome, marca: 'aparelho', off: false })),
+  ];
+  lista.innerHTML = itens.map((i) =>
+    `<button class="voz${i.id === vozAtual ? ' sel' : ''}" data-voz="${i.id}"${i.off ? ' disabled' : ''}>` +
+    `${i.nome}<span class="marca">${i.marca}</span></button>`).join('');
+  lista.querySelectorAll('.voz').forEach((b) => {
+    b.onclick = () => {
+      vozAtual = b.dataset.voz;
+      try { localStorage.setItem('propgen-voz', vozAtual); } catch (e) {}
+      pintaListaVozes();
+      falaFrase();
+    };
+  });
+}
+
+function abreVozes() {
+  pintaListaVozes();
+  document.getElementById('vozes').classList.add('on');
+}
+function fechaVozes() {
+  document.getElementById('vozes').classList.remove('on');
+}
+
+function paraLeitura() {
+  lendo = false;
+  lendoIdx = -1;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  const faixa = document.getElementById('faixa-minha-voz');
+  if (faixa) { try { faixa.pause(); } catch (e) {} }
+  if (btnLer) { btnLer.classList.remove('on'); }
+}
+
+function falaFrase() {
+  const idxAgora = (typeof apFala === 'number' && apFala >= 0) ? apFala : 0;
+  const linha = apLinhas[idxAgora];
+  if (!linha) return;
+  if (!('speechSynthesis' in window)) {
+    avisaEscuta('Este navegador não fala em voz alta. No Android, use o Chrome.', true);
+    return;
+  }
+  paraLeitura();
+  const v = vozEscolhida();
+  if (v.minha) {
+    const faixa = document.getElementById('faixa-minha-voz');
+    if (!faixa) {
+      avisaEscuta('A voz gravada ainda não está no ar: mande os 15 MP3s que eu embuto.', true);
+      return;
+    }
+    faixa.currentTime = Math.max(0, Math.min(faixa.duration || 1e9, relogio));
+    faixa.onplay = () => { lendo = true; lendoIdx = idxAgora; if (btnLer) btnLer.classList.add('on'); };
+    faixa.onended = () => { lendo = false; lendoIdx = -1; if (btnLer) btnLer.classList.remove('on'); };
+    faixa.play();
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(linha.txt);
+  u.lang = 'pt-BR';
+  if (v.voice) u.voice = v.voice;
+  u.rate = v.rate; u.pitch = v.pitch;
+  u.onstart = () => { lendo = true; lendoIdx = idxAgora; if (btnLer) btnLer.classList.add('on'); };
+  u.onend = () => { lendo = false; lendoIdx = -1; if (btnLer) btnLer.classList.remove('on'); };
+  u.onerror = () => { lendo = false; lendoIdx = -1; if (btnLer) btnLer.classList.remove('on'); };
+  speechSynthesis.speak(u);
+}
+
+function alternaLeitura() {
+  if (lendo) { paraLeitura(); avisaEscuta(''); return; }
+  abreVozes();
+}
+
+if (btnLer) {
+  try { const g = localStorage.getItem('propgen-voz'); if (g) vozAtual = g; } catch (e) {}
+  btnLer.onclick = alternaLeitura;
+  if (!('speechSynthesis' in window)) { btnLer.disabled = true; btnLer.title = 'Este navegador não fala em voz alta'; }
+  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { if (document.getElementById('vozes').classList.contains('on')) pintaListaVozes(); };
+}
+const fechaVozesBtn = document.getElementById('vozes-fecha');
+if (fechaVozesBtn) fechaVozesBtn.onclick = fechaVozes;
+const folhaVozes = document.getElementById('vozes');
+if (folhaVozes) folhaVozes.onclick = (e) => { if (e.target.id === 'vozes') fechaVozes(); };
 
 document.getElementById('ap-qr').onclick = abreQR;
 document.getElementById('qr-fecha').onclick = () => document.getElementById('qr-palco').classList.remove('on');
