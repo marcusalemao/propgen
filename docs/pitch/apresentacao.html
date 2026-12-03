@@ -205,38 +205,6 @@
   #hud .clock{font-family:'IBM Plex Mono',monospace; color:var(--ink); font-size:12px;
     flex:0 0 152px; text-align:right}
 
-  /* notas */
-  #notes{position:fixed; inset:auto 0 0 0; max-height:52vh; overflow:auto; z-index:50;
-    background:rgba(9,12,18,.97); border-top:1px solid var(--line); padding:20px 26px 26px; display:none;
-    backdrop-filter:blur(20px)}
-  #notes.on{display:block}
-  #notes .head{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:10px}
-  #notes .head b{font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent-2)}
-  #notes .t{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted)}
-  #notes p{font-size:15px; line-height:1.65; color:var(--ink-2); max-width:88ch}
-  #notes p + p{margin-top:10px}
-  #notes .map{font-size:11.5px; color:var(--muted); margin-top:14px; font-family:'IBM Plex Mono',monospace; line-height:1.8}
-
-  /* ajuda */
-  #help{position:fixed; inset:0; z-index:60; display:none; place-items:center; background:rgba(5,7,10,.9)}
-  #help.on{display:grid}
-  #help .box{background:#0F1319; border:1px solid var(--line); border-radius:18px; padding:26px 30px; min-width:320px}
-  #help h3{font-size:14px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent-2); margin-bottom:14px}
-  #help dl{display:grid; grid-template-columns:auto 1fr; gap:9px 18px; font-size:13.5px; color:var(--ink-2)}
-  #help dt{font-family:'IBM Plex Mono',monospace; color:var(--ink); background:rgba(255,255,255,.06);
-    border:1px solid var(--line); border-radius:7px; padding:2px 8px; justify-self:start}
-  #help .fechar{margin-top:18px; font-size:12px; color:var(--muted)}
-
-  /* barra do celular */
-  #mobile{position:fixed; left:0; right:0; bottom:0; z-index:45; display:none; align-items:center; justify-content:space-between;
-    gap:10px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:rgba(7,9,13,.94);
-    border-top:1px solid var(--line); backdrop-filter:blur(14px)}
-  #mobile button{background:rgba(255,255,255,.07); color:var(--ink); border:1px solid var(--line); border-radius:11px;
-    padding:11px 16px; font:inherit; font-size:13px; font-weight:600}
-  #mobile .meio{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted)}
-  body.compacto #mobile{display:flex}
-  body.compacto #hud{display:none}
-  body.compacto #notes{max-height:64vh; bottom:64px}
   body.compacto .slide{padding:7% 6.5%}
   body.compacto .col,body.compacto .col.larga{max-width:100%}
   body.compacto .foot{bottom:12%}
@@ -252,7 +220,7 @@
   /* ---------- modo apresentador ---------- */
   body.apresentador{background:#070A0F;overflow:auto}
   body.apresentador #deck, body.apresentador .stage, body.apresentador #hud, body.apresentador #help,
-  body.apresentador #notes, body.apresentador #aovivo, body.apresentador #offline{display:none!important}
+  body.apresentador #aovivo, body.apresentador #offline{display:none!important}
   #apres{display:none}
   body.apresentador #apres{display:flex;flex-direction:column;gap:16px;padding:24px 26px 26px;
     height:100vh;box-sizing:border-box;color:var(--ink)}
@@ -420,13 +388,9 @@
   <b id="hud-slide">1 / 13</b>
   <div class="bar" id="hud-track"><i id="hud-bar"></i><b id="hud-knob"></b></div>
   <span class="clock" id="hud-clock">0:00 / 8:00</span>
-  <span>N notas · A apresentador · F tela cheia · arraste a barra para pular</span>
+  <span>A apresentador · F tela cheia · arraste a barra para pular</span>
 </div>
 
-<div id="notes">
-  <div class="head"><b id="notes-title">Notas</b><span class="t" id="notes-time"></span></div>
-  <div id="notes-body"></div>
-  <div class="map" id="notes-map"></div>
 </div>
 
 <div id="apres">
@@ -493,9 +457,8 @@
       <dt>→ / espaço</dt><dd>adiantar: vira o bloco agora</dd>
       <dt>←</dt><dd>voltar</dd>
       <dt>F</dt><dd>tela cheia</dd>
-      <dt>N</dt><dd>notas do apresentador</dd>
       <dt>P</dt><dd>pausar tudo: relógio, câmera, legenda e a virada automática</dd>
-      <dt>A</dt><dd>janela do apresentador (notas na sua tela)</dd>
+      <dt>A</dt><dd>janela do apresentador: teleprompter, cronômetro e o que vem a seguir</dd>
       <dt>L</dt><dd>esconder / mostrar a legenda do rodapé</dd>
       <dt>R</dt><dd>reiniciar: volta ao slide 1 e zera o cronômetro</dd>
       <dt>arrastar</dt><dd>a barra do rodapé (ou o trilho do apresentador) pula direto para qualquer segundo, com a câmera e os itens do bloco já no ponto certo</dd>
@@ -508,7 +471,6 @@
 <div id="mobile">
   <button id="m-prev">‹</button>
   <span class="meio" id="m-pos">1 / 13</span>
-  <button id="m-notes">Notas</button>
   <button id="m-next">›</button>
 </div>
 
@@ -1377,7 +1339,6 @@ function vai(i, forcar) {
   requestAnimationFrame(ajustaSlides);
   document.getElementById('hud-slide').textContent = `${idx + 1} / ${SLIDES.length}`;
   document.getElementById('m-pos').textContent = `${idx + 1} / ${SLIDES.length}`;
-  pintaNotas();
   atualizaHud();
   history.replaceState(null, '', '#' + s.id);
   transmiteEstado();
@@ -1502,16 +1463,6 @@ function soltaBarra(e) {
 hudTrack.addEventListener('pointerup', soltaBarra);
 hudTrack.addEventListener('pointercancel', soltaBarra);
 
-/* ---------- notas ---------- */
-function pintaNotas() {
-  const s = SLIDES[idx];
-  document.getElementById('notes-title').textContent = `${s.kicker} · ${s.t}`;
-  document.getElementById('notes-time').textContent = s.dur ? `${s.dur}s neste bloco` : 'permanece na tela';
-  document.getElementById('notes-body').innerHTML = s.notes.map((p) => `<p>${p}</p>`).join('');
-  document.getElementById('notes-map').textContent = SLIDES.map(x => `${x.t} ${x.id}`).join('  ·  ') + '  ·  8:00 fim';
-}
-const alternaNotas = () => document.getElementById('notes').classList.toggle('on');
-
 /* ---------- cronômetro ---------- */
 function atualizaHud() {
   const m = Math.floor(relogio / 60), s = Math.floor(relogio % 60);
@@ -1542,14 +1493,13 @@ addEventListener('keydown', (e) => {
   }
   if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); prox(); }
   else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); ant(); }
-  else if (k === 'n' || k === 'N') { alternaNotas(); }
   else if (k === 'f' || k === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
   else if (k === 'p' || k === 'P') { rodando = !rodando; }
   else if (k === 'a' || k === 'A') { abreApresentador(); }
   else if (k === 'l' || k === 'L') { document.body.classList.toggle('sem-legenda'); }
   else if (k === 'r' || k === 'R') { reinicia(); }
   else if (k === '?') { document.getElementById('help').classList.toggle('on'); }
-  else if (k === 'Escape') { document.getElementById('help').classList.remove('on'); document.getElementById('notes').classList.remove('on'); }
+  else if (k === 'Escape') { document.getElementById('help').classList.remove('on'); document.getElementById('qr-palco').classList.remove('on'); }
   document.getElementById('hud').classList.add('on');
 });
 addEventListener('mousemove', () => {
@@ -1557,10 +1507,8 @@ addEventListener('mousemove', () => {
   clearTimeout(window.__hudT); window.__hudT = setTimeout(() => document.getElementById('hud').classList.remove('on'), 2600);
 });
 document.getElementById('help').onclick = () => document.getElementById('help').classList.remove('on');
-document.getElementById('notes').onclick = (e) => { if (e.target.id === 'notes') alternaNotas(); };
 document.getElementById('m-prev').onclick = ant;
 document.getElementById('m-next').onclick = prox;
-document.getElementById('m-notes').onclick = alternaNotas;
 
 /* swipe no celular */
 let x0 = null;
@@ -1620,7 +1568,7 @@ function aplicaEstado(m) {
   if (m.idx !== idx) vai(m.idx);
   aplicando = false;
   relogio = m.relogio; rodando = m.rodando;
-  atualizaHud(); pintaNotas(); pintaApresentador();
+  atualizaHud(); pintaApresentador();
 }
 function executaComando(m) {
   if (!m) return;
@@ -2037,7 +1985,6 @@ if (new URLSearchParams(location.search).get('legenda') === 'off') document.body
 if (!matchMedia('(pointer:fine)').matches && navigator.maxTouchPoints > 0) document.body.classList.add('sem-teclado');
 montaSlides();
 ajustaSlides();
-pintaNotas();
 const inicial = location.hash.replace('#', '');
 const i0 = SLIDES.findIndex(s => s.id === inicial);
 vai(i0 >= 0 ? i0 : 0, true);
