@@ -318,7 +318,15 @@
   #apres .busca-pino{position:absolute;left:0;top:50%;width:14px;height:14px;margin-left:-7px;
     margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(61,132,255,.35)}
   #apres .controles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-  @media (max-width:520px){ #apres .controles{grid-template-columns:repeat(3,1fr)} }
+  /* no celular o QR não faz sentido (o celular já é o celular): o botão sai e os
+     cinco que sobram ficam 3 em cima e 2 ocupando a largura toda embaixo */
+  @media (max-width:520px){
+    #apres .controles{grid-template-columns:repeat(6,1fr)}
+    #apres .controles button{grid-column:span 2}
+    #apres .controles #ap-reinicia,
+    #apres .controles #ap-escuta{grid-column:span 3}
+    #apres #ap-qr{display:none}
+  }
   /* QR do teleprompter: abre por cima do painel, sem mexer no resto */
   #qr-palco{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
     background:rgba(4,7,12,.86);backdrop-filter:blur(6px);padding:20px}
