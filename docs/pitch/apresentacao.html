@@ -361,6 +361,21 @@
     #apres #ap-qr{display:none}
   }
   /* folha de vozes do "leia pra mim" */
+  /* as vozes ficam à mão, no rodapé: nada de modal cobrindo o teleprompter */
+  .vozes-barra{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}
+  .vozes-barra .rot{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);margin-right:2px}
+  .vozes-barra .chip-voz{font-family:inherit;font-size:11.5px;font-weight:600;letter-spacing:.01em;
+    padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+    color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,color .15s;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .vozes-barra .chip-voz:hover{border-color:rgba(255,255,255,.28)}
+  .vozes-barra .chip-voz.on{border-color:var(--accent-2);background:rgba(56,132,255,.16);color:#fff}
+  .vozes-barra .chip-voz.tocando{border-color:var(--accent);background:rgba(56,132,255,.26);color:#fff}
+  .vozes-barra .chip-voz.tocando::before{content:'';display:inline-block;width:5px;height:5px;
+    border-radius:50%;background:var(--accent);margin-right:5px;vertical-align:1px;
+    animation:pisca 1.4s ease-in-out infinite}
+  @keyframes pisca{0%,100%{opacity:1}50%{opacity:.25}}
   #vozes{position:fixed;inset:0;z-index:125;display:none;align-items:center;justify-content:center;
     background:rgba(4,7,12,.88);backdrop-filter:blur(6px);padding:18px}
   #vozes.on{display:flex}
@@ -514,19 +529,9 @@
     <button id="ap-reinicia">reiniciar</button>
     <button id="ap-escuta" title="ouvir pelo microfone: a frase só avança quando você fala">ouvir</button>
     <button id="ap-qr" title="abrir o teleprompter no celular: mostre este QR para o telefone">celular</button>
-    <button id="ap-ler" title="leia pra mim: a voz escolhida lê a frase atual em voz alta">ler</button>
   </div>
+  <div class="vozes-barra" id="ap-vozes"></div>
   <div class="escuta-aviso" id="ap-escuta-aviso"></div>
-</div>
-
-<div id="vozes">
-  <div class="caixa-vozes">
-    <div class="k">leia pra mim</div>
-    <h3>Quem lê a frase no seu lugar</h3>
-    <p class="sub">Se você travar, a voz escolhida fala a frase atual. Aperte de novo para calar.</p>
-    <div class="lista" id="vozes-lista"></div>
-    <button id="vozes-fecha">fechar</button>
-  </div>
 </div>
 
 <div id="qr-palco">
@@ -1747,6 +1752,11 @@ function aplicaEstado(m) {
   if (m.relogio === 0 && !m.rodando && !m.conta &&
       (estadoAnterior.relogio > 0 || estadoAnterior.rodando)) paraAparelho();
   estadoAnterior = { relogio: m.relogio, rodando: !!m.rodando };
+  /* a voz pedida com o deck parado espera a contagem acabar para entrar */
+  if (vozPendente && m.rodando && !m.conta) {
+    const v = vozPendente; vozPendente = null;
+    if (!lendo) tocaMinhaVoz(v);
+  }
   if (m.rodando) { comecou = true; mostraStart(false); }
   if (m.conta !== undefined) { conta = m.conta; pintaContagem(); }
   aplicando = true;
@@ -2330,11 +2340,11 @@ let narrando = false, somMinha = null, ultimoEnvio = 0;
 /* quatro vozes do Gemini TTS, geradas frase por frase e servidas como arquivo:
    toca na hora, sem chave no site e sem espera de síntese */
 const VOZES_GENERICAS = [
-  { id: 'raquel', nome: 'ElevenLabs - Raquel', marca: 'natural', pasta: 'voiceover-raquel' },
-  { id: 'kore',   nome: 'Feminina · firme',  marca: 'gemini' },
-  { id: 'leda',   nome: 'Feminina · leve',   marca: 'gemini' },
-  { id: 'charon', nome: 'Masculina · grave', marca: 'gemini' },
-  { id: 'orus',   nome: 'Masculina · firme', marca: 'gemini' },
+  { id: 'raquel', nome: 'ElevenLabs - Raquel', marca: 'natural', pasta: 'voiceover-raquel', curto: 'Raquel' },
+  { id: 'kore',   nome: 'Feminina · firme',  marca: 'gemini', curto: 'Kore ♀' },
+  { id: 'leda',   nome: 'Feminina · leve',   marca: 'gemini', curto: 'Leda ♀' },
+  { id: 'charon', nome: 'Masculina · grave', marca: 'gemini', curto: 'Charon ♂' },
+  { id: 'orus',   nome: 'Masculina · firme', marca: 'gemini', curto: 'Orus ♂' },
 ];
 
 function vozEscolhida() {
@@ -2343,38 +2353,55 @@ function vozEscolhida() {
   return { id: g.id };
 }
 
+/* As vozes ficam como chips no rodapé: clicar liga aquela voz agora, do ponto em
+   que a apresentação está, e clicar de novo no chip aceso cala. Trocar no meio da
+   fala é só tocar em outro chip. Nada de modal cobrindo o teleprompter. */
+function pintaChips() {
+  const barra = document.getElementById('ap-vozes');
+  if (!barra) return;
+  const itens = [
+    { id: 'minha', curto: 'Marcus' },
+    ...VOZES_GENERICAS.map((g) => ({ id: g.id, curto: g.curto || g.nome })),
+  ];
+  barra.innerHTML = '<span class="rot">ler pra mim</span>' + itens.map((i) =>
+    `<button class="chip-voz${i.id === vozAtual ? ' on' : ''}${lendo && i.id === vozAtual ? ' tocando' : ''}"` +
+    ` data-voz="${i.id}">${i.curto}</button>`).join('');
+  barra.querySelectorAll('.chip-voz').forEach((b) => { b.onclick = () => usaVoz(b.dataset.voz); });
+}
+
+let vozPendente = null;
+function usaVoz(id) {
+  if (lendo && vozAtual === id) { paraAparelho(); avisaEscuta(''); pintaChips(); return; }
+  vozAtual = id;
+  try { localStorage.setItem('propgen-voz', id); } catch (e) {}
+  pintaChips();
+  if (rodando) { tocaMinhaVoz(id); return; }
+  /* parado: entra pela contagem, e a voz começa quando o relógio andar */
+  vozPendente = id;
+  if (!conta) { if (relogio === 0) enviaComando('inicia'); else enviaComando('pausa'); }
+}
+
 function pintaListaVozes() {
+  pintaChips();
   const lista = document.getElementById('vozes-lista');
   if (!lista) return;
-  const temMinha = true;   /* os 15 blocos da voz gravada estão no site */
-  const itens = [
-    { id: 'minha', nome: 'ElevenLabs - Marcus', marca: 'gravada', off: !temMinha },
-    ...VOZES_GENERICAS.map((g) => ({ id: g.id, nome: g.nome, marca: g.marca, off: !!g.off })),
-  ];
-  lista.innerHTML = itens.map((i) =>
-    `<button class="voz${i.id === vozAtual ? ' sel' : ''}" data-voz="${i.id}"${i.off ? ' disabled' : ''}>` +
-    `${i.nome}<span class="marca">${i.marca}</span></button>`).join('');
   lista.querySelectorAll('.voz').forEach((b) => {
     b.onclick = () => {
       vozAtual = b.dataset.voz;
       try { localStorage.setItem('propgen-voz', vozAtual); } catch (e) {}
-      pintaListaVozes();
+      pintaChips();
       falaFrase();
     };
   });
 }
 
-function abreVozes() {
-  pintaListaVozes();
-  document.getElementById('vozes').classList.add('on');
-}
-function fechaVozes() {
-  document.getElementById('vozes').classList.remove('on');
-}
+function abreVozes() { pintaChips(); }          /* o modal saiu: as vozes ficam no rodapé */
+function fechaVozes() { vozPendente = null; pintaChips(); }
 
 function paraLeitura() {
   lendo = false;
   lendoIdx = -1;
+  if (typeof pintaChips === 'function') pintaChips();
   const faixa = document.getElementById('faixa-minha-voz');
   if (faixa) { try { faixa.pause(); } catch (e) {} }
   if (somMinha) { try { somMinha.pause(); } catch (e) {} somMinha = null; }
@@ -2428,6 +2455,7 @@ function tocaMinhaVoz(voz) {
   narrando = true;
   lendo = true;
   if (btnLer) btnLer.classList.add('on');
+  pintaChips();
   som.onloadedmetadata = () => {
     const prog = janela > 0 ? Math.min(1, Math.max(0, (relogio - apInicio) / janela)) : 0;
     try { som.currentTime = prog * (som.duration || 0); } catch (e) {}
@@ -2507,6 +2535,7 @@ if (MODO_AP) {
   document.body.classList.add('apresentador');
   montaTimeline();
   pintaApresentador();
+  pintaChips();
   // entra como seguidor: congela até a janela principal dizer onde a apresentação está,
   // para abrir o painel no meio da fala não reiniciar nada
   rodando = false;
