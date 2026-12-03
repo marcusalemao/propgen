@@ -939,6 +939,8 @@ const W = () => document.getElementById('stage').clientWidth;
 const H = () => document.getElementById('stage').clientHeight;
 
 let idx = 0, relogio = 0, rodando = false, comecou = false, shotsTimers = [], telaAtual = null, siteOk = false;
+/* a voz toca no palco (o Chrome compartilhado no Zoom), não no celular */
+let vozPalco = null, vozBloqueada = false, vozRetentar = null, ultimoEnvioPalco = 0;
 const site = document.getElementById('site');
 const pagina = document.getElementById('pagina');
 const camera = document.getElementById('camera');
@@ -1490,10 +1492,12 @@ function inicia() {
   atualizaHud();
   transmiteEstado(true);
   pintaApresentador();
+  if (typeof aplicaVozPendente === 'function') aplicaVozPendente();
 }
 
 function reinicia() {
   paraContagem();          /* se estava contando, a contagem morre aqui */
+  paraVozPalco();
   if (typeof paraLeitura === 'function') paraLeitura();
   /* microfone desligado na mão: nada de comando, para não voltar a tocar só */
   try {
@@ -1742,7 +1746,7 @@ const fmtT = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart
 let recebeuEstado = false, ultimoEstado = 0;
 function transmiteEstado(forca) {
   if (!canal || aplicando || MODO_AP) return; // o painel é seguidor: nunca manda estado
-  canal.postMessage({ tipo: 'estado', idx, relogio, rodando, conta });
+  canal.postMessage({ tipo: 'estado', idx, relogio, rodando, conta, voz: vozPalco ? vozPalco.id : null, vozBloqueada });
   publicaEstado(!!forca);
 }
 let estadoAnterior = { relogio: 0, rodando: false };
@@ -1753,9 +1757,25 @@ function aplicaEstado(m) {
       (estadoAnterior.relogio > 0 || estadoAnterior.rodando)) paraAparelho();
   estadoAnterior = { relogio: m.relogio, rodando: !!m.rodando };
   /* a voz pedida com o deck parado espera a contagem acabar para entrar */
-  if (vozPendente && m.rodando && !m.conta) {
-    const v = vozPendente; vozPendente = null;
-    if (!lendo) tocaMinhaVoz(v);
+  if (vozPendente && m.rodando && !m.conta) aplicaVozPendente();
+
+  /* o palco conta se a voz está tocando, com qual voz, e se o som foi liberado */
+  if (m.voz !== undefined) {
+    if (m.voz) {
+      /* o palco assumiu: o celular cala na hora, senão os dois tocam juntos */
+      if (vozLocal) { vozLocal = false; paraLeitura(); avisaEscuta(''); }
+      vozPedida = null;
+      narrando = true; lendo = true; vozAtual = m.voz;
+      if (typeof pintaChips === 'function') pintaChips();
+    } else if (!vozLocal) {
+      narrando = false; lendo = false;
+      if (typeof pintaChips === 'function') pintaChips();
+    }
+    if (m.vozBloqueada && vozPedida) {
+      const v = vozPedida; vozPedida = null; vozLocal = true;
+      tocaMinhaVoz(v);
+      avisaEscuta('O palco não liberou o som. Toque uma vez na janela do palco para o áudio sair por lá; enquanto isso ele sai aqui.', true);
+    }
   }
   if (m.rodando) { comecou = true; mostraStart(false); }
   if (m.conta !== undefined) { conta = m.conta; pintaContagem(); }
@@ -1777,12 +1797,14 @@ function executaComando(m) {
   const agora = Date.now();
   if (chave === ultimaChave && agora - ultimaQuando < 400) return;
   ultimaChave = chave; ultimaQuando = agora;
-  if (m.dir === 'prox') prox();
-  else if (m.dir === 'ant') ant();
+  if (m.dir === 'voz') { if (m.voz) tocaVozPalco(m.voz); else paraVozPalco(); }
+  else if (m.dir === 'prox') { paraVozPalco(); prox(); }
+  else if (m.dir === 'ant') { paraVozPalco(); ant(); }
   else if (m.dir === 'inicia') { if (!rodando) contaAte(5); }
   else if (m.dir === 'pausa') {
     if (rodando) {                       /* pausar é na hora */
       rodando = false;
+      paraVozPalco();
       paraLeitura();
       atualizaHud(); transmiteEstado(); pintaApresentador();
     } else {
@@ -1790,7 +1812,7 @@ function executaComando(m) {
     }
   }
   else if (m.dir === 'reinicia') reinicia();
-  else if (m.dir === 'busca') busca(m.t);
+  else if (m.dir === 'busca') { paraVozPalco(); busca(m.t); }
   else if (m.dir === 'relogio') ajustaRelogio(m.t);
   else if (m.dir === 'auto') ligaAuto(m.on);
   else if (m.dir === 'rodando') {
@@ -1861,7 +1883,7 @@ function publicaEstado(forca) {
   const agora = Date.now();
   if (!forca && agora - ultimoRemoto < 550) return;
   ultimoRemoto = agora;
-  remoto.send({ type: 'broadcast', event: 'estado', payload: { idx, relogio, rodando, conta } });
+  remoto.send({ type: 'broadcast', event: 'estado', payload: { idx, relogio, rodando, conta, voz: vozPalco ? vozPalco.id : null, vozBloqueada } });
 }
 
 /* O microfone e a voz moram no aparelho de quem apresenta, não no palco. Quando
@@ -1880,6 +1902,7 @@ function desligaEscutaLocal() {
 
 function paraAparelho() {
   try { narrando = false; } catch (e) {}
+  try { vozLocal = false; vozPedida = null; } catch (e) {}
   try { if (typeof paraLeitura === 'function') paraLeitura(); } catch (e) {}
   desligaEscutaLocal();
 }
@@ -2329,6 +2352,7 @@ if (btnTela) {
   const noApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const dica = () => {
     if (emTelaCheia()) return;
+    if (avisoEscuta && avisoEscuta.textContent) return;   /* não passa por cima de um aviso importante */
     if (!noApp) avisaEscuta('toque em \u26F6 para tirar a barra do navegador e ganhar a tela inteira');
   };
   document.addEventListener('fullscreenchange', () => { pintaTela(); if (emTelaCheia()) avisaEscuta(''); });
@@ -2377,15 +2401,32 @@ function pintaChips() {
   barra.querySelectorAll('.chip-voz').forEach((b) => { b.onclick = () => usaVoz(b.dataset.voz); });
 }
 
-let vozPendente = null;
+let vozPendente = null, vozPedida = null, vozLocal = false;
+
+/* o palco está vivo? então é ele que toca o som, no Chrome compartilhado */
+const temPalco = () => MODO_AP && recebeuEstado && Date.now() - ultimoEstado < 4000;
+
+/* a voz só entra quando o relógio anda: durante a contagem ninguém fala */
+function aplicaVozPendente() {
+  const v = vozPendente;
+  if (!v) return;
+  vozPendente = null;
+  if (temPalco()) { vozPedida = v; vozLocal = false; mandaComando({ dir: 'voz', voz: v }); }
+  else { vozLocal = true; tocaMinhaVoz(v); }
+}
+
 function usaVoz(id) {
-  if (lendo && vozAtual === id) { paraAparelho(); avisaEscuta(''); pintaChips(); return; }
+  if (lendo && vozAtual === id) {          /* chip aceso: cala */
+    if (temPalco()) mandaComando({ dir: 'voz', voz: null });
+    vozPedida = null; vozLocal = false;
+    paraAparelho(); avisaEscuta(''); pintaChips(); return;
+  }
   vozAtual = id;
   try { localStorage.setItem('propgen-voz', id); } catch (e) {}
   pintaChips();
-  if (rodando) { tocaMinhaVoz(id); return; }
-  /* parado: entra pela contagem, e a voz começa quando o relógio andar */
+  desligaEscutaLocal();                    /* microfone e voz não andam juntos */
   vozPendente = id;
+  if (rodando && !conta) { aplicaVozPendente(); return; }
   if (!conta) { if (relogio === 0) enviaComando('inicia'); else enviaComando('pausa'); }
 }
 
@@ -2453,6 +2494,70 @@ function pastaDaVoz(v) {
   if (g && g.pasta) return g.pasta;          /* voz gravada fora do Gemini */
   return `voiceover-gemini/${v}`;
 }
+
+/* ---------- a voz toca no palco ----------
+   Quem apresenta usa o celular como controle e o palco (o Chrome do notebook,
+   compartilhado no Zoom) como alto-falante: o áudio entra no Zoom pela própria
+   máquina e não volta pelo microfone do telefone. O celular só manda o comando. */
+function paraVozPalco() {
+  if (!vozPalco) { vozRetentar = null; return; }
+  try { vozPalco.som.pause(); } catch (e) {}
+  vozPalco = null;
+  vozRetentar = null;
+  atualizaHud();
+  transmiteEstado(true);
+}
+
+function tocaVozPalco(voz) {
+  paraVozPalco();
+  const bloco = String(idx + 1).padStart(2, '0');
+  const janela = janelaFala();
+  const inicio = seg(SLIDES[idx].t);
+  const som = new Audio(`${pastaDaVoz(voz)}/bloco-${bloco}.mp3`);
+  vozPalco = { id: voz, som };
+  som.onloadedmetadata = () => {
+    const prog = janela > 0 ? Math.min(1, Math.max(0, (relogio - inicio) / janela)) : 0;
+    try { som.currentTime = prog * (som.duration || 0); } catch (e) {}
+    som.play().then(() => {
+      vozBloqueada = false; vozRetentar = null;
+      transmiteEstado(true);
+    }).catch(() => {
+      /* o Chrome só libera som depois de um toque na própria janela do palco */
+      vozPalco = null; vozBloqueada = true; vozRetentar = voz;
+      atualizaHud(); transmiteEstado(true);
+    });
+  };
+  som.ontimeupdate = () => {
+    if (!vozPalco || !som.duration) return;
+    audioManda = Date.now();          /* o tique fica quieto: quem manda é o áudio */
+    relogio = inicio + Math.min(1, som.currentTime / som.duration) * janela;
+    atualizaHud();
+    if (Date.now() - ultimoEnvioPalco > 300) { ultimoEnvioPalco = Date.now(); transmiteEstado(); }
+  };
+  som.onended = () => {
+    if (!vozPalco) return;
+    if (idx < SLIDES.length - 1) {
+      relogio = inicio + janela;
+      prox();
+      setTimeout(() => { if (vozPalco) tocaVozPalco(voz); }, 700);
+    } else {
+      paraVozPalco();
+      rodando = false;
+      atualizaHud(); transmiteEstado(true); pintaApresentador();
+    }
+  };
+  atualizaHud(); transmiteEstado(true);
+}
+
+/* primeiro toque na janela do palco libera o som e a voz que ficou esperando */
+['pointerdown', 'keydown', 'touchstart'].forEach((ev) => {
+  addEventListener(ev, () => {
+    if (!vozRetentar) return;
+    const v = vozRetentar;
+    vozRetentar = null;
+    if (!MODO_AP) tocaVozPalco(v);
+  }, { passive: true });
+});
 
 function tocaMinhaVoz(voz) {
   /* voz e microfone não andam juntos: o áudio no alto-falante entra no
