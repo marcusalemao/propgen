@@ -1047,6 +1047,21 @@ $('#btn-aprovacao').onclick = async () => {
 };
 
 /* ---------- auditoria ---------- */
+/* o detalhe do evento em português, não em JSON cru */
+function resumoDetalhe(e) {
+  const d = e.detalhe || {};
+  if (typeof d === 'string') return d;
+  const c = d.campos;
+  if (c) {
+    return [c.cliente, c.familia, c.valor ? brl(c.valor) : null,
+      c.desconto_pedido != null ? c.desconto_pedido + '% pedidos' : null].filter(Boolean).join(' · ');
+  }
+  if (d.desconto_maximo != null) {
+    return `teto ${d.desconto_maximo}% · pedido ${d.desconto_pedido}% · alçada ${brl(d.alcada_valor)} · assina: ${d.papel_aprovador}`;
+  }
+  return Object.keys(d).length ? JSON.stringify(d) : '';
+}
+
 async function loadAuditoria() {
   const id = $('#au-proposta').value;
   if (!id) return;
@@ -1061,8 +1076,8 @@ async function loadAuditoria() {
           ${badge(e.ator_tipo, e.ator_tipo)} <b style="font-size:13px">${esc(e.acao)}</b>
           <span class="when">${stamp(e.criado_em)} · regra v${e.regra_versao ?? '—'}</span>
         </div>
-        <div class="body">${esc(e.ator_nome || '')}${e.detalhe ? ' · ' + esc(typeof e.detalhe === 'string' ? e.detalhe : JSON.stringify(e.detalhe)) : ''}</div>
-        <div class="hash">${esc(e.hash)}</div>
+        <div class="body">${esc(e.ator_nome || '')}${resumoDetalhe(e) ? ' · ' + esc(resumoDetalhe(e)) : ''}</div>
+        <div class="hash">hash ${esc(String(e.hash).slice(0, 12))}… · anterior ${esc(String(e.hash_anterior || 'genesis').slice(0, 12))}…</div>
       </div>`).join('') + '</div>';
   } catch (e) {
     $('#auditoria-out').innerHTML = `<p class="empty" style="color:var(--warn)">${esc(e.message)}</p>`;

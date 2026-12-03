@@ -991,7 +991,8 @@ function preparaAuditoria(d) {
     btn.click();
     return false;
   }
-  return !!d.querySelector('#auditoria-out table');
+  const out = d.querySelector('#auditoria-out');
+  return !!out && !!out.querySelector('.tl, table') && !out.querySelector('.skeleton');
 }
 
 function preparaAprovacao(d) {
