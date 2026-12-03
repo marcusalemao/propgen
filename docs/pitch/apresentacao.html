@@ -137,6 +137,10 @@
   .num.acc .v{color:var(--accent-2)}
   .num.warn .v{color:var(--warn)}
   .num.ok .v{color:var(--humano)}
+  .nums.tres{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2.6vw,48px); align-items:start}
+  .nums.tres .num{padding-top:.7em; border-top:1px solid var(--line, rgba(255,255,255,.12))}
+  .nums.tres .num .k{max-width:26ch}
+  .nums.tres .num.acc{border-top-color:var(--accent-2)}
   .nums.compacto{align-items:flex-start}
   .nums.compacto .num .v{font-size:clamp(17px,2.15vw,31px); letter-spacing:-.02em}
   .nums.compacto .num .k{max-width:24ch; font-size:clamp(9px,.95vw,12px); margin-top:.55em}
@@ -518,17 +522,19 @@ const SLIDES = [
     id: 'concorrentes', t: '1:34', dur: 26, semSite: true, larga: true,
     kicker: 'por que não é o que já existe',
     h1: 'O CRM gerencia a venda. <em>A decisão do desconto fica de fora.</em>',
-    lead: 'Salesforce e HubSpot gerenciam a venda, e o CPQ deles aprova desconto, mas com projeto de meses, preço de enterprise e TI no caminho. No dia a dia, a decisão mora na planilha, no e-mail e no WhatsApp: sem versão, sem vigência e sem rastro.',
+    lead: 'Salesforce e HubSpot gerenciam a venda, e o CPQ deles aprova desconto, mas com projeto de meses, preço de enterprise e TI no caminho. No dia a dia, a decisão mora na planilha, no e-mail e no WhatsApp: sem versão, sem vigência e sem rastro. O PropGen coloca essa decisão dentro do sistema.',
+    numsCompacto: true,
     nums: [
       { v: 'CRM + CPQ', k: 'gerencia a venda; desconto exige projeto de TI', cls: '' },
-      { v: 'Planilha', k: 'onde a decisão acontece hoje', cls: 'acc' },
+      { v: 'Planilha', k: 'onde a decisão acontece hoje', cls: '' },
+      { v: 'PropGen', k: 'regra no banco, IA lendo o caso: segundos e trilha', cls: 'acc' },
     ],
     falas: [
       { at: 300,   txt: 'Salesforce e HubSpot gerenciam a venda. O CPQ deles aprova desconto, mas chega com projeto de meses, preço de enterprise e TI no caminho.' },
       { at: 9000,  txt: 'No dia a dia, a decisão mora na planilha, no e-mail e no WhatsApp: sem versão, sem vigência e sem rastro.' },
       { at: 16000, txt: 'Nós colocamos essa decisão dentro do sistema: regra no banco, IA lendo o caso, resposta em segundos e trilha de quem assinou.' },
     ],
-    revela: [ { at: 300, k: 'n0' }, { at: 9000, k: 'n1' } ],
+    revela: [ { at: 300, k: 'n0' }, { at: 9000, k: 'n1' }, { at: 16000, k: 'n2' } ],
     notes: [
       "1:34 — Sem tela. Comparação direta, sem desmerecer ninguém.",
       "Salesforce e HubSpot gerenciam a venda. O CPQ deles aprova desconto, mas chega com projeto de meses, preço de enterprise e TI no caminho. No dia a dia, a decisão mora na planilha, no e-mail e no WhatsApp: sem versão, sem vigência e sem rastro.",
@@ -859,7 +865,7 @@ function montaSlides() {
         ${s.h1 ? `<h1>${s.h1}</h1>` : ''}
         ${s.h2 ? `<h2>${s.h2}</h2>` : ''}
         ${s.lead ? `<p class="lead">${s.lead}</p>` : ''}
-        ${s.nums ? `<div class="nums${s.numsCompacto ? ' compacto' : ''}">${s.nums.map((n, j) => `
+        ${s.nums ? `<div class="nums${s.numsCompacto ? ' compacto' : ''}${s.nums.length===3 ? ' tres' : ''}">${s.nums.map((n, j) => `
           <div class="num ${n.cls || ''}${cls('n' + j)}" data-k="n${j}"><div class="v">${n.v}</div><div class="k">${n.k}</div></div>`).join('')}</div>` : ''}
         ${s.bullets ? `<ul>${s.bullets.map((b, j) => `<li class="${cls('b' + j).trim()}" data-k="b${j}"><span>${b.t}</span></li>`).join('')}</ul>` : ''}
         ${s.qr ? `<div class="qrcopy">teste agora: <b>${s.qr.url}</b></div>` : ''}
