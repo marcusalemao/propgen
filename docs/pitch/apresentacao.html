@@ -338,6 +338,10 @@
     cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
   #apres button:hover{border-color:var(--accent-2)}
   #apres #ap-pos{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted)}
+  #apres .sala{display:none;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);
+    margin-top:6px;letter-spacing:.02em}
+  #apres .sala.on{display:block}
+  #apres .sala b{color:#cfe0ff;font-weight:600}
 </style>
 </head>
 <body>
@@ -395,6 +399,7 @@
     <div class="lbl">o que você fala</div>
     <div id="ap-direcao"></div>
     <div class="rotulos"><span id="ap-bloco"></span><span id="ap-pos"></span></div>
+    <div class="sala" id="ap-sala"></div>
     <div class="ler">
       <div class="rail">
         <span class="rot">0:00</span>
@@ -1541,6 +1546,7 @@ setTimeout(() => {
 }, 7000);
 
 /* ---------- modo apresentador + sincronia ---------- */
+/* (a sala remota é ligada no fim do arquivo, depois que tudo existe) */
 const MODO_AP = new URLSearchParams(location.search).has('apresentador');
 let canal = null;
 try { canal = new BroadcastChannel('propgen-pitch'); } catch (e) { canal = null; }
@@ -1551,6 +1557,7 @@ let recebeuEstado = false, ultimoEstado = 0;
 function transmiteEstado() {
   if (!canal || aplicando || MODO_AP) return; // o painel é seguidor: nunca manda estado
   canal.postMessage({ tipo: 'estado', idx, relogio, rodando });
+  publicaEstado();
 }
 function aplicaEstado(m) {
   recebeuEstado = true; ultimoEstado = Date.now();
@@ -1560,10 +1567,83 @@ function aplicaEstado(m) {
   relogio = m.relogio; rodando = m.rodando;
   atualizaHud(); pintaNotas(); pintaApresentador();
 }
-function enviaComando(dir) { if (canal) canal.postMessage({ tipo: 'comando', dir }); }
+function executaComando(m) {
+  if (!m) return;
+  if (m.dir === 'prox') prox();
+  else if (m.dir === 'ant') ant();
+  else if (m.dir === 'pausa') { rodando = !rodando; atualizaHud(); transmiteEstado(); pintaApresentador(); }
+  else if (m.dir === 'reinicia') reinicia();
+  else if (m.dir === 'busca') busca(m.t);
+  else if (m.dir === 'relogio') ajustaRelogio(m.t);
+  else if (m.dir === 'auto') ligaAuto(m.on);
+  else if (m.dir === 'rodando') { rodando = !!m.on; atualizaHud(); transmiteEstado(); pintaApresentador(); }
+}
+
+/* ---------- sala remota: teleprompter no celular e nos colegas ----------
+   Na mesma máquina as janelas já conversam pelo BroadcastChannel. Entre
+   aparelhos diferentes esse canal não existe, então a sala usa o Realtime do
+   Supabase do PropGen: a chave anon é pública por desenho e o canal não toca no
+   banco, só troca mensagens entre quem está na mesma sala. */
+const SUPA_URL = 'https://wfgjjankbxynlqbazmvz.supabase.co';
+const SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ2pqYW5rYnh5bmxxYmF6bXZ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzM4NjEsImV4cCI6MjExMTgwOTg2MX0.jTEmVTEOAABJ4T3cK1BAamIzOPBQDGfWAVjq0yj2GUE';
+const PARAMS = new URLSearchParams(location.search);
+const SALA = (PARAMS.get('sala') || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+/* a janela do apresentador na mesma máquina sempre controla; entre aparelhos,
+   quem só vai assistir entra sem os botões, para ninguém adiantar o pitch sem querer */
+const PODE_CONTROLAR = !MODO_AP || !SALA || PARAMS.has('controle');
+let remoto = null, remotoOk = false, ultimoRemoto = 0;
+
+function pintaSala() {
+  const el = document.getElementById('ap-sala');
+  if (!el) return;
+  if (!SALA) { el.textContent = ''; el.classList.remove('on'); return; }
+  el.classList.add('on');
+  el.innerHTML = remotoOk
+    ? `sala <b>${SALA}</b> · ligada entre aparelhos`
+    : `sala <b>${SALA}</b> · conectando…`;
+}
+
+function ligaRemoto() {
+  if (!SALA) return;
+  import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(({ createClient }) => {
+    const sb = createClient(SUPA_URL, SUPA_ANON);
+    remoto = sb.channel('pitch-' + SALA, { config: { broadcast: { self: false } } });
+    remoto.on('broadcast', { event: 'estado' }, ({ payload }) => {
+      if (!payload) return;
+      remotoOk = true;
+      if (MODO_AP) { aplicaEstado(payload); pintaSala(); }
+    });
+    remoto.on('broadcast', { event: 'comando' }, ({ payload }) => { if (!MODO_AP) executaComando(payload); });
+    remoto.on('broadcast', { event: 'pede' }, () => { if (!MODO_AP) publicaEstado(true); });
+    remoto.subscribe((st) => {
+      remotoOk = st === 'SUBSCRIBED';
+      pintaSala();
+      if (remotoOk) {
+        if (MODO_AP) remoto.send({ type: 'broadcast', event: 'pede', payload: {} });
+        else publicaEstado(true);
+      }
+    });
+  }).catch(() => { pintaSala(); });
+}
+
+function publicaEstado(forca) {
+  if (!remoto || !remotoOk || MODO_AP) return;
+  const agora = Date.now();
+  if (!forca && agora - ultimoRemoto < 550) return;
+  ultimoRemoto = agora;
+  remoto.send({ type: 'broadcast', event: 'estado', payload: { idx, relogio, rodando } });
+}
+
+function enviaComando(dir) {
+  if (canal) canal.postMessage({ tipo: 'comando', dir });
+  if (MODO_AP && PODE_CONTROLAR && remoto && remotoOk) {
+    remoto.send({ type: 'broadcast', event: 'comando', payload: { dir } });
+  }
+}
 
 function abreApresentador() {
-  const w = window.open(location.pathname + '?apresentador=1', 'propgen-apresentador', 'width=560,height=840');
+  const w = window.open(location.pathname + '?apresentador=1' + (SALA ? '&sala=' + SALA : ''),
+    'propgen-apresentador', 'width=560,height=840');
   if (!w) alert('O navegador bloqueou a janela. Libere pop-ups para este site e tente de novo.');
   else setTimeout(() => canal && canal.postMessage({ tipo: 'pede' }), 800);
   return w;
@@ -1690,16 +1770,8 @@ function pintaApresentador() {
 if (canal) canal.onmessage = (ev) => {
   const m = ev.data || {};
   if (m.tipo === 'estado') aplicaEstado(m);
-  else if (m.tipo === 'comando' && !MODO_AP) {
-    if (m.dir === 'prox') prox();
-    else if (m.dir === 'ant') ant();
-    else if (m.dir === 'pausa') { rodando = !rodando; atualizaHud(); transmiteEstado(); pintaApresentador(); }
-    else if (m.dir === 'reinicia') { reinicia(); }
-    else if (m.dir === 'busca') { busca(m.t); }
-    else if (m.dir === 'relogio') { ajustaRelogio(m.t); }
-    else if (m.dir === 'auto') { ligaAuto(m.on); }
-    else if (m.dir === 'rodando') { rodando = !!m.on; atualizaHud(); transmiteEstado(); pintaApresentador(); }
-  } else if (m.tipo === 'pede' && !MODO_AP) transmiteEstado();
+  else if (m.tipo === 'comando' && !MODO_AP) executaComando(m);
+  else if (m.tipo === 'pede' && !MODO_AP) transmiteEstado();
 };
 /* barra de tempo do painel: clique ou arraste manda o palco pular */
 const apBusca = document.getElementById('ap-busca');
@@ -1884,9 +1956,16 @@ if (MODO_AP) {
   rodando = false;
   const pede = () => canal && canal.postMessage({ tipo: 'pede' });
   pede(); setTimeout(pede, 400); setTimeout(pede, 1100); setTimeout(pede, 2000);
-  // se ninguém responder (painel aberto sozinho), assume o controle depois de 3s
-  setTimeout(() => { if (!recebeuEstado) { rodando = true; atualizaHud(); } }, 3000);
+  // com sala, quem manda é o palco do outro aparelho: nunca assume sozinho
+  setTimeout(() => { if (!recebeuEstado && !SALA) { rodando = true; atualizaHud(); } }, 3000);
+  if (!PODE_CONTROLAR) {
+    const c = document.querySelector('.controles');
+    if (c) c.style.display = 'none';
+    const av = document.getElementById('ap-escuta-aviso');
+    if (av) av.style.display = 'none';
+  }
 }
+ligaRemoto();
 site.src = BASE + '#painel';
 setTimeout(() => document.getElementById('hud').classList.add('on'), 800);
 setTimeout(() => document.getElementById('hud').classList.remove('on'), 4200);
