@@ -236,6 +236,16 @@
   #start button:hover{background:#2f74ff}
   #start .dica{display:block;margin-top:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)}
   body.apresentador #start{display:none!important}
+  /* contagem de 5 a 1 depois do start: o tempo para respirar antes de valer */
+  #contagem{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
+    background:rgba(6,9,13,.92);flex-direction:column;gap:10px}
+  #contagem.on{display:flex}
+  #contagem b{font-family:'IBM Plex Mono',monospace;font-size:min(46vh,340px);line-height:.92;
+    font-weight:700;color:#fff;letter-spacing:-.04em;text-shadow:0 0 60px rgba(56,132,255,.55)}
+  #contagem b.pula{animation:pula .9s ease-out}
+  @keyframes pula{0%{transform:scale(.72);opacity:.25}45%{transform:scale(1);opacity:1}100%{transform:scale(1.04);opacity:.9}}
+  #contagem span{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--accent-2)}
   #apres{display:none}
   /* o painel ocupa exatamente a tela visível e rola por dentro: nada de arrastar a página */
   body.apresentador{overflow:hidden}
@@ -446,6 +456,8 @@
     <span class="dica">ou aperte espaço</span>
   </div>
 </div>
+
+<div id="contagem"><b id="contagem-num">5</b><span>respira · já vai</span></div>
 
 <div id="hud">
   <b id="hud-slide">1 / 13</b>
@@ -1415,7 +1427,43 @@ function mostraStart(on) {
   const el = document.getElementById('start');
   if (el) el.classList.toggle('on', !!on && !MODO_AP);
 }
+
+/* contagem de 5 a 1: dá o fôlego antes de o relógio começar a valer */
+let conta = 0, contaTimer = null;
+function pintaContagem() {
+  const el = document.getElementById('contagem');
+  const num = document.getElementById('contagem-num');
+  if (!el || !num) return;
+  el.classList.toggle('on', conta > 0);
+  if (conta > 0) {
+    num.textContent = conta;
+    num.classList.remove('pula');
+    void num.offsetWidth;          /* reinicia a animação a cada número */
+    num.classList.add('pula');
+  }
+}
+function paraContagem() {
+  if (contaTimer) { clearInterval(contaTimer); contaTimer = null; }
+  conta = 0;
+  pintaContagem();
+}
+function contaAte(n) {
+  if (contaTimer) return;
+  comecou = true;                  /* trava o start duplo, mas o relógio não anda */
+  mostraStart(false);
+  conta = n;
+  pintaContagem();
+  atualizaHud();
+  transmiteEstado();
+  contaTimer = setInterval(() => {
+    conta -= 1;
+    pintaContagem();
+    if (conta <= 0) { paraContagem(); inicia(); }
+    else transmiteEstado();
+  }, 1000);
+}
 function inicia() {
+  paraContagem();
   comecou = true;
   rodando = true;
   mostraStart(false);
@@ -1566,7 +1614,7 @@ addEventListener('keydown', (e) => {
   if (MODO_AP) {
     if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') {
       e.preventDefault();
-      if (!rodando && relogio === 0) { mandaComando({ dir: 'rodando', on: true }); return; }
+      if (!rodando && relogio === 0) { mandaComando({ dir: 'inicia' }); return; }
       enviaComando('prox');
     }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); enviaComando('ant'); }
@@ -1579,7 +1627,7 @@ addEventListener('keydown', (e) => {
   }
   if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') {
     e.preventDefault();
-    if (!comecou) { inicia(); return; }
+    if (!comecou) { contaAte(5); return; }
     prox();
   }
   else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); ant(); }
@@ -1589,7 +1637,11 @@ addEventListener('keydown', (e) => {
   else if (k === 'l' || k === 'L') { document.body.classList.toggle('sem-legenda'); }
   else if (k === 'r' || k === 'R') { reinicia(); }
   else if (k === '?') { document.getElementById('help').classList.toggle('on'); }
-  else if (k === 'Escape') { document.getElementById('help').classList.remove('on'); document.getElementById('qr-palco').classList.remove('on'); }
+  else if (k === 'Escape') {
+    document.getElementById('help').classList.remove('on');
+    document.getElementById('qr-palco').classList.remove('on');
+    if (conta) { paraContagem(); comecou = false; mostraStart(!MODO_AP); transmiteEstado(); }
+  }
   document.getElementById('hud').classList.add('on');
 });
 addEventListener('mousemove', () => {
@@ -1649,12 +1701,13 @@ const fmtT = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart
 let recebeuEstado = false, ultimoEstado = 0;
 function transmiteEstado() {
   if (!canal || aplicando || MODO_AP) return; // o painel é seguidor: nunca manda estado
-  canal.postMessage({ tipo: 'estado', idx, relogio, rodando });
+  canal.postMessage({ tipo: 'estado', idx, relogio, rodando, conta });
   publicaEstado();
 }
 function aplicaEstado(m) {
   recebeuEstado = true; ultimoEstado = Date.now();
   if (m.rodando) { comecou = true; mostraStart(false); }
+  if (m.conta !== undefined) { conta = m.conta; pintaContagem(); }
   aplicando = true;
   if (m.idx !== idx) vai(m.idx);
   aplicando = false;
@@ -1665,6 +1718,7 @@ function executaComando(m) {
   if (!m) return;
   if (m.dir === 'prox') prox();
   else if (m.dir === 'ant') ant();
+  else if (m.dir === 'inicia') { if (!rodando) contaAte(5); }
   else if (m.dir === 'pausa') {
     rodando = !rodando;
     if (rodando) { comecou = true; mostraStart(false); }
@@ -1742,7 +1796,7 @@ function publicaEstado(forca) {
   const agora = Date.now();
   if (!forca && agora - ultimoRemoto < 550) return;
   ultimoRemoto = agora;
-  remoto.send({ type: 'broadcast', event: 'estado', payload: { idx, relogio, rodando } });
+  remoto.send({ type: 'broadcast', event: 'estado', payload: { idx, relogio, rodando, conta } });
 }
 
 function mandaComando(m) {
@@ -2110,7 +2164,7 @@ if (btnEscuta) {
   }
 }
 
-document.getElementById('start-botao').onclick = inicia;
+document.getElementById('start-botao').onclick = () => contaAte(5);
 mostraStart(!MODO_AP && !comecou);
 if (!MODO_AP) atualizaHud();
 
@@ -2189,7 +2243,10 @@ document.getElementById('qr-palco').onclick = (e) => {
 };
 
 document.getElementById('ap-next').onclick = () => enviaComando('prox');
-document.getElementById('ap-pausa').onclick = () => enviaComando('pausa');
+document.getElementById('ap-pausa').onclick = () => {
+  if (!rodando && relogio === 0 && !conta) enviaComando('inicia');
+  else enviaComando('pausa');
+};
 document.getElementById('ap-reinicia').onclick = () => enviaComando('reinicia');
 
 /* ---------- inicia ---------- */
