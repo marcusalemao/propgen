@@ -888,7 +888,14 @@ function rect(chave) {
   let x = r.left, y = r.top, w = r.width, h = r.height;
   if (chave === 'filaTopo') h = Math.min(h, 560);          /* a fila tem 4 mil px de altura */
   if (chave === 'rec1') h = Math.min(h, 360);
-  if (w < 320 || h < 70) { const px = 26, py = 18; x -= px; y -= py; w += px * 2; h += py * 2; }
+  /* uma linha de tabela sozinha não diz nada: abre em volta para aparecer o cabeçalho */
+  if (chave === 'filaLinha' || chave === 'admRegra1') {
+    const py = chave === 'admRegra1' ? 165 : 130;
+    const limite = (el.closest('table') || el).getBoundingClientRect();
+    y = Math.max(limite.top - 6, y - py);
+    h = Math.min(limite.bottom + 6, (r.top + r.height) + py) - y;
+    x -= 14; w += 28;
+  } else if (w < 320 || h < 70) { const px = 26, py = 18; x -= px; y -= py; w += px * 2; h += py * 2; }
   return [x, y, w, h];
 }
 
