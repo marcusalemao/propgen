@@ -1868,17 +1868,20 @@ function publicaEstado(forca) {
    o painel manda pausar ou recomeçar, ele tem de calar os dois na hora: senão a
    narração segue tocando e empurrando o relógio por cima do comando, e o deck
    parece recomeçar já tocando. */
+function desligaEscutaLocal() {
+  try {
+    if (!escutando) return;
+    escutando = false;
+    if (btnEscuta) { btnEscuta.classList.remove('on'); btnEscuta.textContent = 'ouvir'; }
+    if (rec) { try { rec.stop(); } catch (e) {} rec = null; }
+    if (typeof avisaEscuta === 'function') avisaEscuta('');
+  } catch (e) {}
+}
+
 function paraAparelho() {
   try { narrando = false; } catch (e) {}
   try { if (typeof paraLeitura === 'function') paraLeitura(); } catch (e) {}
-  try {
-    if (escutando) {
-      escutando = false;
-      if (btnEscuta) { btnEscuta.classList.remove('on'); btnEscuta.textContent = 'ouvir'; }
-      if (rec) { try { rec.stop(); } catch (e) {} rec = null; }
-      if (typeof avisaEscuta === 'function') avisaEscuta('');
-    }
-  } catch (e) {}
+  desligaEscutaLocal();
 }
 
 function mandaComando(m) {
@@ -2170,6 +2173,11 @@ async function ligaEscuta(on) {
   if (!SR) { avisaEscuta('Este navegador não deixa ouvir pelo microfone. Use Chrome ou Edge.', true); return; }
   if (!on) { desligaEscuta(); avisaEscuta(''); return; }
 
+  /* microfone e voz são excludentes: com a voz tocando, o que o microfone
+     escuta é o próprio alto-falante */
+  try { narrando = false; if (typeof paraLeitura === 'function') paraLeitura(); } catch (e) {}
+  pintaChips();
+
   /* pede o microfone antes de ligar o reconhecimento: assim o erro certo aparece
      na tela (bloqueado, sem aparelho, sem permissão) em vez de um 'não deu' */
   avisaEscuta('pedindo o microfone...');
@@ -2447,6 +2455,9 @@ function pastaDaVoz(v) {
 }
 
 function tocaMinhaVoz(voz) {
+  /* voz e microfone não andam juntos: o áudio no alto-falante entra no
+     microfone, vira apito e ainda faz o reconhecimento avançar sozinho */
+  desligaEscutaLocal();
   paraLeitura();
   const bloco = String(idx + 1).padStart(2, '0');
   const janela = janelaFala();
