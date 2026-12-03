@@ -333,7 +333,23 @@
   #apres .busca-cheio{position:relative;height:4px;width:0;border-radius:99px;background:var(--accent)}
   #apres .busca-pino{position:absolute;left:0;top:50%;width:14px;height:14px;margin-left:-7px;
     margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(61,132,255,.35)}
-  #apres .controles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  #apres .controles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  @media (max-width:520px){ #apres .controles{grid-template-columns:repeat(3,1fr)} }
+  /* QR do teleprompter: abre por cima do painel, sem mexer no resto */
+  #qr-palco{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+    background:rgba(4,7,12,.86);backdrop-filter:blur(6px);padding:20px}
+  #qr-palco.on{display:flex}
+  #qr-palco .caixa-qr{background:#fff;color:#0A0F18;border-radius:18px;padding:20px 20px 16px;
+    max-width:340px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  #qr-palco .k{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:#5A6577}
+  #qr-palco .alvo{margin:12px auto 10px;width:min(240px,62vw);aspect-ratio:1;background:#fff}
+  #qr-palco .alvo svg{display:block;width:100%;height:100%}
+  #qr-palco .url{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#24303F;
+    word-break:break-all;line-height:1.4}
+  #qr-palco .nota{font-size:11.5px;line-height:1.45;color:#4A5566;margin:10px 0 14px}
+  #qr-palco button{width:100%;padding:11px;border-radius:10px;border:0;background:#0A0F18;color:#fff;
+    font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
   #apres #ap-escuta.on{border-color:var(--accent);background:rgba(56,132,255,.22);color:#fff}
   #apres #ap-escuta:disabled{opacity:.45;cursor:not-allowed}
   #apres .escuta-aviso{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);
@@ -455,8 +471,19 @@
     <button id="ap-next">›</button>
     <button id="ap-reinicia">reiniciar</button>
     <button id="ap-escuta" title="ouvir pelo microfone: a frase só avança quando você fala">ouvir</button>
+    <button id="ap-qr" title="abrir o teleprompter no celular: mostre este QR para o telefone">celular</button>
   </div>
   <div class="escuta-aviso" id="ap-escuta-aviso"></div>
+</div>
+
+<div id="qr-palco">
+  <div class="caixa-qr">
+    <div class="k">teleprompter no celular</div>
+    <div class="alvo" id="qr-alvo"></div>
+    <div class="url" id="qr-url"></div>
+    <div class="nota">Aponte a câmera do celular. O telefone entra na mesma sala e passa a acompanhar o palco, com os mesmos botões.</div>
+    <button id="qr-fecha">fechar</button>
+  </div>
 </div>
 
 <div id="help">
@@ -1509,6 +1536,8 @@ addEventListener('keydown', (e) => {
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); enviaComando('ant'); }
     else if (k === 'p' || k === 'P') { enviaComando('pausa'); }
     else if (k === 'r' || k === 'R') { enviaComando('reinicia'); }
+    else if (k === 'q' || k === 'Q') { abreQR(); }
+    else if (k === 'Escape') { document.getElementById('qr-palco').classList.remove('on'); }
     return;
   }
   if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); prox(); }
@@ -1613,7 +1642,7 @@ function executaComando(m) {
 const SUPA_URL = 'https://wfgjjankbxynlqbazmvz.supabase.co';
 const SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ2pqYW5rYnh5bmxxYmF6bXZ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzM4NjEsImV4cCI6MjExMTgwOTg2MX0.jTEmVTEOAABJ4T3cK1BAamIzOPBQDGfWAVjq0yj2GUE';
 const PARAMS = new URLSearchParams(location.search);
-const SALA = (PARAMS.get('sala') || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+const SALA = ((PARAMS.get('sala') || 'grupo5').trim().toLowerCase().replace(/[^a-z0-9-]/g, ''));
 /* quem entra na sala entra com as mesmas funções: o time decide na hora quem
    apresenta, e pode ser um pedaço cada um. Só leitura é a exceção pedida na URL
    (leitura=1), para plateia que só acompanha. */
@@ -1653,8 +1682,12 @@ function ligaRemoto() {
   }).catch(() => { pintaSala(); });
 }
 
+let interagiu = false;
+['keydown', 'pointerdown'].forEach((t) => addEventListener(t, () => { interagiu = true; }, { passive: true }));
+
 function publicaEstado(forca) {
   if (!remoto || !remotoOk || MODO_AP) return;
+  if (!interagiu || document.hidden) return;
   const agora = Date.now();
   if (!forca && agora - ultimoRemoto < 550) return;
   ultimoRemoto = agora;
@@ -1959,6 +1992,41 @@ if (btnEscuta) {
 }
 
 document.getElementById('ap-ant').onclick = () => enviaComando('ant');
+/* ---------- QR do teleprompter ----------
+   O QR carrega a sala atual, então o celular entra exatamente no mesmo palco.
+   A biblioteca vem de CDN só quando o botão é usado; se a rede falhar, a caixa
+   mostra a URL escrita, que serve do mesmo jeito. */
+function urlDoCelular() {
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  return base + 'ap.html' + (SALA ? '?sala=' + encodeURIComponent(SALA) : '');
+}
+
+function abreQR() {
+  const url = urlDoCelular();
+  document.getElementById('qr-url').textContent = url.replace(/^https?:\/\//, '');
+  document.getElementById('qr-palco').classList.add('on');
+  const alvo = document.getElementById('qr-alvo');
+  const desenha = () => {
+    try {
+      const qr = qrcode(0, 'M');
+      qr.addData(url); qr.make();
+      alvo.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 1, scalable: true });
+    } catch (e) { alvo.textContent = ''; }
+  };
+  if (window.qrcode) return desenha();
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+  s.onload = desenha;
+  s.onerror = () => { alvo.textContent = ''; };
+  document.head.appendChild(s);
+}
+
+document.getElementById('ap-qr').onclick = abreQR;
+document.getElementById('qr-fecha').onclick = () => document.getElementById('qr-palco').classList.remove('on');
+document.getElementById('qr-palco').onclick = (e) => {
+  if (e.target.id === 'qr-palco') document.getElementById('qr-palco').classList.remove('on');
+};
+
 document.getElementById('ap-next').onclick = () => enviaComando('prox');
 document.getElementById('ap-pausa').onclick = () => enviaComando('pausa');
 document.getElementById('ap-reinicia').onclick = () => enviaComando('reinicia');
@@ -1983,7 +2051,7 @@ if (MODO_AP) {
   const pede = () => canal && canal.postMessage({ tipo: 'pede' });
   pede(); setTimeout(pede, 400); setTimeout(pede, 1100); setTimeout(pede, 2000);
   // com sala, quem manda é o palco do outro aparelho: nunca assume sozinho
-  setTimeout(() => { if (!recebeuEstado && !SALA) { rodando = true; atualizaHud(); } }, 3000);
+  setTimeout(() => { if (!recebeuEstado) { rodando = true; atualizaHud(); } }, SALA ? 6000 : 3000);
   if (!PODE_CONTROLAR) {
     const c = document.querySelector('.controles');
     if (c) c.style.display = 'none';

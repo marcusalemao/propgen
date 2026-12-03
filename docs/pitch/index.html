@@ -86,6 +86,13 @@
   .tag.live{color:var(--green); border-color:rgba(67,214,160,.3); background:rgba(67,214,160,.07)}
   .arrow{margin-left:auto; color:var(--ink3); font-size:18px; line-height:1; padding-top:6px}
   a.card:hover .arrow{color:var(--blue2)}
+  /* QR do teleprompter dentro do cartão do deck: quem vai apresentar abre no celular */
+  .qr-hub{flex:0 0 118px;display:flex;flex-direction:column;gap:7px;align-items:center;margin-left:auto}
+  .qr-hub .caixa-qr{width:118px;height:118px;background:#fff;border-radius:6px;padding:8px}
+  .qr-hub .caixa-qr svg{display:block;width:100%;height:100%}
+  .qr-hub span{font-family:'IBM Plex Mono',monospace;font-size:9.5px;line-height:1.35;color:var(--ink3);
+    text-align:center;letter-spacing:.02em}
+  @media (max-width:700px){ .qr-hub{display:none} }
 
   .box{
     margin-top:26px; border:1px solid var(--line); border-radius:14px;
@@ -133,9 +140,13 @@
             <span class="tag">13 slides</span>
             <span class="tag">8:00 cronometrados</span>
             <span class="tag">notas do apresentador</span>
+            <span class="tag">teleprompter no celular</span>
           </div>
         </div>
-        <div class="arrow">→</div>
+        <div class="qr-hub">
+          <div class="caixa-qr" id="qr-hub"></div>
+          <span>teleprompter<br>no celular</span>
+        </div>
       </div>
     </a>
 
@@ -396,5 +407,25 @@
   </footer>
 
 </div>
+<script>
+  /* o QR do teleprompter é desenhado na hora, com a mesma biblioteca do painel:
+     o link carrega a sala, então quem escaneia entra no palco certo */
+  (function () {
+    var alvo = document.getElementById('qr-hub');
+    if (!alvo) return;
+    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'ap.html?sala=grupo5';
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+    s.onload = function () {
+      try {
+        var qr = qrcode(0, 'M');
+        qr.addData(url); qr.make();
+        alvo.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 1, scalable: true });
+      } catch (e) { alvo.textContent = 'ap.html?sala=grupo5'; }
+    };
+    s.onerror = function () { alvo.textContent = 'ap.html?sala=grupo5'; };
+    document.head.appendChild(s);
+  })();
+</script>
 </body>
 </html>
