@@ -1421,6 +1421,7 @@ function vai(i, forcar) {
   /* virada automática: o bloco vira sozinho no fim do tempo dele */
   if (AUTO && s.dur) {
     em(s.dur * 1000, () => {
+      if (narrando) return;            /* quem vira o bloco é a narração */
       if (idx < SLIDES.length - 1) prox();
       else { rodando = false; atualizaHud(); transmiteEstado(); pintaApresentador(); }
     }, 'virada');
@@ -1944,7 +1945,7 @@ function pintaApresentador() {
     if (chip) chip.textContent = passou ? '+' + Math.round(usado - d) + 's' : d + 's';
   });
   if (atual !== apFala) {
-    if (lendo && lendoIdx !== atual) paraLeitura();
+    if (lendo && !narrando && lendoIdx !== atual) paraLeitura();
     apFala = atual;
     apFalaDesde = Date.now();
     /* centraliza pela posição real na tela (offsetTop depende do pai posicionado
@@ -2265,53 +2266,31 @@ if (btnTela) {
    então qualquer pessoa consegue usar o truque sem gravar nada. */
 const btnLer = document.getElementById('ap-ler');
 let vozAtual = 'minha';
-let lendo = false, lendoIdx = -1;
+let lendo = false, lendoIdx = -1, somFrase = null;
+let narrando = false, somMinha = null, ultimoEnvio = 0;
 
+/* quatro vozes do Gemini TTS, geradas frase por frase e servidas como arquivo:
+   toca na hora, sem chave no site e sem espera de síntese */
 const VOZES_GENERICAS = [
-  { id: 'f1', nome: 'Feminina · calma',   genero: 'f', rate: 0.94, pitch: 1.02 },
-  { id: 'f2', nome: 'Feminina · firme',   genero: 'f', rate: 1.02, pitch: 0.97 },
-  { id: 'm1', nome: 'Masculina · grave',  genero: 'm', rate: 0.92, pitch: 0.85 },
-  { id: 'm2', nome: 'Masculina · neutra', genero: 'm', rate: 1.0,  pitch: 1.0  },
+  { id: 'kore',   nome: 'Feminina · firme',  marca: 'cota diária', off: true },
+  { id: 'leda',   nome: 'Feminina · leve',   marca: 'cota diária', off: true },
+  { id: 'charon', nome: 'Masculina · grave', marca: 'cota diária', off: true },
+  { id: 'orus',   nome: 'Masculina · firme', marca: 'cota diária', off: true },
 ];
-
-function vozesDoAparelho() {
-  if (!('speechSynthesis' in window)) return [];
-  const todas = speechSynthesis.getVoices().filter((v) => /^pt/i.test(v.lang));
-  return todas.length ? todas : speechSynthesis.getVoices();
-}
-
-/* distribui as vozes do aparelho entre as quatro opções: se só houver uma voz
-   em português, as quatro ainda funcionam com ritmo e altura diferentes */
-function montaVozes() {
-  const disp = vozesDoAparelho();
-  const fem = disp.filter((v) => /female|femin|zira|luciana|maria|helena|joana|google português/i.test(v.name));
-  const masc = disp.filter((v) => /male|mascul|daniel|felipe|ricardo|antonio/i.test(v.name));
-  const resto = disp.filter((v) => !fem.includes(v) && !masc.includes(v));
-  const femLista = fem.concat(resto), mascLista = masc.concat(resto);
-  const mapa = {};
-  let fi = 0, mi = 0;
-  VOZES_GENERICAS.forEach((g) => {
-    const lista = g.genero === 'f' ? femLista : mascLista;
-    const escolhida = lista[g.genero === 'f' ? fi++ % Math.max(1, lista.length) : mi++ % Math.max(1, lista.length)];
-    mapa[g.id] = escolhida || disp[0] || null;
-  });
-  return mapa;
-}
 
 function vozEscolhida() {
   if (vozAtual === 'minha') return { minha: true };
-  const mapa = montaVozes();
   const g = VOZES_GENERICAS.find((x) => x.id === vozAtual) || VOZES_GENERICAS[0];
-  return { voice: mapa[g.id], rate: g.rate, pitch: g.pitch };
+  return { id: g.id };
 }
 
 function pintaListaVozes() {
   const lista = document.getElementById('vozes-lista');
   if (!lista) return;
-  const temMinha = !!document.getElementById('faixa-minha-voz');
+  const temMinha = true;   /* os 15 blocos da voz gravada estão no site */
   const itens = [
-    { id: 'minha', nome: 'Minha voz (ElevenLabs)', marca: temMinha ? 'gravada' : 'chega com os MP3s', off: !temMinha },
-    ...VOZES_GENERICAS.map((g) => ({ id: g.id, nome: g.nome, marca: 'aparelho', off: false })),
+    { id: 'minha', nome: 'Minha voz (ElevenLabs)', marca: 'gravada', off: !temMinha },
+    ...VOZES_GENERICAS.map((g) => ({ id: g.id, nome: g.nome, marca: g.marca, off: !!g.off })),
   ];
   lista.innerHTML = itens.map((i) =>
     `<button class="voz${i.id === vozAtual ? ' sel' : ''}" data-voz="${i.id}"${i.off ? ' disabled' : ''}>` +
@@ -2337,9 +2316,23 @@ function fechaVozes() {
 function paraLeitura() {
   lendo = false;
   lendoIdx = -1;
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
   const faixa = document.getElementById('faixa-minha-voz');
   if (faixa) { try { faixa.pause(); } catch (e) {} }
+  if (somFrase) { try { somFrase.pause(); } catch (e) {} somFrase = null; }
+  if (somMinha) { try { somMinha.pause(); } catch (e) {} somMinha = null; }
+  if (narrando) {
+    narrando = false;
+    /* devolve a virada automática com o tempo que ainda resta no bloco */
+    const s = SLIDES[idx];
+    const resta = s && s.dur ? Math.max(1, apInicio + s.dur - relogio) : 0;
+    if (AUTO && resta > 0) {
+      em(resta * 1000, () => {
+        if (narrando) return;
+        if (idx < SLIDES.length - 1) prox();
+        else { rodando = false; atualizaHud(); transmiteEstado(); pintaApresentador(); }
+      }, 'virada');
+    }
+  }
   if (btnLer) { btnLer.classList.remove('on'); }
 }
 
@@ -2347,32 +2340,73 @@ function falaFrase() {
   const idxAgora = (typeof apFala === 'number' && apFala >= 0) ? apFala : 0;
   const linha = apLinhas[idxAgora];
   if (!linha) return;
-  if (!('speechSynthesis' in window)) {
-    avisaEscuta('Este navegador não fala em voz alta. No Android, use o Chrome.', true);
-    return;
-  }
   paraLeitura();
   const v = vozEscolhida();
-  if (v.minha) {
-    const faixa = document.getElementById('faixa-minha-voz');
-    if (!faixa) {
-      avisaEscuta('A voz gravada ainda não está no ar: mande os 15 MP3s que eu embuto.', true);
-      return;
+  if (v.minha) { tocaMinhaVoz(); return; }
+  /* arquivo pronto: vozes/<voz>/<bloco>-<frase>.mp3, gerado a partir do roteiro */
+  const bloco = String(idx + 1).padStart(2, '0');
+  const frase = String(idxAgora + 1).padStart(2, '0');
+  const som = new Audio(`vozes/${v.id}/${bloco}-${frase}.mp3`);
+  som.onplay = () => { lendo = true; lendoIdx = idxAgora; if (btnLer) btnLer.classList.add('on'); };
+  som.onended = () => { lendo = false; lendoIdx = -1; if (btnLer) btnLer.classList.remove('on'); };
+  som.onerror = () => {
+    lendo = false; lendoIdx = -1; if (btnLer) btnLer.classList.remove('on');
+    avisaEscuta('A voz ' + v.id + ' ainda não foi gerada para esta frase.', true);
+  };
+  som.play().catch(() => {
+    lendo = false; lendoIdx = -1; if (btnLer) btnLer.classList.remove('on');
+    avisaEscuta('O navegador não deixou tocar o áudio. Toque na tela e tente de novo.', true);
+  });
+  somFrase = som;
+}
+
+/* A voz gravada é um MP3 por bloco e corre mais rápido que o roteiro. Então,
+   enquanto ela toca, quem manda no relógio é o áudio: a frase destacada, o
+   tempo e a virada do bloco seguem a narração, e no fim de cada bloco ela emenda
+   o próximo. Apertar de novo devolve o comando para você. */
+function janelaFala() {
+  const s = SLIDES[idx];
+  return s && s.resumoAt != null ? s.resumoAt / 1000 - 0.8 : ((s && s.dur) || 0);
+}
+
+function tocaMinhaVoz() {
+  paraLeitura();
+  const bloco = String(idx + 1).padStart(2, '0');
+  const janela = janelaFala();
+  const som = new Audio(`voiceover/bloco-${bloco}.mp3`);
+  somMinha = som;
+  narrando = true;
+  lendo = true;
+  if (btnLer) btnLer.classList.add('on');
+  som.onloadedmetadata = () => {
+    const prog = janela > 0 ? Math.min(1, Math.max(0, (relogio - apInicio) / janela)) : 0;
+    try { som.currentTime = prog * (som.duration || 0); } catch (e) {}
+    som.play().catch(() => {
+      narrando = false; lendo = false;
+      if (btnLer) btnLer.classList.remove('on');
+      avisaEscuta('O navegador não deixou tocar o áudio. Toque na tela e tente de novo.', true);
+    });
+  };
+  som.ontimeupdate = () => {
+    if (!narrando || !som.duration) return;
+    const frac = Math.min(1, som.currentTime / som.duration);
+    relogio = apInicio + frac * janela;
+    atualizaHud();
+    pintaApresentador();
+    if (Date.now() - ultimoEnvio > 1000) { ultimoEnvio = Date.now(); transmiteEstado(); }
+  };
+  som.onended = () => {
+    if (!narrando) return;
+    if (idx < SLIDES.length - 1) {
+      relogio = apInicio + janela;
+      prox();
+      setTimeout(() => { if (narrando) tocaMinhaVoz(); }, 700);
+    } else {
+      paraLeitura();
+      rodando = false;
+      atualizaHud(); transmiteEstado(); pintaApresentador();
     }
-    faixa.currentTime = Math.max(0, Math.min(faixa.duration || 1e9, relogio));
-    faixa.onplay = () => { lendo = true; lendoIdx = idxAgora; if (btnLer) btnLer.classList.add('on'); };
-    faixa.onended = () => { lendo = false; lendoIdx = -1; if (btnLer) btnLer.classList.remove('on'); };
-    faixa.play();
-    return;
-  }
-  const u = new SpeechSynthesisUtterance(linha.txt);
-  u.lang = 'pt-BR';
-  if (v.voice) u.voice = v.voice;
-  u.rate = v.rate; u.pitch = v.pitch;
-  u.onstart = () => { lendo = true; lendoIdx = idxAgora; if (btnLer) btnLer.classList.add('on'); };
-  u.onend = () => { lendo = false; lendoIdx = -1; if (btnLer) btnLer.classList.remove('on'); };
-  u.onerror = () => { lendo = false; lendoIdx = -1; if (btnLer) btnLer.classList.remove('on'); };
-  speechSynthesis.speak(u);
+  };
 }
 
 function alternaLeitura() {
@@ -2383,8 +2417,6 @@ function alternaLeitura() {
 if (btnLer) {
   try { const g = localStorage.getItem('propgen-voz'); if (g) vozAtual = g; } catch (e) {}
   btnLer.onclick = alternaLeitura;
-  if (!('speechSynthesis' in window)) { btnLer.disabled = true; btnLer.title = 'Este navegador não fala em voz alta'; }
-  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { if (document.getElementById('vozes').classList.contains('on')) pintaListaVozes(); };
 }
 const fechaVozesBtn = document.getElementById('vozes-fecha');
 if (fechaVozesBtn) fechaVozesBtn.onclick = fechaVozes;
