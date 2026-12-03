@@ -222,13 +222,22 @@
   body.apresentador #deck, body.apresentador .stage, body.apresentador #hud, body.apresentador #help,
   body.apresentador #aovivo, body.apresentador #offline{display:none!important}
   #apres{display:none}
+  /* o painel ocupa exatamente a tela visível e rola por dentro: nada de arrastar a página */
+  body.apresentador{overflow:hidden}
   body.apresentador #apres{display:flex;flex-direction:column;gap:16px;padding:24px 26px 26px;
-    height:100vh;box-sizing:border-box;color:var(--ink)}
+    height:100vh;height:100dvh;box-sizing:border-box;color:var(--ink)}
   #apres .topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
     font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-2)}
   #apres .rel{display:flex;flex-direction:column;align-items:flex-end;gap:1px;letter-spacing:0}
   #apres .rel b{font-size:20px;font-weight:700;color:var(--ink);font-family:'IBM Plex Mono',monospace;letter-spacing:-.01em}
   #apres .rel em{font-style:normal;font-size:10.5px;color:var(--muted);font-family:'IBM Plex Mono',monospace}
+  /* no Chrome do celular a barra de endereço come uma faixa do alto: este botão
+     tira a barra e devolve a tela inteira para o painel */
+  #apres #ap-tela{align-self:center;flex:0 0 auto;width:34px;height:34px;padding:0;border-radius:9px;
+    background:#131A22;color:var(--ink-2);border:1px solid var(--line);font-size:15px;line-height:1;
+    cursor:pointer;font-family:inherit;touch-action:manipulation}
+  #apres #ap-tela:active{border-color:var(--accent-2)}
+  #apres #ap-tela[hidden]{display:none}
   /* trilho do tempo na vertical, encostado nas frases: o tempo desce junto com a leitura */
   #apres .rotulos{margin:10px 0 0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
     color:var(--ink-2);letter-spacing:.03em;display:flex;justify-content:space-between;gap:10px}
@@ -249,8 +258,15 @@
   /* no celular o painel é estreito: sem altura mínima o trilho encolhe para 70px
      e arrastar 8 minutos nele fica impossível */
   @media (max-width:520px){
-    #apres .ler{min-height:300px}
-    #apres .trilho-v{min-height:240px}
+    #apres .ler{min-height:220px}
+    #apres .trilho-v{min-height:200px}
+  }
+  @media (max-width:520px) and (max-height:700px){
+    #apres .ler{min-height:150px}
+    #apres .trilho-v{min-height:130px}
+    #apres .agora{padding:8px 12px 9px}
+    #apres .topo{font-size:10.5px}
+    #apres .rel b{font-size:17px}
   }
   @media (max-height:660px){
     #apres{gap:10px;padding:16px 18px 18px}
@@ -397,6 +413,7 @@
   <div class="topo">
     <span id="ap-kicker"></span>
     <span class="rel"><b id="ap-resta">restam 8:00</b><em id="ap-relogio">0:00 de 8:00</em></span>
+    <button id="ap-tela" title="tela cheia: esconde a barra do navegador" aria-label="tela cheia">&#9974;</button>
   </div>
   <div class="noar"><div class="lbl">no projetor agora</div><h2 id="ap-titulo"></h2></div>
   <div class="agora"><div class="lbl">agora</div><div id="ap-agora"></div></div>
@@ -1488,6 +1505,7 @@ addEventListener('keydown', (e) => {
     else if (k === 'p' || k === 'P') { enviaComando('pausa'); }
     else if (k === 'r' || k === 'R') { enviaComando('reinicia'); }
     else if (k === 'q' || k === 'Q') { abreQR(); }
+    else if (k === 'f' || k === 'F') { alternaTelaCheia(); }
     else if (k === 'Escape') { document.getElementById('qr-palco').classList.remove('on'); }
     return;
   }
@@ -2021,6 +2039,44 @@ function abreQR() {
   s.onload = desenha;
   s.onerror = () => { alvo.textContent = ''; };
   document.head.appendChild(s);
+}
+
+/* tela cheia no painel: no Chrome do celular é o único jeito de sumir com a
+   barra de endereço, que hoje come uma faixa e aperta o layout */
+const btnTela = document.getElementById('ap-tela');
+function emTelaCheia() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+async function alternaTelaCheia() {
+  try {
+    if (emTelaCheia()) {
+      await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen());
+    } else {
+      const el = document.documentElement;
+      await (el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen());
+    }
+  } catch (e) {
+    avisaEscuta('Este navegador não deixa entrar em tela cheia. No Android, use o ícone instalado.', true);
+  }
+}
+if (btnTela) {
+  if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) {
+    btnTela.hidden = true;          /* iPhone: sem tela cheia para página */
+  }
+  btnTela.onclick = alternaTelaCheia;
+  const pintaTela = () => {
+    const on = !!emTelaCheia();
+    btnTela.innerHTML = on ? '&#10064;' : '&#9974;';
+    btnTela.title = on ? 'sair da tela cheia' : 'tela cheia: esconde a barra do navegador';
+  };
+  const noApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const dica = () => {
+    if (emTelaCheia()) return;
+    if (!noApp) avisaEscuta('toque em \u26F6 para tirar a barra do navegador e ganhar a tela inteira');
+  };
+  document.addEventListener('fullscreenchange', () => { pintaTela(); if (emTelaCheia()) avisaEscuta(''); });
+  document.addEventListener('webkitfullscreenchange', () => { pintaTela(); if (emTelaCheia()) avisaEscuta(''); });
+  setTimeout(dica, 1200);
 }
 
 document.getElementById('ap-qr').onclick = abreQR;
