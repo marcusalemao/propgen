@@ -28,20 +28,19 @@
   <div class="k">PropGen · teleprompter</div>
   <h1>Espelho da apresentação</h1>
   <p>Esta página abre o teleprompter no celular, seguindo o que está no palco, em outro aparelho.</p>
-  <a class="botao" id="ir">abrir teleprompter</a>
-  <a class="botao sec" id="ir-controle">abrir com os controles</a>
+  <a class="botao" id="ir">abrir o teleprompter</a>
+  <a class="botao sec" id="ir-controle">abrir só para assistir</a>
   <div class="sala" id="sala"></div>
-  <div class="aviso" id="aviso">O link com controle deixa avançar, pausar e voltar pelo celular. O link simples é só leitura, bom para os colegas acompanharem.</div>
+  <div class="aviso" id="aviso">O primeiro link abre com as mesmas funções do palco: avança, pausa, volta e pula para qualquer bloco. Quem for apresentar usa esse, porque o time decide na hora quem fala cada trecho. O segundo é só leitura, para quem está assistindo.</div>
 </div>
 <script>
   /* atalho curto: /pitch/ap?sala=grupo5 → apresentacao.html?apresentador=1&sala=grupo5
      o QR e o link que vão para a mesa não precisam carregar a URL inteira */
   var q = new URLSearchParams(location.search);
   var sala = (q.get('sala') || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
-  var ctrl = q.get('controle') === '1';
   var base = 'apresentacao.html?apresentador=1' + (sala ? '&sala=' + encodeURIComponent(sala) : '');
-  document.getElementById('ir').href = base;
-  document.getElementById('ir-controle').href = base + '&controle=1';
+  document.getElementById('ir').href = base;                    // mesmas funções
+  document.getElementById('ir-controle').href = base + '&leitura=1';  // só leitura
   if (sala) {
     document.getElementById('sala').textContent = 'sala ' + sala;
   } else {
@@ -51,7 +50,7 @@
   }
   /* no celular, entra direto: quem escaneia o QR não precisa tocar em nada */
   if (sala && q.get('auto') !== '0' && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
-    location.replace(ctrl ? base + '&controle=1' : base);
+    location.replace(q.get('leitura') === '1' ? base + '&leitura=1' : base);
   }
 </script>
 </body>

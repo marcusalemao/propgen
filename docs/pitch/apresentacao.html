@@ -278,6 +278,12 @@
     box-shadow:0 0 7px rgba(255,255,255,.75);transition:top .9s linear}
   #apres .divis-v i{position:absolute;left:-3px;right:-3px;height:1px;background:rgba(255,255,255,.18)}
   #apres .texto{flex:1;min-height:0;overflow:auto;scroll-behavior:smooth}
+  /* no celular o painel é estreito: sem altura mínima o trilho encolhe para 70px
+     e arrastar 8 minutos nele fica impossível */
+  @media (max-width:520px){
+    #apres .ler{min-height:300px}
+    #apres .trilho-v{min-height:240px}
+  }
   @media (max-height:660px){
     #apres{gap:10px;padding:16px 18px 18px}
     #apres .bloco.seguir{display:none}
@@ -1588,9 +1594,10 @@ const SUPA_URL = 'https://wfgjjankbxynlqbazmvz.supabase.co';
 const SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmZ2pqYW5rYnh5bmxxYmF6bXZ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzM4NjEsImV4cCI6MjExMTgwOTg2MX0.jTEmVTEOAABJ4T3cK1BAamIzOPBQDGfWAVjq0yj2GUE';
 const PARAMS = new URLSearchParams(location.search);
 const SALA = (PARAMS.get('sala') || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
-/* a janela do apresentador na mesma máquina sempre controla; entre aparelhos,
-   quem só vai assistir entra sem os botões, para ninguém adiantar o pitch sem querer */
-const PODE_CONTROLAR = !MODO_AP || !SALA || PARAMS.has('controle');
+/* quem entra na sala entra com as mesmas funções: o time decide na hora quem
+   apresenta, e pode ser um pedaço cada um. Só leitura é a exceção pedida na URL
+   (leitura=1), para plateia que só acompanha. */
+const PODE_CONTROLAR = !MODO_AP || PARAMS.get('leitura') !== '1';
 let remoto = null, remotoOk = false, ultimoRemoto = 0;
 
 function pintaSala() {
@@ -1634,12 +1641,13 @@ function publicaEstado(forca) {
   remoto.send({ type: 'broadcast', event: 'estado', payload: { idx, relogio, rodando } });
 }
 
-function enviaComando(dir) {
-  if (canal) canal.postMessage({ tipo: 'comando', dir });
+function mandaComando(m) {
+  if (canal) canal.postMessage({ tipo: 'comando', ...m });
   if (MODO_AP && PODE_CONTROLAR && remoto && remotoOk) {
-    remoto.send({ type: 'broadcast', event: 'comando', payload: { dir } });
+    remoto.send({ type: 'broadcast', event: 'comando', payload: m });
   }
 }
+function enviaComando(dir) { mandaComando({ dir }); }
 
 function abreApresentador() {
   const w = window.open(location.pathname + '?apresentador=1' + (SALA ? '&sala=' + SALA : ''),
@@ -1781,7 +1789,7 @@ function tNaBarra(e) {
   const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
   return p * TOTAL_AP;
 }
-function mandaBusca(t) { if (canal) canal.postMessage({ tipo: 'comando', dir: 'busca', t }); }
+function mandaBusca(t) { mandaComando({ dir: 'busca', t }); }
 if (apBusca) {
   apBusca.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -1819,19 +1827,19 @@ if (apTrilho) {
     e.preventDefault();
     apArrastando = true; apT = 0;
     try { apTrilho.setPointerCapture(e.pointerId); } catch (err) {}
-    if (canal) canal.postMessage({ tipo: 'comando', dir: 'busca', t: tNoTrilhoV(e) });
+    mandaBusca(tNoTrilhoV(e));
   });
   apTrilho.addEventListener('pointermove', (e) => {
     if (!apArrastando) return;
     const agora = Date.now();
     if (agora - apT < 90) return;
     apT = agora;
-    if (canal) canal.postMessage({ tipo: 'comando', dir: 'busca', t: tNoTrilhoV(e) });
+    mandaBusca(tNoTrilhoV(e));
   });
   const soltaV = (e) => {
     if (!apArrastando) return;
     apArrastando = false;
-    if (canal) canal.postMessage({ tipo: 'comando', dir: 'busca', t: tNoTrilhoV(e) });
+    mandaBusca(tNoTrilhoV(e));
   };
   apTrilho.addEventListener('pointerup', soltaV);
   apTrilho.addEventListener('pointercancel', soltaV);
@@ -1872,7 +1880,7 @@ function avancaPorFala() {
   desdeAvanco = 0;
   if (i >= apLinhas.length - 1) { setTimeout(() => enviaComando('prox'), 700); return; }
   const t = apInicio + apLinhas[i + 1].t0;
-  if (canal) canal.postMessage({ tipo: 'comando', dir: 'relogio', t });
+  mandaComando({ dir: 'relogio', t });
 }
 function avaliaFala() {
   if (!escutando || apFala < 0 || !apLinhas.length) return;
@@ -1891,10 +1899,8 @@ function ligaEscuta(on) {
   btnEscuta.textContent = on ? 'escutando' : 'ouvir';
   if (on) {
     ultimas = []; desdeAvanco = 0;
-    if (canal) {
-      canal.postMessage({ tipo: 'comando', dir: 'auto', on: false });
-      canal.postMessage({ tipo: 'comando', dir: 'rodando', on: false });
-    }
+    mandaComando({ dir: 'auto', on: false });
+    mandaComando({ dir: 'rodando', on: false });
     rec = new SR();
     rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
     rec.onresult = (e) => {
@@ -1923,10 +1929,8 @@ function ligaEscuta(on) {
   } else {
     if (rec) { try { rec.stop(); } catch (e) {} rec = null; }
     avisaEscuta('');
-    if (canal) {
-      canal.postMessage({ tipo: 'comando', dir: 'rodando', on: true });
-      canal.postMessage({ tipo: 'comando', dir: 'auto', on: true });
-    }
+    mandaComando({ dir: 'rodando', on: true });
+    mandaComando({ dir: 'auto', on: true });
   }
 }
 if (btnEscuta) {
