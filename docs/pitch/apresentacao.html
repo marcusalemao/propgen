@@ -1732,8 +1732,13 @@ function transmiteEstado(forca) {
   canal.postMessage({ tipo: 'estado', idx, relogio, rodando, conta });
   publicaEstado(!!forca);
 }
+let estadoAnterior = { relogio: 0, rodando: false };
 function aplicaEstado(m) {
   recebeuEstado = true; ultimoEstado = Date.now();
+  /* voltou ao zero parado: é recomeço, mesmo vindo de outro aparelho */
+  if (m.relogio === 0 && !m.rodando && !m.conta &&
+      (estadoAnterior.relogio > 0 || estadoAnterior.rodando)) paraAparelho();
+  estadoAnterior = { relogio: m.relogio, rodando: !!m.rodando };
   if (m.rodando) { comecou = true; mostraStart(false); }
   if (m.conta !== undefined) { conta = m.conta; pintaContagem(); }
   aplicando = true;
@@ -1840,7 +1845,25 @@ function publicaEstado(forca) {
   remoto.send({ type: 'broadcast', event: 'estado', payload: { idx, relogio, rodando, conta } });
 }
 
+/* O microfone e a voz moram no aparelho de quem apresenta, não no palco. Quando
+   o painel manda pausar ou recomeçar, ele tem de calar os dois na hora: senão a
+   narração segue tocando e empurrando o relógio por cima do comando, e o deck
+   parece recomeçar já tocando. */
+function paraAparelho() {
+  try { narrando = false; } catch (e) {}
+  try { if (typeof paraLeitura === 'function') paraLeitura(); } catch (e) {}
+  try {
+    if (escutando) {
+      escutando = false;
+      if (btnEscuta) { btnEscuta.classList.remove('on'); btnEscuta.textContent = 'ouvir'; }
+      if (rec) { try { rec.stop(); } catch (e) {} rec = null; }
+      if (typeof avisaEscuta === 'function') avisaEscuta('');
+    }
+  } catch (e) {}
+}
+
 function mandaComando(m) {
+  if (MODO_AP && (m.dir === 'reinicia' || m.dir === 'pausa')) paraAparelho();
   if (canal) canal.postMessage({ tipo: 'comando', ...m });
   if (MODO_AP && PODE_CONTROLAR && remoto && remotoOk) {
     remoto.send({ type: 'broadcast', event: 'comando', payload: m });
