@@ -264,13 +264,16 @@
   @media (max-width:520px){
     #apres #ap-script .linha{font-size:13px;line-height:1.5;padding:8px 11px 11px}
     #apres #ap-script .linha.on{font-size:17px;line-height:1.36;padding:10px 12px 12px}
+    #apres #ap-script .linha.anterior{font-size:14.5px;line-height:1.42}
   }
   @media (max-width:520px) and (max-height:700px){
     #apres #ap-script .linha{font-size:12.5px;line-height:1.48;padding:7px 10px 10px}
     #apres #ap-script .linha.on{font-size:15px;line-height:1.38;padding:9px 11px 11px}
+    #apres #ap-script .linha.anterior{font-size:13.5px;line-height:1.42}
   }
   @media (max-width:520px) and (max-height:620px){
     #apres #ap-script .linha.on{font-size:14px;line-height:1.36}
+    #apres #ap-script .linha.anterior{font-size:13px;line-height:1.4}
     #apres .ler{min-height:150px}
     #apres .trilho-v{min-height:130px}
     #apres .topo{font-size:10.5px}
@@ -304,7 +307,11 @@
   #apres .linha.atraso,#apres .linha.on.atraso{box-shadow:inset 0 0 0 1px rgba(224,160,48,.55)}
   #apres .linha.atraso .dur{color:#F2B23C;background:rgba(224,160,48,.22)}
   #apres .linha.atraso .p i{background:#E0A030}
-  #apres .linha.feita{opacity:.18}
+  #apres .linha.feita{opacity:.16}
+  /* a frase que acabou de sair continua legível: se o modo ouvir avançar antes
+     da hora, dá tempo de pausar e terminar de ler */
+  #apres .linha.anterior{opacity:.78;font-size:15px;color:var(--ink);background:rgba(255,255,255,.04)}
+  #apres .linha.anterior .dur{opacity:.8}
   #apres .linha.on{opacity:1;font-weight:700;color:#fff;background:rgba(56,132,255,.18);
     font-size:18px;line-height:1.4;
     box-shadow:inset 0 0 0 1px rgba(56,132,255,.5)}
@@ -1650,7 +1657,7 @@ function ligaRemoto() {
       if (MODO_AP) { aplicaEstado(payload); pintaSala(); }
     });
     remoto.on('broadcast', { event: 'comando' }, ({ payload }) => { if (!MODO_AP) executaComando(payload); });
-    remoto.on('broadcast', { event: 'pede' }, () => { if (!MODO_AP) publicaEstado(true); });
+    remoto.on('broadcast', { event: 'pede' }, () => { ultimoPede = Date.now(); if (!MODO_AP) publicaEstado(true); });
     remoto.subscribe((st) => {
       remotoOk = st === 'SUBSCRIBED';
       pintaSala();
@@ -1665,9 +1672,13 @@ function ligaRemoto() {
 let interagiu = false;
 ['keydown', 'pointerdown'].forEach((t) => addEventListener(t, () => { interagiu = true; }, { passive: true }));
 
+let ultimoPede = 0;
 function publicaEstado(forca) {
   if (!remoto || !remotoOk || MODO_AP) return;
-  if (!interagiu || document.hidden) return;
+  /* sem interação o palco fica quieto para não arrastar a sala, mas se alguém
+     abriu o painel e está pedindo estado, ele responde por dois minutos */
+  if (document.hidden) return;
+  if (!interagiu && Date.now() - ultimoPede > 120000) return;
   const agora = Date.now();
   if (!forca && agora - ultimoRemoto < 550) return;
   ultimoRemoto = agora;
@@ -1782,6 +1793,7 @@ function pintaApresentador() {
   el.forEach((n, i) => {
     n.classList.toggle('on', i === atual);
     n.classList.toggle('feita', i < atual);
+    n.classList.toggle('anterior', i === atual - 1);
     const d = apLinhas[i] ? apLinhas[i].dur : 0;
     let usado = 0;
     if (i < atual) usado = d;
@@ -1806,8 +1818,15 @@ function pintaApresentador() {
     const caixa = document.querySelector('#apres .texto');
     if (el[atual] && caixa) {
       const rc = caixa.getBoundingClientRect(), rl = el[atual].getBoundingClientRect();
-      const sobra = caixa.clientHeight - rl.height;
-      const alvo = caixa.scrollTop + (rl.top - rc.top) - Math.max(0, sobra) / 2;
+      const ant = atual > 0 ? el[atual - 1].getBoundingClientRect() : null;
+      /* se a frase anterior e a atual cabem juntas, centraliza o par: assim a
+         anterior continua à vista mesmo quando o modo ouvir avançou cedo */
+      const topoPar = ant ? Math.min(ant.top - rc.top, rl.top - rc.top) : rl.top - rc.top;
+      const basePar = rl.top - rc.top + rl.height;
+      const alturaPar = basePar - topoPar;
+      const alvo = alturaPar <= caixa.clientHeight
+        ? caixa.scrollTop + topoPar - (caixa.clientHeight - alturaPar) / 2
+        : caixa.scrollTop + (rl.top - rc.top) - Math.max(0, caixa.clientHeight - rl.height) / 2;
       const max = caixa.scrollHeight - caixa.clientHeight;
       caixa.scrollTo({ top: Math.max(0, Math.min(max, alvo)), behavior: 'smooth' });
     }
@@ -1818,7 +1837,7 @@ if (canal) canal.onmessage = (ev) => {
   const m = ev.data || {};
   if (m.tipo === 'estado') aplicaEstado(m);
   else if (m.tipo === 'comando' && !MODO_AP) executaComando(m);
-  else if (m.tipo === 'pede' && !MODO_AP) transmiteEstado();
+  else if (m.tipo === 'pede' && !MODO_AP) { ultimoPede = Date.now(); transmiteEstado(); }
 };
 /* barra de tempo do painel: clique ou arraste manda o palco pular */
 const apBusca = document.getElementById('ap-busca');
@@ -2127,6 +2146,9 @@ if (MODO_AP) {
   rodando = false;
   const pede = () => canal && canal.postMessage({ tipo: 'pede' });
   pede(); setTimeout(pede, 400); setTimeout(pede, 1100); setTimeout(pede, 2000);
+  /* se o palco parar de publicar (aba trocada, recarga), o painel volta a pedir
+     em vez de congelar no último segundo que recebeu */
+  setInterval(() => { if (Date.now() - ultimoEstado > 3000) pede(); }, 2500);
   // com sala, quem manda é o palco do outro aparelho: nunca assume sozinho
   setTimeout(() => { if (!recebeuEstado) { rodando = true; atualizaHud(); } }, SALA ? 6000 : 3000);
   if (!PODE_CONTROLAR) {
