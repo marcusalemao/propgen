@@ -2266,16 +2266,16 @@ if (btnTela) {
    então qualquer pessoa consegue usar o truque sem gravar nada. */
 const btnLer = document.getElementById('ap-ler');
 let vozAtual = 'minha';
-let lendo = false, lendoIdx = -1, somFrase = null;
+let lendo = false, lendoIdx = -1;
 let narrando = false, somMinha = null, ultimoEnvio = 0;
 
 /* quatro vozes do Gemini TTS, geradas frase por frase e servidas como arquivo:
    toca na hora, sem chave no site e sem espera de síntese */
 const VOZES_GENERICAS = [
-  { id: 'kore',   nome: 'Feminina · firme',  marca: 'cota diária', off: true },
-  { id: 'leda',   nome: 'Feminina · leve',   marca: 'cota diária', off: true },
-  { id: 'charon', nome: 'Masculina · grave', marca: 'cota diária', off: true },
-  { id: 'orus',   nome: 'Masculina · firme', marca: 'cota diária', off: true },
+  { id: 'kore',   nome: 'Feminina · firme',  marca: 'gemini' },
+  { id: 'leda',   nome: 'Feminina · leve',   marca: 'gemini' },
+  { id: 'charon', nome: 'Masculina · grave', marca: 'gemini' },
+  { id: 'orus',   nome: 'Masculina · firme', marca: 'gemini' },
 ];
 
 function vozEscolhida() {
@@ -2318,7 +2318,6 @@ function paraLeitura() {
   lendoIdx = -1;
   const faixa = document.getElementById('faixa-minha-voz');
   if (faixa) { try { faixa.pause(); } catch (e) {} }
-  if (somFrase) { try { somFrase.pause(); } catch (e) {} somFrase = null; }
   if (somMinha) { try { somMinha.pause(); } catch (e) {} somMinha = null; }
   if (narrando) {
     narrando = false;
@@ -2342,22 +2341,7 @@ function falaFrase() {
   if (!linha) return;
   paraLeitura();
   const v = vozEscolhida();
-  if (v.minha) { tocaMinhaVoz(); return; }
-  /* arquivo pronto: vozes/<voz>/<bloco>-<frase>.mp3, gerado a partir do roteiro */
-  const bloco = String(idx + 1).padStart(2, '0');
-  const frase = String(idxAgora + 1).padStart(2, '0');
-  const som = new Audio(`vozes/${v.id}/${bloco}-${frase}.mp3`);
-  som.onplay = () => { lendo = true; lendoIdx = idxAgora; if (btnLer) btnLer.classList.add('on'); };
-  som.onended = () => { lendo = false; lendoIdx = -1; if (btnLer) btnLer.classList.remove('on'); };
-  som.onerror = () => {
-    lendo = false; lendoIdx = -1; if (btnLer) btnLer.classList.remove('on');
-    avisaEscuta('A voz ' + v.id + ' ainda não foi gerada para esta frase.', true);
-  };
-  som.play().catch(() => {
-    lendo = false; lendoIdx = -1; if (btnLer) btnLer.classList.remove('on');
-    avisaEscuta('O navegador não deixou tocar o áudio. Toque na tela e tente de novo.', true);
-  });
-  somFrase = som;
+  tocaMinhaVoz(v.minha ? 'minha' : v.id);
 }
 
 /* A voz gravada é um MP3 por bloco e corre mais rápido que o roteiro. Então,
@@ -2369,11 +2353,15 @@ function janelaFala() {
   return s && s.resumoAt != null ? s.resumoAt / 1000 - 0.8 : ((s && s.dur) || 0);
 }
 
-function tocaMinhaVoz() {
+function pastaDaVoz(v) {
+  return (!v || v === 'minha') ? 'voiceover' : `voiceover-gemini/${v}`;
+}
+
+function tocaMinhaVoz(voz) {
   paraLeitura();
   const bloco = String(idx + 1).padStart(2, '0');
   const janela = janelaFala();
-  const som = new Audio(`voiceover/bloco-${bloco}.mp3`);
+  const som = new Audio(`${pastaDaVoz(voz)}/bloco-${bloco}.mp3`);
   somMinha = som;
   narrando = true;
   lendo = true;
@@ -2400,7 +2388,7 @@ function tocaMinhaVoz() {
     if (idx < SLIDES.length - 1) {
       relogio = apInicio + janela;
       prox();
-      setTimeout(() => { if (narrando) tocaMinhaVoz(); }, 700);
+      setTimeout(() => { if (narrando) tocaMinhaVoz(voz); }, 700);
     } else {
       paraLeitura();
       rodando = false;
