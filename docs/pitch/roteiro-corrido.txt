@@ -1,0 +1,29 @@
+O PropGen é um gestor comercial de propostas e descontos. A IA lê o caso. A regra da empresa decide se passa e dentro de qual teto. O humano assina só o que passa do teto. Foi feito para uma coisa só: dar ao vendedor o poder de fechar a venda na visita, sem esperar três dias por um sim. E está construído, com banco, IA e trilha. A IA lê, a regra decide, o humano assina.
+
+Hoje funciona assim: o vendedor promete o desconto no WhatsApp, na frente do cliente. A autorização vem três dias depois, num e-mail que ninguém acha. Ninguém sabe dizer quem aprovou aquele dezoito por cento. Não existe rastro. E não é culpa do vendedor. É o processo.
+
+O que muda é onde a regra mora: sai da cabeça de alguém e vira uma linha no banco, com versão, fonte e vigência. Com isso a resposta sai em segundos, é igual para todo mundo e fica registrada. E o humano não sai do processo: ele entra no que passa do teto, com o caso pronto.
+
+Salesforce e HubSpot gerenciam a venda. O CPQ deles aprova desconto, mas com projeto de meses e preço de enterprise. No dia a dia, a decisão mora na planilha, no e-mail e no WhatsApp, sem versão e sem rastro. Nós colocamos essa decisão no sistema: regra no banco, IA lendo o caso, resposta em segundos e trilha.
+
+Cento e vinte e uma propostas, setenta e três milhões e oitocentos e setenta e oito mil reais em jogo. Vamos seguir uma delas até o fim. Linha Caminhões, um milhão e quatrocentos e quarenta mil reais, dezoito por cento pedidos, parada desde as quinze horas. Uma proposta dessas decide o trimestre de quem vende.
+
+Sessenta e quatro por cento o sistema resolve sozinho: a regra olha o desconto e responde na hora. A nossa não é uma delas. Dezoito por cento passa do teto da linha, que é doze, e um milhão e quatrocentos passa da alçada do gestor. E o teto muda por linha: oito em Equipamentos, quinze em Infraestrutura. Dois motivos para subir. Quem decide é o diretor.
+
+Repare nos selos. Azul é a IA, que leu o texto e extraiu linha, desconto e valor. Cinza é a regra, que rodou no banco e barrou: teto de doze, versão dois. Verde é o humano. Nunca se confunde quem fez o quê.
+
+A fila é onde o gestor entra: o que espera, quanto vale e há quantas horas. Cada linha mostra a regra escolhida sozinha: Caminhões, versão dois, teto de doze. Cinco por cento nasce aprovado. Doze, no teto, passa. Quinze em Infraestrutura para no gestor. Dezoito em um milhão e quatrocentos vai ao diretor. Ninguém digitou esse teto: é uma linha no banco, com fonte e vigência.
+
+Cada uma dessas decisões tem trilha. Desta proposta: a IA leu às quatorze e cinquenta e nove, a regra barrou, o gestor tentou aprovar e não pôde, o diretor aprovou. Cada evento tem hora, autor e o hash do evento anterior. Se alguém mexer numa linha no meio, a corrente quebra e o sistema acusa.
+
+O gestor tenta aprovar e o servidor responde não: a alçada dele é quinhentos mil, e exceção acima do teto não é dele. A conferência está no banco, não no formulário. O diretor aprova com a cláusula na tela, de onde estiver. É isso que deixa o vendedor fechar na visita.
+
+Essa decisão custou R$ 0,0002. Sai da tabela de execuções, onde cada chamada grava tokens, custo e latência. Em duzentas mil propostas por mês a IA custa quarenta e um reais. O custo nunca foi o problema: o problema é a decisão, e é isso que nós cobramos.
+
+A regra que barrou essa proposta mora aqui. E não é uma só: são quatro, uma por linha, cada uma com teto, alçada, versão, fonte e vigência. A base tem seis documentos e dez trechos, cada um com vigência: documento vencido não aparece na resposta. Embaixo, sete guardrails e oito casos de teste. Sabotei um caso de propósito e ele reprovou o certo.
+
+Vinte e um reais por proposta. Cada ponto de desconto na proposta do caso vale quatorze mil e quatrocentos. Os seis pontos acima do teto são oitenta e seis mil. O PropGen custa vinte e um reais por proposta. Aquele desconto fora do teto paga mais de dois meses do que nós pedimos. Sendo honesto: os vinte e um reais são preço declarado. O valor por ponto vem do banco e o custo é medido.
+
+Três coisas que qualquer um aqui vai perguntar. Nós preferimos falar antes. Primeira: nenhuma decisão humana foi gravada ainda. A tabela de aprovações está vazia; as setenta e sete aprovadas nasceram pela regra. Segunda: a busca hoje é lexical. Os dez trechos estão no banco, mas nenhum tem vetor gravado. Terceira: o Worker não está na Cloudflare. A API roda numa função da Base44, com o mesmo código; falta o token para subir no lugar definitivo.
+
+O vendedor fecha na visita. Ele está na frente do cliente, a resposta chega em segundos e a venda sai ali, sem esperar três dias. A margem fica protegida porque o desconto passa por uma regra assinada. Sessenta e quatro por cento o sistema resolve sozinho, e ainda tem quatorze milhões parados. Nós pedimos quinhentos mil por ano para dar esse poder ao seu vendedor. Quanto custa um vendedor que não pode dizer sim?
