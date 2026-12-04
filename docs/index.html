@@ -1504,7 +1504,7 @@ function ligaCriarRegra() {
 }
 
 /* ---------- custos ---------- */
-const usd = (v) => 'US$ ' + Number(v).toFixed(6).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',');
+const brlMiudo = (v) => 'R$ ' + (Number(v) * 5.4).toFixed(6).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',');
 const brlFino = (v) => 'R$ ' + Number(v).toFixed(4).replace('.', ',');
 
 async function loadCustos() {
@@ -1519,7 +1519,7 @@ async function loadCustos() {
       <div class="grid g4">
         <div class="card flat"><h3>Gasto de IA medido</h3>
           <div class="big mono" style="font-size:26px">${brlFino(m.custo_brl)}</div>
-          <div class="sub">${usd(m.custo_usd)} em ${m.execucoes} execuções</div></div>
+          <div class="sub">${brlMiudo(m.custo_usd)} em ${m.execucoes} execuções</div></div>
         <div class="card flat"><h3>Tokens</h3>
           <div class="big mono" style="font-size:26px">${(m.tokens_in + m.tokens_out).toLocaleString('pt-BR')}</div>
           <div class="sub">${m.tokens_in.toLocaleString('pt-BR')} entrada, ${m.tokens_out.toLocaleString('pt-BR')} saída</div></div>
@@ -1538,7 +1538,7 @@ async function loadCustos() {
             <div style="padding:9px 0; border-top:${i ? '1px solid var(--line-2)' : '0'}">
               <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px">
                 <span>${esc(t.tipo)} <span class="sub" style="margin:0">· ${t.execucoes}x</span></span>
-                <span class="mono" style="font-size:11.5px">${usd(t.custo_usd)}</span>
+                <span class="mono" style="font-size:11.5px">${brlMiudo(t.custo_usd)}</span>
               </div>
               <div style="height:4px; background:rgba(255,255,255,.07); border-radius:2px">
                 <div style="height:4px; width:${Math.max(3, Math.round((t.custo_usd / maxTipo) * 100))}%; background:var(--accent-2); border-radius:2px"></div>
