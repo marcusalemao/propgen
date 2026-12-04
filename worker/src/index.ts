@@ -726,6 +726,7 @@ export default {
           uso: {
             execucoes,
             custo_total_usd: Number(custoTotal.toFixed(4)),
+            custo_total_brl: Number((custoTotal * 5.4).toFixed(4)),
             custo_por_proposta_brl: execucoes ? Number(((custoTotal * 5.4) / Math.max(execucoes, 1)).toFixed(4)) : 0,
             por_tipo: uso,
           },
